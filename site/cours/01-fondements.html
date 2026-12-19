@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="fr" data-root="..">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cours 1 · Introduction et fondements de l’expérience · PSY-7000</title>
+<meta name="description" content="Cours 1 de PSY-7000 : définition de l’expérience, contrôle de l’erreur, plans d’expériences et révision de l’inférence statistique fréquentiste, avec simulations interactives.">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/site.css">
+<script>try{var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body data-lesson="1">
+<div class="layout">
+<nav class="sidebar" aria-label="Cours"></nav>
+<main>
+<div class="prose">
+
+<p class="eyebrow">Cours 1</p>
+<h1>Introduction et fondements de l’expérience</h1>
+<p class="lede">Qu’est-ce qui distingue une expérience des autres stratégies de recherche, comment contrôle-t-on l’erreur, et comment passe-t-on d’un échantillon à une conclusion sur la population?</p>
+
+<div class="box key">
+  <span class="tag">Objectifs</span>
+  <ul>
+    <li>Connaître les principales caractéristiques de l’expérience planifiée et la distinguer des autres stratégies de recherche.</li>
+    <li>Connaître et identifier les principales sources d’erreur expérimentale et les techniques pour minimiser leur influence.</li>
+    <li>Comprendre la logique de l’inférence statistique à partir d’échantillons aléatoires.</li>
+    <li>Comprendre les concepts d’intervalle de confiance et de valeur <i>p</i> pour effectuer un test d’hypothèse nulle.</li>
+    <li>Comprendre et distinguer les erreurs de type I, de type II, de type S et de type M.</li>
+  </ul>
+</div>
+
+<details class="box">
+  <summary><b>Concepts clés de ce cours</b></summary>
+  <ul class="chips" style="margin-top:12px">
+    <li>Expérience</li><li>Variable indépendante</li><li>Variable dépendante</li><li>Unité expérimentale</li><li>Variable nuisible : bruit</li><li>Variable nuisible : biais</li><li>Variable confondante</li><li>Facteur confondant</li><li>Randomisation</li><li>Échantillonnage aléatoire</li><li>Assignation aléatoire</li><li>Blocage</li><li>Répétition</li><li>Conditions contrôles</li><li>Contrôle statistique</li><li>Plan d’expérience</li><li>Validité interne et externe</li><li>Stratégies non expérimentales</li><li>Population</li><li>Échantillon</li><li>Distribution de probabilité</li><li>Distribution normale</li><li>Distribution uniforme</li><li>Distribution d’échantillonnage</li><li>Erreur standard</li><li>Théorème central limite</li><li>Inférence statistique</li><li>Approche fréquentiste</li><li>Variable aléatoire</li><li>Degrés de liberté</li><li>Score Z</li><li>Score <i>t</i></li><li>Distribution <i>t</i></li><li>Intervalle de confiance</li><li>Hypothèse nulle</li><li>Hypothèse alternative</li><li>Valeur <i>p</i></li><li>Seuil alpha</li><li>Erreurs de type I, II, S et M</li>
+  </ul>
+</details>
+
+<!-- =================================================================== PARTIE 1 -->
+<p class="part">Première partie · L’expérience</p>
+<h2 id="experience" data-toc="1. Qu’est-ce qu’une expérience?"><span class="n">1</span>Qu’est-ce qu’une expérience?</h2>
+
+<blockquote class="quote">
+  Le principe le plus fondamental de l’expérience est de s’assurer qu’un effet expérimental a une seule cause possible.
+  <footer>Steven J. Luck</footer>
+</blockquote>
+
+<h3 id="motivation">Pourquoi faire des expériences?</h3>
+<p>La seule observation passive d’un système permet de <em>générer</em> des hypothèses sur son fonctionnement. <span class="k k-blue">Manipuler</span> ce système permet de les mettre à l’épreuve. L’expérience est la principale méthode permettant d’identifier les <span class="k k-teal">relations causales</span> entre deux variables.</p>
+
+<figure class="diagram">
+  <svg class="dg" viewBox="0 0 460 130" width="460" role="img" aria-label="La variable indépendante X cause la variable dépendante Y">
+    <defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--ink-2)"/></marker></defs>
+    <circle class="node n-x" cx="90" cy="65" r="58"/><text class="big" x="90" y="60">X</text><text class="sm" x="90" y="80">Variable</text><text class="sm" x="90" y="95">indépendante</text>
+    <path class="arrow" d="M156 65H298" marker-end="url(#ah)"/>
+    <circle class="node n-y" cx="370" cy="65" r="58"/><text class="big" x="370" y="60">Y</text><text class="sm" x="370" y="80">Variable</text><text class="sm" x="370" y="95">dépendante</text>
+  </svg>
+</figure>
+
+<p>La planification d’expériences vise à concevoir un plan permettant de détecter et d’<span class="k k-orange">isoler</span> autant que possible l’<span class="k k-orange">effet de la manipulation</span> sur le phénomène d’intérêt (Kirk, 2012).</p>
+<p>L’idée n’est pas propre à la psychologie. Bandura et ses collègues (1961) ont assigné des enfants à l’observation d’un adulte agressif ou non agressif envers une poupée pour étudier l’apprentissage par imitation. William Sealy Gosset a développé la distribution <i>t</i> de « Student » pour comparer des variétés d’orge à la brasserie Guinness. Plus récemment, la Finlande a assigné aléatoirement 2000 personnes sans emploi à un revenu de base de 560 € par mois pendant deux ans (2017-2018) pour en mesurer les effets.</p>
+
+<h3 id="definition">Définition et terminologie</h3>
+<div class="box def">
+  <span class="tag">Définition</span>
+  <p>Une <b>expérience</b> est une approche de recherche caractérisée par :</p>
+  <ul>
+    <li>la <span class="k k-blue">manipulation</span> d’au moins une variable indépendante;</li>
+    <li>la <span class="k k-orange">mesure</span> de l’effet de cette manipulation sur au moins une variable dépendante;</li>
+    <li>l’utilisation de méthodes visant à <span class="k k-teal">isoler l’effet des variables manipulées</span>, dont la <span class="k k-teal">randomisation</span> et la <span class="k k-teal">répétition</span>.</li>
+  </ul>
+</div>
+<p class="small">Dans ce cours, nous étudierons principalement les techniques d’analyse pour une seule variable dépendante. La randomisation est aussi appelée aléation, ou échantillonnage et assignation aléatoires; selon l’Office québécois de la langue française, l’emprunt <em>randomiser</em> est acceptable en français.</p>
+
+<dl class="terms">
+  <dt>Variable indépendante (facteur)</dt><dd>Variable manipulée de façon systématique par la chercheuse ou le chercheur.</dd>
+  <dt>Niveaux</dt><dd>Les différentes conditions d’un facteur (par exemple, les différents traitements comparés). Un facteur « traitement » comparant un médicament et un placebo a deux niveaux.</dd>
+  <dt>Variable dépendante (mesure)</dt><dd>Variable mesurée, sur laquelle on cherche à observer l’effet de la manipulation.</dd>
+  <dt>Unité expérimentale</dt><dd>La plus petite entité assignée indépendamment à une condition; l’objet de la manipulation (personnes, animaux, classes, produits industriels, etc.).</dd>
+  <dt>Sous-unités</dt><dd>Divisions d’une unité expérimentale lors de la mesure (par exemple, les différents essais d’une tâche de mémoire effectués par une même personne, ou les élèves d’une classe lorsque c’est la classe qui est assignée à une condition).</dd>
+</dl>
+
+<h2 id="erreur" data-toc="2. Les sources d’erreur"><span class="n">2</span>Les sources d’erreur</h2>
+<p>Dans une expérience idéale, toute variation de la variable dépendante serait attribuable à la manipulation. En pratique, d’autres variables contribuent à ce qu’on observe. La contribution des variables non manipulées à l’effet observé constitue l’<b>erreur expérimentale</b>.</p>
+
+<figure class="diagram">
+  <svg class="dg" viewBox="0 0 520 300" width="520" role="img" aria-label="Schéma : la variable indépendante X cause Y; une variable confondante U est liée à X et à Y; une variable nuisible N affecte Y">
+    <circle class="node n-u" cx="200" cy="62" r="52"/><text class="big" x="200" y="58">U</text><text class="sm" x="200" y="77">Variable</text><text class="sm" x="200" y="91">confondante</text>
+    <circle class="node n-n" cx="430" cy="62" r="52"/><text class="big" x="430" y="58">N</text><text class="sm" x="430" y="77">Variable</text><text class="sm" x="430" y="91">nuisible</text>
+    <circle class="node n-x" cx="80" cy="232" r="56"/><text class="big" x="80" y="228">X</text><text class="sm" x="80" y="247">Variable</text><text class="sm" x="80" y="261">indépendante</text>
+    <circle class="node n-y" cx="430" cy="232" r="56"/><text class="big" x="430" y="228">Y</text><text class="sm" x="430" y="247">Variable</text><text class="sm" x="430" y="261">dépendante</text>
+    <path class="arrow" d="M144 232H360" marker-end="url(#ah)" style="stroke-width:5"/>
+    <path class="arrow" d="M168 106L118 180" marker-end="url(#ah)" style="stroke:var(--s2)"/>
+    <path class="arrow" d="M243 94L372 190" marker-end="url(#ah)" style="stroke:var(--s2)"/>
+    <path class="arrow" d="M430 118V166" marker-end="url(#ah)" style="stroke:var(--bad)"/>
+  </svg>
+</figure>
+
+<ul>
+  <li>Pour <b>bien estimer</b> l’effet des variables manipulées, il faut réduire la contribution des <span class="k k-red">variables nuisibles</span>.</li>
+  <li>Pour <b>isoler</b> l’effet des variables manipulées et maximiser la <b>validité interne</b>, il faut éliminer l’effet des <span class="k k-orange">variables confondantes</span>.</li>
+</ul>
+
+<h3 id="nuisibles">Variables nuisibles : biais et bruit</h3>
+<p>Les <span class="k k-red">variables nuisibles</span> sont des sources de variation de la <em>variable dépendante</em> qui ne sont <b>pas attribuables</b> à la variable indépendante. On distingue deux formes d’erreur :</p>
+<ul>
+  <li>le <span class="k k-red">biais</span>, une variation <b>systématique</b> de l’observation dans une direction donnée, qui n’est pas expliquée par la manipulation;</li>
+  <li>le <span class="k k-red">bruit</span>, une variation <b>aléatoire</b> de l’observation, qui n’est pas expliquée par la manipulation.</li>
+</ul>
+<p>L’image de la cible aide à les distinguer. Le centre représente la valeur réelle qu’on cherche à mesurer et chaque point, une observation.</p>
+</div>
+
+<div class="wide" id="d-cible" data-num="1" data-title="Biais, bruit et répétition"></div>
+
+<div class="prose">
+<div class="exo">
+  <span class="tag">À explorer</span>
+  <ol>
+    <li>Sans biais, augmentez le bruit, puis augmentez <i>n</i>. Que fait la moyenne (✕)?
+      <details class="sol"><summary>solution</summary><div><p>Le bruit disperse les observations, mais leurs erreurs se compensent : plus <i>n</i> est grand, plus la moyenne se rapproche du centre. C’est le principe de la <b>répétition</b>.</p></div></details></li>
+    <li>Ajoutez maintenant du biais. Augmenter <i>n</i> règle-t-il le problème?
+      <details class="sol"><summary>solution</summary><div><p>Non. La moyenne converge vers une mauvaise valeur. La répétition atténue le bruit, mais pas le biais : une erreur systématique doit être éliminée par la conception même de l’expérience (assignation aléatoire, conditions contrôles, etc.).</p></div></details></li>
+  </ol>
+</div>
+
+<h3 id="confondantes">Variables et facteurs confondants</h3>
+<p>Une <span class="k k-orange">variable confondante</span> est une variable liée à la fois à la variable indépendante et à la variable dépendante. Elle offre une explication alternative à l’effet observé : si les personnes qui reçoivent le traitement sont aussi, en moyenne, plus jeunes, on ne peut plus départager l’effet du traitement de celui de l’âge.</p>
+<p>La manipulation elle-même peut introduire un <span class="k k-orange">facteur confondant</span> : une variable sans intérêt qui varie de concert avec la variable indépendante. Par exemple, prendre un médicament implique aussi de croire qu’on est traité; cette attente accompagne nécessairement la manipulation.</p>
+<p>Les variables et facteurs confondants sont des menaces à la <b>validité interne</b>, c’est-à-dire à la confiance avec laquelle on peut attribuer l’effet observé à la manipulation.</p>
+
+<div class="exo">
+  <span class="tag">Exercice · discussion</span>
+  <p><b>A.</b> Une chercheuse s’intéresse à l’effet de l’allaitement naturel sur l’intelligence des enfants. Elle sélectionne aléatoirement des enfants dans la population des enfants âgés de 7 à 10 ans et compare le QI, mesuré par une échelle de Wechsler, des enfants qui ont été allaités à celui des enfants qui ont reçu de la préparation. Elle observe que les enfants allaités ont un QI moyen supérieur de 4 points à celui des enfants qui ont reçu la préparation.</p>
+  <p><b>B.</b> Une chercheuse s’intéresse à l’effet de la lésion du cortex préfrontal sur la performance à une tâche de mémoire. Elle assigne aléatoirement des singes à une condition dans laquelle ils subissent une lobotomie préfrontale ou à une condition dans laquelle ils ne subissent pas l’opération. Les deux groupes effectuent ensuite la tâche de mémoire, et on observe une meilleure performance du groupe dont le cortex préfrontal est intact.</p>
+  <p>Pour chacune des deux études :</p>
+  <ul>
+    <li>Quelles sont les variables indépendante et dépendante?</li>
+    <li>S’agit-il d’une expérience?</li>
+    <li>Pouvez-vous identifier des variables non manipulées ou des sources d’erreur qui pourraient contribuer à l’effet?</li>
+    <li>Comment interprétez-vous les résultats?</li>
+  </ul>
+</div>
+
+<h2 id="controle" data-toc="3. Le contrôle de l’erreur"><span class="n">3</span>Le contrôle de l’erreur</h2>
+<p>La technique à privilégier dépend de ce qu’on sait de la variable nuisible et de ce qu’on peut en faire. Les plans d’expériences se définissent par l’utilisation d’une ou de plusieurs de ces techniques.</p>
+<div class="scroll-x">
+<table class="t">
+  <tr><th>Variable nuisible</th><th>Connue</th><th>Inconnue</th></tr>
+  <tr><th>Contrôlable</th><td>Fixer la variable (la garder constante)<br>Bloquer la variable</td><td rowspan="2" style="vertical-align:middle">Assignation aléatoire<br>Répétition</td></tr>
+  <tr><th>Incontrôlable</th><td>Mesurer la variable<br><i>(contrôle statistique)</i></td></tr>
+</table>
+</div>
+
+<h3 id="assignation">Assignation aléatoire</h3>
+<p>Si toutes les unités expérimentales ont la même probabilité d’être assignées à chacune des conditions, leurs caractéristiques, connues ou non, ne peuvent pas différer <em>systématiquement</em> entre les conditions. L’assignation aléatoire neutralise ainsi les <span class="k k-orange">variables confondantes</span> associées aux unités expérimentales; c’est le fondement de l’approche expérimentale et de sa <b>validité interne</b>.</p>
+<p>Deux précisions :</p>
+<ul>
+  <li>Il est souvent judicieux de randomiser ou de contrebalancer aussi les autres variables pouvant influencer la variable dépendante, comme l’ordre des conditions ou le moment de la mesure.</li>
+  <li>L’<b>échantillonnage</b> aléatoire des unités dans la population est une autre idée : il permet de généraliser les observations à la population à l’étude (<b>validité externe</b>). L’assignation aléatoire concerne la répartition des unités entre les conditions; l’échantillonnage aléatoire, leur sélection.</li>
+</ul>
+
+<h3 id="repetition">Répétition</h3>
+<p>Répéter l’expérience sur plusieurs unités expérimentales atténue l’effet des <span class="k k-red">variables nuisibles</span> qui entraînent un <span class="k k-red">bruit</span> aléatoire, comme vous l’avez vu avec la cible. On obtient ainsi une estimation plus précise de l’effet expérimental. La répétition peut se faire au niveau des unités expérimentales (pour réduire l’erreur entre les sujets) ou des sous-unités (pour réduire l’erreur à l’intérieur de chaque sujet).</p>
+
+<h3 id="blocage">Blocage</h3>
+<p>L’assignation aléatoire équilibre les conditions <em>en moyenne</em>, mais une assignation donnée peut, par pur hasard, produire des groupes qui diffèrent sur certaines caractéristiques, particulièrement avec de petits échantillons. Pour s’assurer qu’une variable nuisible connue est bien répartie entre les conditions, on peut utiliser le <b>blocage</b> : on forme des blocs d’unités similaires sur cette variable, puis on assigne aléatoirement les unités aux conditions <em>à l’intérieur de chaque bloc</em>.</p>
+</div>
+
+<div class="wide" id="d-assign" data-num="2" data-title="Assignation complètement aléatoire ou en blocs"></div>
+
+<div class="prose">
+<div class="exo">
+  <span class="tag">À explorer</span>
+  <ol>
+    <li>En assignation complètement aléatoire, cliquez plusieurs fois sur « Réassigner » avec 16 unités, puis avec 64. Que remarquez-vous?
+      <details class="sol"><summary>solution</summary><div><p>Avec peu d’unités, il est fréquent que les deux conditions diffèrent nettement quant à l’âge. Avec plus d’unités, les grands déséquilibres deviennent rares : l’assignation aléatoire fonctionne mieux avec de grands échantillons.</p></div></details></li>
+    <li>Passez à l’assignation en blocs. Qu’est-ce qui change?
+      <details class="sol"><summary>solution</summary><div><p>L’âge est maintenant parfaitement équilibré à chaque assignation, peu importe le nombre d’unités, puisque l’assignation se fait séparément dans chaque groupe d’âge. Le hasard continue de s’occuper de toutes les autres caractéristiques.</p></div></details></li>
+  </ol>
+</div>
+<p>Le blocage a un second avantage : la variation due à la variable bloquée peut être prise en compte dans l’analyse statistique, ce qui réduit l’erreur. Les devis à mesures répétées sont un cas particulier de blocage, où chaque unité expérimentale constitue un bloc. Nous y reviendrons au cours 8.</p>
+
+<h3 id="controles">Conditions contrôles</h3>
+<p>La randomisation, le blocage et la répétition n’éliminent pas les <span class="k k-orange">facteurs confondants</span>, puisque ceux-ci sont introduits par la manipulation elle-même. Il faut donc créer des <b>conditions contrôles</b>, dans lesquelles tout est identique à la condition d’intérêt, sauf la variable d’intérêt. L’effet expérimental est alors le contraste entre les deux conditions :</p>
+<div class="math-block">$$\text{Effet du médicament} = \text{Effet observé avec le médicament} - \text{Effet observé avec le placebo}$$</div>
+<p>D’autres techniques servent à éliminer des facteurs confondants propres à certains domaines, comme l’expérimentation à double insu ou la duperie.</p>
+
+<h3 id="statistique">Contrôle statistique</h3>
+<p>Les techniques précédentes agissent sur les caractéristiques de l’expérience : ce sont des techniques de contrôle <em>expérimental</em>. Il est aussi possible de contrôler <em>statistiquement</em> certaines variables nuisibles qui ont été mesurées, mais qui n’ont pas pu être contrôlées expérimentalement.</p>
+<p>L’exemple classique : les jours où il se vend beaucoup de crème glacée, il y a aussi plus de noyades. La température explique les deux.</p>
+</div>
+
+<div class="wide" id="d-statctl" data-num="3" data-title="Crème glacée, noyades et température"></div>
+
+<div class="prose">
+<div class="box warn">
+  <p>Le contrôle statistique présente des défis statistiques et conceptuels, et il n’est valide que lorsque plusieurs postulats sont respectés : la variable doit être mesurée avec précision, sa relation avec la variable dépendante doit être bien modélisée, et il faut avoir pensé à la mesurer (Westfall et Yarkoni, 2016). <b>Lorsque c’est possible, le contrôle expérimental devrait être favorisé.</b> Nous y reviendrons au cours 11 (analyse de covariance).</p>
+</div>
+
+<h2 id="plans" data-toc="4. Les plans d’expériences"><span class="n">4</span>Les plans d’expériences</h2>
+<p>Un <b>plan d’expérience</b> (<i lang="en">experimental design</i>) est la description d’une approche expérimentale, conçue <em>avant</em> son exécution. Ses caractéristiques dépendent de la question de recherche et des objectifs de l’expérience. Il précise au moins :</p>
+<ul>
+  <li>les unités et sous-unités expérimentales, et leur nombre;</li>
+  <li>la mesure (variable dépendante);</li>
+  <li>le ou les facteurs (variables indépendantes) et leurs niveaux;</li>
+  <li>la façon dont les unités expérimentales sont assignées aux conditions;</li>
+  <li>la façon dont l’influence des variables nuisibles et confondantes sera limitée;</li>
+  <li>les analyses statistiques qui seront effectuées.</li>
+</ul>
+
+<h3 id="types">Les types de plans couverts dans ce cours <span class="badge">Hors examen</span></h3>
+<p>On classe habituellement les plans selon le nombre de facteurs et selon que les unités expérimentales sont homogènes ou qu’elles sont regroupées en blocs.</p>
+<div class="scroll-x">
+<table class="t">
+  <tr><th></th><th>Unités homogènes<br><small>aucun facteur bloqué</small></th><th>Unités hétérogènes<br><small>un facteur bloqué</small></th><th>Unités hétérogènes<br><small>deux facteurs bloqués</small></th></tr>
+  <tr><th>Un seul facteur</th><td>Expérience comparative simple<br>Plans complètement aléatoires</td><td>Plans en blocs aléatoires<br>Plans croisés et à mesures répétées</td><td>Plans en carrés latins</td></tr>
+  <tr><th>Plusieurs facteurs</th><td>Plans factoriels complètement aléatoires</td><td colspan="2">Plans factoriels en blocs aléatoires<br>Plans factoriels à mesures répétées<br>Plans mixtes</td></tr>
+</table>
+</div>
+<p class="small">Pour d’autres types de plans, voir Lawson (2014) ou Kirk (2012).</p>
+
+<h2 id="limites" data-toc="5. Limites et autres stratégies"><span class="n">5</span>Limites de l’expérience et autres stratégies de recherche</h2>
+<ul>
+  <li>L’expérience n’est pas toujours possible, en raison de <span class="k k-blue">contraintes pratiques ou éthiques</span>. On ne peut pas, par exemple, assigner aléatoirement des personnes à une maladie ou à un événement grave.</li>
+  <li>En mettant l’accent sur la validité interne, l’expérience peut produire des résultats dont la <span class="k k-teal">validité externe</span> est plus faible. En psychologie, le comportement en situation expérimentale peut différer sensiblement du comportement en situation « réelle ».</li>
+</ul>
+<p>Lorsqu’une des caractéristiques de l’expérience est absente, on parle d’une autre stratégie de recherche :</p>
+<div class="scroll-x">
+<table class="t">
+  <tr><th>Ce qui manque</th><th>Stratégie</th><th>Description</th></tr>
+  <tr><td>L’<span class="k k-teal">assignation aléatoire</span></td><td><b>Devis quasi expérimentaux</b></td><td>La manipulation est présente, mais l’assignation aux conditions ne peut pas être aléatoire.</td></tr>
+  <tr><td>La <span class="k k-blue">manipulation</span></td><td><b>Devis observationnels</b></td><td>Les niveaux de la variable indépendante sont dus à un phénomène hors du contrôle de la chercheuse ou du chercheur (maladie, événements, etc.).</td></tr>
+  <tr><td>La <span class="k k-teal">répétition</span></td><td><b>Devis à cas unique</b></td><td>Une seule unité expérimentale est observée dans différentes conditions.</td></tr>
+</table>
+</div>
+<div class="box key">
+  <p>L’approche statistique utilisée pour analyser une expérience est souvent la même que pour d’autres stratégies de recherche : un test <i>t</i> pour échantillons indépendants compare deux groupes, qu’ils aient été formés par assignation aléatoire ou non. Ce qui change, c’est <b>l’interprétation</b> : les inférences doivent tenir compte des limites de chaque stratégie. Le logiciel ne sait pas comment les groupes ont été formés.</p>
+</div>
+
+<div class="exo">
+  <span class="tag">Exercice · discussion</span>
+  <p>Ces approches sont-elles expérimentales?</p>
+  <ol>
+    <li>On compare la performance de personnes vivant avec de la douleur chronique à celle de personnes sans problème de santé à une tâche de détection de stimulations tactiles.</li>
+    <li>On assigne aléatoirement des personnes déprimées à un traitement cognitif-comportemental ou à un traitement humaniste, et on compare les groupes sur le niveau de symptômes dépressifs à la fin du traitement.</li>
+    <li>On affiche des publicités faisant la promotion de l’exercice dans un pavillon du campus. On compare ensuite le niveau d’exercice hebdomadaire des membres de la communauté qui fréquentent principalement ce pavillon à celui des personnes qui fréquentent principalement un autre pavillon.</li>
+  </ol>
+</div>
+
+<!-- =================================================================== PARTIE 2 -->
+<p class="part">Deuxième partie · Révision de l’inférence statistique fréquentiste</p>
+<h2 id="inference" data-toc="6. Population, échantillon et distributions"><span class="n">6</span>Population, échantillon et distributions</h2>
+<p>Cette partie révise les bases de la statistique inférentielle dont nous aurons besoin pour le reste du cours. Chaque section est accompagnée d’une simulation : prenez le temps de manipuler les paramètres et de faire les exercices avant de consulter les solutions.</p>
+
+<h3 id="population">Population et échantillon</h3>
+<dl class="terms">
+  <dt>Population</dt>
+  <dd>Ensemble des unités à l’étude. Les caractéristiques de la population sont des <b>paramètres</b>, notés par des lettres grecques. Ils sont généralement inconnus et on les estime par l’inférence.
+    <div class="math-block">$$\mu = \frac{\sum Y}{N} \qquad\qquad \sigma^2 = \frac{\sum (Y-\mu)^2}{N}$$</div></dd>
+  <dt>Échantillon aléatoire</dt>
+  <dd>Un certain nombre d’unités sélectionnées aléatoirement dans la population. Les caractéristiques de l’échantillon sont des <b>statistiques</b>, notées par des lettres latines.
+    <div class="math-block">$$\bar{Y} = \frac{\sum Y}{n} \qquad\qquad S^2 = \frac{\sum (Y-\bar{Y})^2}{n-1}$$</div></dd>
+</dl>
+
+<h3 id="distributions">Distributions de probabilité</h3>
+<p>Une distribution de probabilité est une fonction qui décrit la probabilité d’observer les différentes valeurs d’une variable. Pour une variable continue, elle prend la forme d’une courbe de <em>densité</em> : la probabilité d’observer une valeur dans un intervalle correspond à l’aire sous la courbe. Les distributions <em>paramétriques</em> sont entièrement décrites par un petit nombre de paramètres.</p>
+</div>
+
+<div class="wide demo" id="d-dists"></div>
+
+<div class="prose">
+<p>Dans ce cours, il faudra bien distinguer trois distributions :</p>
+<ul>
+  <li>la <span class="k k-blue">distribution de la population</span> : la façon dont la variable d’intérêt est distribuée dans la population à l’étude. Elle est décrite par des paramètres, souvent inconnus, qui sont l’objet de l’inférence;</li>
+  <li>la <span class="k k-orange">distribution de l’échantillon</span> : la façon dont la variable est distribuée dans un échantillon de la population. Elle est décrite par des statistiques, qu’on peut calculer;</li>
+  <li>la <span class="k k-teal">distribution d’échantillonnage</span> : la façon dont une <em>statistique</em> (par exemple, la moyenne) est distribuée lorsqu’on répète l’échantillonnage. Par exemple, la distribution des moyennes de 5000 échantillons indépendants.</li>
+</ul>
+
+<h4>La distribution normale</h4>
+<p>La distribution normale est symétrique et entièrement décrite par deux paramètres : sa moyenne et sa variance. Plusieurs phénomènes naturels se distribuent de façon approximativement normale (la taille, par exemple). Surtout, la distribution d’échantillonnage d’une moyenne tend vers une distribution normale lorsque l’échantillon est grand : c’est le <b>théorème central limite</b>, que nous verrons plus bas.</p>
+</div>
+
+<div class="wide" id="d-normale" data-num="4" data-title="La distribution normale"></div>
+
+<div class="prose">
+<h2 id="echantillonnage" data-toc="7. L’échantillonnage aléatoire"><span class="n">7</span>L’échantillonnage aléatoire</h2>
+<p>Nous désirons connaître la taille moyenne des adultes au Québec. Quelle est la meilleure façon de procéder? Mesurer tout le monde est impossible : il faut passer par un échantillon.</p>
+<div class="box def">
+  <span class="tag">Définition</span>
+  <p>L’<b>inférence statistique</b> est le procédé par lequel l’analyse de données est utilisée pour inférer les propriétés d’une <b>distribution de probabilité</b> à partir de son <b>échantillonnage</b>.</p>
+</div>
+<p>Lorsqu’on suppose une distribution particulière pour faire l’inférence, on utilise l’approche <em>paramétrique</em>. L’approche <em>non paramétrique</em> permet l’inférence sans supposer de distribution particulière.</p>
+<p>Pour cet exemple, supposons que la taille se distribue normalement dans la population, avec une moyenne de 170 cm et un écart-type de 20 cm :</p>
+<div class="math-block">$$Y \sim N(\mu, \sigma^2) \qquad \mu = 170, \quad \sigma = 20$$</div>
+<p>En réalité, ces paramètres nous seraient inconnus. Prenons un échantillon aléatoire de 5 personnes et calculons sa moyenne \(\bar{Y}\) et son écart-type \(S\).</p>
+</div>
+
+<div class="wide" id="d-ech" data-num="5" data-title="Échantillonnage aléatoire dans une population normale"></div>
+
+<div class="prose">
+<div class="exo">
+  <span class="tag">Exercice</span>
+  <ol>
+    <li>Avec un petit échantillon (\(n = 5\)), tirez plusieurs échantillons et notez la moyenne de chacun. Répétez avec un grand échantillon (\(n = 1000\)). Que remarquez-vous quant à la variabilité des moyennes?
+      <details class="sol"><summary>solution</summary><div><p>Les moyennes des grands échantillons sont généralement plus proches de la moyenne de la population et varient beaucoup moins d’un échantillon à l’autre que celles des petits échantillons.</p></div></details></li>
+  </ol>
+</div>
+<p>Les statistiques d’un échantillon sont des <span class="k k-blue">variables aléatoires</span> : elles changent de valeur à chaque nouvel échantillon. Comme nous ne connaissons pas la valeur réelle du paramètre, nous ne pouvons que l’estimer, avec une certaine incertitude. Comment savoir si une estimation est bonne, alors, et comment quantifier cette incertitude?</p>
+
+<h2 id="echdist" data-toc="8. La distribution d’échantillonnage"><span class="n">8</span>La distribution d’échantillonnage</h2>
+<p>L’<b>approche fréquentiste</b> repose sur l’idée que chaque échantillonnage (ou chaque expérience) pourrait être répété un nombre infini de fois. Cette répétition théorique permet d’estimer la précision de nos estimations et la probabilité de tirer une mauvaise conclusion.</p>
+<p>Si on répète l’échantillonnage un grand nombre de fois et qu’on calcule la moyenne de chaque échantillon, on obtient la <span class="k k-teal">distribution d’échantillonnage de la moyenne</span>. Si la population est distribuée normalement, ou si la taille de l’échantillon est assez grande, cette distribution est normale, avec :</p>
+<div class="math-block">$$\mu_{\bar{Y}} = \mu \qquad\qquad \sigma_{\bar{Y}} = \frac{\sigma}{\sqrt{n}}$$</div>
+<p>L’écart-type de la distribution d’échantillonnage porte un nom : l’<b>erreur standard</b>. Elle indique à quel point une moyenne d’échantillon s’écarte typiquement de la moyenne de la population. Elle diminue avec la <em>racine carrée</em> de la taille de l’échantillon : pour doubler la précision, il faut quadrupler <i>n</i>.</p>
+</div>
+
+<div class="wide" id="d-echdist" data-num="6" data-title="Distribution d’échantillonnage de la moyenne"></div>
+
+<div class="prose">
+<div class="exo">
+  <span class="tag">Exercice</span>
+  <ol>
+    <li>Comparez un très petit échantillon (\(n = 5\)) à un grand (\(n = 200\)). Que remarquez-vous quant à la forme et à la dispersion de la distribution d’échantillonnage (panneau B)?
+      <details class="sol"><summary>solution</summary><div><p>Plus <i>n</i> est grand, plus la distribution d’échantillonnage de la moyenne est étroite et concentrée autour de la vraie moyenne de la population. Sa forme reste normale.</p></div></details></li>
+    <li>Vérifiez que \(\mu_{\bar{Y}} = \mu\) et que \(\sigma_{\bar{Y}} = \sigma / \sqrt{n}\) dans la simulation.
+      <details class="sol"><summary>solution</summary><div><p>La moyenne des moyennes est très proche de μ, et l’écart-type des moyennes est très proche de σ divisé par la racine carrée de <i>n</i>. L’accord est approximatif parce que la simulation ne comporte qu’un nombre fini d’échantillons; il s’améliore lorsqu’on augmente le nombre de répétitions.</p></div></details></li>
+    <li>Les observations du dernier échantillon (points du panneau A) sont-elles moins dispersées lorsque <i>n</i> augmente?
+      <details class="sol"><summary>solution</summary><div><p>Non : un échantillon ressemble à la population dont il provient, et sa dispersion reste voisine de σ. Augmenter <i>n</i> ne rend pas les <em>observations</em> moins variables; cela rend la <em>moyenne</em> plus précise. Ne pas confondre l’écart-type (dispersion des observations) et l’erreur standard (dispersion des moyennes).</p></div></details></li>
+  </ol>
+</div>
+
+<h2 id="ic" data-toc="9. L’intervalle de confiance"><span class="n">9</span>L’intervalle de confiance</h2>
+<p>Puisque la distribution d’échantillonnage est normale, on sait quelle proportion des moyennes d’échantillon se trouve à une distance donnée de μ. En exprimant cette distance en erreurs standard, on obtient un score Z :</p>
+<div class="math-block">$$Z = \frac{\bar{Y} - \mu}{\sigma_{\bar{Y}}}$$</div>
+<p>Dans une distribution normale, 95 % des valeurs se trouvent entre \(Z = -1.96\) et \(Z = +1.96\). Donc, 95 % des moyennes d’échantillon se trouvent à moins de 1.96 erreur standard de μ.</p>
+<p>On peut retourner cet énoncé : si \(\bar{Y}\) est à moins de 1.96 erreur standard de μ dans 95 % des échantillons, alors l’intervalle construit <em>autour de</em> \(\bar{Y}\) contient μ dans 95 % des échantillons. C’est l’<b>intervalle de confiance</b> :</p>
+<div class="math-block">$$IC_{0.95} = \bar{Y} \pm Z_{0.025} \times \sigma_{\bar{Y}} = \bar{Y} \pm 1.96 \times \frac{\sigma}{\sqrt{n}}$$</div>
+<div class="box warn">
+  <span class="tag">Interprétation</span>
+  <p>Le niveau de confiance décrit la <em>procédure</em>, pas un intervalle particulier. Si on répétait l’échantillonnage 100 fois et qu’on calculait un intervalle de confiance à 95 % chaque fois, environ 95 de ces intervalles incluraient la véritable moyenne de la population. Un intervalle donné contient μ ou ne le contient pas; on ne peut pas savoir lequel des deux cas s’applique.</p>
+</div>
+</div>
+
+<div class="wide" id="d-ic" data-num="7" data-title="Intervalles de confiance autour de la moyenne"></div>
+
+<div class="prose">
+<div class="exo">
+  <span class="tag">Exercice</span>
+  <ol>
+    <li>Modifiez la taille de l’échantillon et observez l’effet sur la largeur des intervalles de confiance. Quelle logique explique ce changement?
+      <details class="sol"><summary>solution</summary><div><p>Des échantillons plus grands produisent des intervalles plus étroits. L’erreur standard diminue lorsque <i>n</i> augmente : l’estimation du paramètre est plus précise.</p></div></details></li>
+    <li>Réduire la taille de l’échantillon diminue-t-il le nombre d’intervalles qui incluent la moyenne réelle?
+      <details class="sol"><summary>solution</summary><div><p>Non. Peu importe <i>n</i>, la proportion d’intervalles qui n’incluent pas μ correspond à 1 moins le niveau de confiance, soit environ 5 intervalles sur 100 à 95 %. Les intervalles des petits échantillons sont plus larges, ce qui compense exactement leur imprécision. Comme il s’agit d’une simulation, le nombre varie légèrement d’une exécution à l’autre.</p></div></details></li>
+    <li>Réduisez le niveau de confiance. Quel est l’effet sur la largeur de l’intervalle, et pourquoi?
+      <details class="sol"><summary>solution</summary><div><p>Un intervalle à 80 % est plus étroit qu’un intervalle à 95 %. Moins on exige que la procédure capture souvent la valeur réelle, plus l’intervalle peut être restreint. On peut penser à une cible : pour être presque certain de l’atteindre, elle doit être grande; si on accepte de la manquer plus souvent, elle peut être plus petite.</p></div></details></li>
+  </ol>
+</div>
+
+<h2 id="tcl" data-toc="10. Le théorème central limite"><span class="n">10</span>Le théorème central limite</h2>
+<p>Le <b>théorème central limite</b> stipule que la distribution d’échantillonnage de la moyenne tend vers une distribution normale lorsque la taille de l’échantillon devient suffisamment grande, <em>quelle que soit la forme de la distribution de la population</em> (pourvu que sa variance soit finie).</p>
+<p>En pratique, ce théorème permet d’utiliser des méthodes fondées sur la distribution normale pour estimer une moyenne et tester des hypothèses même lorsque la variable ne se distribue pas normalement dans la population. La distribution d’échantillonnage de la moyenne est normale, ou approximativement normale, dans deux situations :</p>
+<ol>
+  <li>la variable se distribue déjà normalement dans la population;</li>
+  <li>la taille de l’échantillon est suffisamment grande. On suggère souvent \(n > 30\) comme règle générale, mais le nombre nécessaire dépend de la forme de la distribution de la population : plus elle est asymétrique, plus il faut d’observations.</li>
+</ol>
+<div class="video"><iframe src="https://www.youtube-nocookie.com/embed/4dhm2QAA2x4" title="Vidéo : explication visuelle du théorème central limite" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>
+<p>La simulation suivante utilise une population de distribution <b>exponentielle</b>, fortement asymétrique.</p>
+</div>
+
+<div class="wide" id="d-tcl" data-num="8" data-title="Théorème central limite"></div>
+
+<div class="prose">
+<div class="exo">
+  <span class="tag">Exercice</span>
+  <ol>
+    <li>La distribution du panneau A est-elle normale? Pouvez-vous imaginer un phénomène réel qui se distribue ainsi, avec beaucoup de petites valeurs et quelques très grandes?
+      <details class="sol"><summary>solution</summary><div><p>Non, c’est une distribution exponentielle. La durée des appels dans un centre d’appels en est un exemple : la plupart des appels sont courts, mais certains sont très longs. La durée de vie de certains composants électroniques en est un autre.</p></div></details></li>
+    <li>La distribution de l’échantillon (panneau B) peut-elle devenir normale si vous modifiez les paramètres?
+      <details class="sol"><summary>solution</summary><div><p>Non. La distribution d’un échantillon reflète celle de la population : si la population est exponentielle, l’échantillon aura tendance à l’être aussi, et de plus en plus fidèlement à mesure que <i>n</i> augmente.</p></div></details></li>
+    <li>Que faut-il ajuster pour que la distribution d’échantillonnage de la moyenne (panneau C) tende vers une forme normale?
+      <details class="sol"><summary>solution</summary><div><p>Il faut augmenter la taille de chaque échantillon. Avec \(n = 1\) ou \(2\), la distribution d’échantillonnage est encore très asymétrique; autour de \(n = 30\), elle est déjà proche de la courbe normale. Le théorème s’applique à la distribution d’échantillonnage, pas aux échantillons individuels. Augmenter le nombre d’échantillons simulés ne change pas la forme : cela ne fait que rendre l’histogramme plus lisse.</p></div></details></li>
+  </ol>
+</div>
+
+<h2 id="t" data-toc="11. La distribution t"><span class="n">11</span>La distribution <i>t</i> de Student</h2>
+<p>En pratique, nous ne répétons pas l’échantillonnage, et nous connaissons rarement les paramètres de la population. Nous prenons généralement un <b>seul échantillon</b> de taille <i>n</i>. Nous devons donc estimer les caractéristiques de la distribution d’échantillonnage à partir de cet échantillon :</p>
+<div class="math-block">$$\mu_{\bar{Y}} \approx \bar{Y} \qquad\qquad \sigma_{\bar{Y}} \approx ES = \frac{S}{\sqrt{n}}$$</div>
+<p>En remplaçant σ par son estimation <i>S</i>, on ajoute une source d’incertitude : <i>S</i> varie lui aussi d’un échantillon à l’autre, et il est particulièrement imprécis lorsque l’échantillon est petit. La distribution normale ne décrit donc plus exactement le comportement de la statistique. On utilise plutôt la <b>distribution <i>t</i> de Student</b>.</p>
+<ul>
+  <li>La forme de la distribution <i>t</i> dépend de la précision de notre estimation de σ, exprimée par les <b>degrés de liberté</b> (dl).</li>
+  <li>Pour l’estimation d’une moyenne à partir d’un seul échantillon, la distribution <i>t</i> a \(n - 1\) degrés de liberté : on en perd un parce que <i>S</i> est calculé à partir des écarts à la moyenne de l’échantillon, elle-même estimée.</li>
+  <li>Plus <i>n</i> augmente, plus la distribution <i>t</i> se rapproche de la distribution normale standard.</li>
+</ul>
+</div>
+
+<div class="wide" id="d-t" data-num="9" data-title="Distribution normale et distribution t"></div>
+
+<div class="prose">
+<div class="exo">
+  <span class="tag">Exercice</span>
+  <ol>
+    <li>Pour un petit échantillon (\(n = 5\)), si vous calculiez un intervalle de confiance à 95 % avec la valeur <i>t</i> et un autre avec la valeur Z, lequel serait le plus large? Pourquoi?
+      <details class="sol"><summary>solution</summary><div><p>L’intervalle calculé avec <i>t</i>. Avec peu de degrés de liberté, la distribution <i>t</i> a des queues plus lourdes que la distribution normale : pour englober 95 % de la distribution, il faut aller plus loin du centre. Pour \(n = 5\) (4 dl), \(t_{0.025} = 2.776\), contre \(Z_{0.025} = 1.96\). L’intervalle plus large reflète l’incertitude supplémentaire due à l’estimation de σ.</p></div></details></li>
+    <li>Que faudrait-il faire pour que les valeurs <i>t</i> et Z soient presque identiques?
+      <details class="sol"><summary>solution</summary><div><p>Augmenter la taille de l’échantillon. À mesure que les degrés de liberté augmentent, la distribution <i>t</i> converge vers la distribution normale standard : à 30 dl, la valeur critique est déjà de 2.04, et à 200 dl, de 1.97.</p></div></details></li>
+  </ol>
+</div>
+
+<h2 id="h0" data-toc="12. Le test d’hypothèse nulle"><span class="n">12</span>Le test d’hypothèse nulle</h2>
+<p>Dans une expérience, l’inférence porte généralement sur plus d’une population. On cherche à savoir si les unités expérimentales des différentes conditions proviennent de populations ayant la même moyenne (la manipulation n’a aucun effet) ou de populations ayant des moyennes différentes (la manipulation a un effet).</p>
+<p>Pour deux groupes, l’<b>hypothèse nulle</b> (\(H_0\)) stipule généralement que les moyennes des populations dont proviennent les unités expérimentales sont identiques :</p>
+<div class="math-block">$$H_0 : \mu_A = \mu_B \qquad \text{ou} \qquad H_0 : \mu_A - \mu_B = 0$$</div>
+<p>L’<b>hypothèse alternative</b> (\(H_1\)) stipule une différence entre ces moyennes. Elle peut être bidirectionnelle (\(\mu_A \neq \mu_B\)) ou unidirectionnelle (\(\mu_A > \mu_B\) ou \(\mu_A < \mu_B\)).</p>
+<p>Supposons qu’on teste un médicament, administré à des nouveau-nés, qui prétend augmenter la taille à l’âge adulte. On assigne aléatoirement des nouveau-nés à un groupe recevant ce médicament ou à un groupe recevant un placebo. La figure montre la distribution de la taille adulte dans les populations correspondant à ces deux groupes, selon l’effet réel du traitement.</p>
+</div>
+
+<div class="wide" id="d-deuxpop" data-num="10" data-title="Deux populations, avec ou sans effet du traitement"></div>
+
+<div class="prose">
+<div class="exo">
+  <span class="tag">Exercice</span>
+  <ol>
+    <li>Comment interpréteriez-vous un effet de 0?
+      <details class="sol"><summary>solution</summary><div><p>La moyenne de la population traitée est identique à celle de la population placebo : le traitement n’a aucun effet sur la taille adulte. L’hypothèse nulle est vraie.</p></div></details></li>
+    <li>Et un effet de −10?
+      <details class="sol"><summary>solution</summary><div><p>La moyenne de la population traitée est inférieure de 10 cm à celle de la population placebo : le traitement a un effet négatif, il réduit la taille. L’hypothèse nulle est fausse.</p></div></details></li>
+  </ol>
+</div>
+
+<p>Nous voulons donc faire une inférence sur la différence entre les moyennes de ces populations. Mais ces moyennes sont des paramètres inconnus, que nous devons estimer à partir d’échantillons aléatoires. Or, même lorsque l’effet réel est nul, les moyennes de deux échantillons ne sont presque jamais identiques.</p>
+</div>
+
+<div class="wide" id="d-deuxech" data-num="11" data-title="Une expérience, deux échantillons"></div>
+
+<div class="prose">
+<div class="exo">
+  <span class="tag">Exercice</span>
+  <ol>
+    <li>Avec un effet réel de 0 et de petits échantillons (\(n = 10\)), refaites l’expérience plusieurs fois. La différence observée est-elle toujours proche de zéro?
+      <details class="sol"><summary>solution</summary><div><p>Non. Même sans aucun effet réel, la différence observée peut être assez grande, tantôt positive, tantôt négative. Les estimations tirées de petits échantillons sont imprécises et sujettes à une grande variabilité aléatoire.</p></div></details></li>
+    <li>Refaites l’exercice avec de grands échantillons (\(n = 1000\)). La différence observée reflète-t-elle mieux l’absence de différence dans la population?
+      <details class="sol"><summary>solution</summary><div><p>Oui. La différence observée est presque toujours très proche de zéro. De grands échantillons fournissent une estimation plus précise de la différence réelle, qu’elle soit nulle ou non.</p></div></details></li>
+  </ol>
+</div>
+
+<h2 id="icp" data-toc="13. IC d’un effet et valeur p"><span class="n">13</span>Intervalle de confiance d’un effet et valeur <i>p</i></h2>
+<p>Même si le traitement n’a aucun effet, on peut donc observer une différence entre les moyennes des groupes, en raison du caractère aléatoire de l’échantillonnage. Il faut un moyen de décider si la différence observée est compatible avec le seul hasard.</p>
+<p>L’approche fréquentiste nous invite à imaginer que l’expérience est répétée un grand nombre de fois. La <b>distribution d’échantillonnage de la différence entre les moyennes</b> permet alors deux démarches équivalentes :</p>
+<ol>
+  <li>calculer l’<b>intervalle de confiance</b> autour de la différence observée et vérifier s’il inclut 0 (l’absence d’effet);</li>
+  <li>calculer la <b>valeur <i>p</i></b>, soit la probabilité d’observer une différence égale ou plus extrême que celle obtenue si l’hypothèse nulle est vraie.</li>
+</ol>
+
+<h3 id="icdiff">Intervalle de confiance autour de la différence</h3>
+<p>Comme la statistique d’intérêt est la différence entre deux moyennes, \(d = \bar{Y}_1 - \bar{Y}_2\), il nous faut l’erreur standard de cette différence. Si les écarts-types et les tailles d’échantillon sont similaires dans les deux groupes, on utilise l’écart-type combiné :</p>
+<div class="math-block">$$S_{combiné} = \sqrt{\frac{(n_1-1)S_1^2 + (n_2-1)S_2^2}{n_1+n_2-2}} \qquad\qquad ES_{\bar{Y}_1-\bar{Y}_2} = S_{combiné} \times \sqrt{\frac{1}{n_1} + \frac{1}{n_2}}$$</div>
+<p>Puisqu’on estime deux moyennes, on perd deux degrés de liberté. On utilise donc la distribution <i>t</i> à \(n_1 + n_2 - 2\) degrés de liberté :</p>
+<div class="math-block">$$IC_{0.95} = d \pm t_{(n_1+n_2-2),\,0.025} \times ES_{\bar{Y}_1-\bar{Y}_2}$$</div>
+<ul>
+  <li>Si l’intervalle de confiance <b>inclut 0</b>, on ne peut pas rejeter l’hypothèse nulle à ce niveau de confiance : l’absence d’effet fait partie des valeurs compatibles avec les données.</li>
+  <li>Si l’intervalle de confiance <b>exclut 0</b>, on rejette l’hypothèse nulle et on conclut que le traitement a un effet sur la variable dépendante. L’intervalle indique aussi quelles tailles d’effet sont compatibles avec les données; sa largeur dépend de la taille de l’échantillon.</li>
+</ul>
+</div>
+
+<div class="wide" id="d-icdiff" data-num="12" data-title="Intervalles de confiance autour d’une différence de moyennes"></div>
+
+<div class="prose">
+<div class="exo">
+  <span class="tag">Exercice</span>
+  <ol>
+    <li>Lorsque l’hypothèse nulle est vraie (effet réel = 0) et que le niveau de confiance est de 95 %, rejette-t-on plus souvent l’hypothèse nulle avec un grand échantillon?
+      <details class="sol"><summary>solution</summary><div><p>Non. Peu importe la taille de l’échantillon, si l’hypothèse nulle est vraie, elle est rejetée à tort (erreur de type I) dans une proportion de 1 moins le niveau de confiance, soit 5 % des expériences. C’est le seuil α, et non la taille de l’échantillon, qui détermine le taux d’erreurs de type I.</p></div></details></li>
+    <li>Et lorsque l’hypothèse nulle est fausse (effet réel ≠ 0)?
+      <details class="sol"><summary>solution</summary><div><p>Oui. Lorsque l’hypothèse nulle est fausse, on la rejette plus souvent avec de grands échantillons : la puissance statistique augmente, ce qui réduit la probabilité d’une erreur de type II (ne pas rejeter une hypothèse nulle fausse).</p></div></details></li>
+    <li>Avec un effet réel de 10 cm, comparez les différences observées dans les expériences où l’hypothèse nulle est rejetée, pour \(n = 20\) puis pour \(n = 500\).
+      <details class="sol"><summary>solution</summary><div><p>Avec \(n = 20\), les intervalles sont larges, et seules les expériences qui ont observé une grande différence (environ 13 cm ou plus) excluent 0 : parmi les résultats « significatifs », l’effet est systématiquement surestimé. Avec \(n = 500\), presque toutes les expériences excluent 0 et les différences observées se situent près de 10 cm, typiquement entre 7 et 13. Les grands échantillons donnent des estimations beaucoup plus précises de l’effet.</p></div></details></li>
+  </ol>
+</div>
+
+<h3 id="p">La valeur <i>p</i></h3>
+<div class="box def">
+  <span class="tag">Définition</span>
+  <p>La <b>valeur <i>p</i></b> est la probabilité d’observer un résultat égal ou plus extrême que celui obtenu <em>si l’hypothèse nulle est vraie</em>.</p>
+</div>
+<p>Pour la calculer, on situe la différence observée dans la distribution d’échantillonnage qu’on obtiendrait si l’hypothèse nulle était vraie, et on mesure la proportion des résultats qui seraient aussi extrêmes ou plus extrêmes.</p>
+</div>
+
+<div class="wide" id="d-p" data-num="13" data-title="La valeur p d’une expérience"></div>
+
+<div class="prose">
+<ul>
+  <li>Si la valeur <i>p</i> est <b>petite</b> (inférieure au seuil α choisi à l’avance, souvent 0.05), le résultat serait rare si l’hypothèse nulle était vraie. On <b>rejette l’hypothèse nulle</b>.</li>
+  <li>Si la valeur <i>p</i> est <b>grande</b>, un résultat comme le nôtre se produit fréquemment sous l’hypothèse nulle. On <b>ne peut pas rejeter l’hypothèse nulle</b>. Cela ne démontre pas pour autant l’absence d’effet : l’expérience peut simplement manquer de précision pour le détecter.</li>
+</ul>
+<div class="box warn">
+  <span class="tag">Erreur fréquente</span>
+  <p><b>La valeur <i>p</i> n’est pas la probabilité que l’hypothèse nulle soit vraie</b>, ni la probabilité que le résultat soit « dû au hasard ». Elle est calculée <em>en supposant</em> que l’hypothèse nulle est vraie : elle décrit la probabilité des données sous cette hypothèse, pas la probabilité de l’hypothèse.</p>
+</div>
+<p>Au prochain cours, nous verrons comment obtenir directement la valeur <i>p</i> d’une différence entre deux moyennes avec le test <i>t</i> pour échantillons indépendants.</p>
+
+<h3 id="pdist">La distribution des valeurs <i>p</i></h3>
+<p>Que se passe-t-il si on répète la même expérience un grand nombre de fois et qu’on note la valeur <i>p</i> chaque fois? Lorsque l’hypothèse nulle est vraie et que les postulats de l’analyse sont respectés, les valeurs <i>p</i> suivent une distribution <b>uniforme</b> : toutes les valeurs entre 0 et 1 sont également probables. C’est pourquoi le seuil α correspond à la probabilité de rejeter l’hypothèse nulle lorsqu’elle est vraie.</p>
+</div>
+
+<div class="wide" id="d-pdist" data-num="14" data-title="Distribution des valeurs p"></div>
+
+<div class="prose">
+<div class="exo">
+  <span class="tag">Exercice</span>
+  <ol>
+    <li>Quelle est la forme de la distribution des valeurs <i>p</i> lorsque l’hypothèse nulle est vraie?
+      <details class="sol"><summary>solution</summary><div><p>Elle est uniforme : toutes les valeurs entre 0 et 1 ont la même probabilité d’être obtenues. On obtient donc \(p < 0.05\) dans 5 % des expériences, \(p < 0.10\) dans 10 % des expériences, etc.</p></div></details></li>
+    <li>Et lorsque l’hypothèse nulle est fausse?
+      <details class="sol"><summary>solution</summary><div><p>La distribution est asymétrique et concentrée près de 0 : les petites valeurs <i>p</i> sont beaucoup plus probables, et on rejette donc plus souvent, à juste titre, l’hypothèse nulle.</p></div></details></li>
+    <li>Si l’hypothèse nulle est vraie, quelle est la probabilité d’obtenir \(p < 0.10\)?
+      <details class="sol"><summary>solution</summary><div><p>10 %. Cela découle directement de l’uniformité de la distribution des valeurs <i>p</i> sous l’hypothèse nulle.</p></div></details></li>
+    <li>Quel est l’effet de la taille des échantillons sur la distribution des valeurs <i>p</i> a) lorsque l’hypothèse nulle est vraie? b) lorsqu’elle est fausse?
+      <details class="sol"><summary>solution</summary><div><p>a) Aucun : la distribution reste uniforme et le taux de faux positifs reste égal à α. b) Plus les échantillons sont grands, plus les valeurs <i>p</i> se concentrent près de 0. Avec de très petits échantillons, la distribution est presque uniforme (faible puissance); elle devient de plus en plus asymétrique à mesure que la puissance statistique augmente.</p></div></details></li>
+    <li>Quel est l’effet de la taille de l’effet réel sur la distribution des valeurs <i>p</i>?
+      <details class="sol"><summary>solution</summary><div><p>Plus l’effet réel est grand, qu’il soit positif ou négatif, plus les valeurs <i>p</i> se concentrent près de 0 : pour une taille d’échantillon donnée, la probabilité de rejeter l’hypothèse nulle augmente.</p></div></details></li>
+  </ol>
+</div>
+
+<h2 id="erreurs" data-toc="14. Les types d’erreur"><span class="n">14</span>Les types d’erreur</h2>
+<p>Un test d’hypothèse mène à une décision : rejeter ou non l’hypothèse nulle. Cette décision peut être erronée de deux façons.</p>
+<div class="scroll-x">
+<table class="t">
+  <tr><th></th><th>\(H_0\) est vraie<br><small>aucun effet réel</small></th><th>\(H_0\) est fausse<br><small>effet réel</small></th></tr>
+  <tr><th>On rejette \(H_0\)</th><td><b>Erreur de type I</b> (faux positif)<br>Probabilité : α</td><td>Décision correcte<br>Probabilité : puissance, \(1 - \beta\)</td></tr>
+  <tr><th>On ne rejette pas \(H_0\)</th><td>Décision correcte<br>Probabilité : \(1 - \alpha\)</td><td><b>Erreur de type II</b> (faux négatif)<br>Probabilité : β</td></tr>
+</table>
+</div>
+<ul>
+  <li>La probabilité d’une <b>erreur de type I</b> est fixée par le seuil α qu’on choisit.</li>
+  <li>La probabilité d’une <b>erreur de type II</b> (β) dépend du seuil α, de la taille de l’échantillon, de la taille de l’effet réel et de la variabilité des observations. La <b>puissance statistique</b> en est le complément : \(1 - \beta\), la probabilité de détecter un effet qui existe.</li>
+</ul>
+
+<h3 id="sm">Erreurs de type S et de type M</h3>
+<p>Même lorsqu’on rejette à juste titre une hypothèse nulle fausse, on peut encore faire une mauvaise inférence (Gelman et Carlin, 2014) :</p>
+<ul>
+  <li>l’erreur de <b>type M</b> (magnitude) est une surestimation de la taille de l’effet. Lorsque la puissance est faible, seuls les échantillons qui, par hasard, surestiment beaucoup l’effet réel franchissent le seuil de signification. Les effets « significatifs » sont donc exagérés. Il n’existe pas de seuil établi à partir duquel on conclut à une erreur de type M : c’est une question de degré;</li>
+  <li>l’erreur de <b>type S</b> (signe) consiste à conclure à un effet dans la mauvaise direction : l’effet observé est significatif, mais de signe opposé à l’effet réel.</li>
+</ul>
+<p>La probabilité de ces deux erreurs dépend, comme celle de l’erreur de type II, de la puissance statistique. Nous discuterons de l’analyse de puissance au prochain cours.</p>
+</div>
+
+<div class="wide" id="d-erreurs" data-num="15" data-title="Erreurs de type I, II, S et M"></div>
+
+<div class="prose">
+<div class="exo">
+  <span class="tag">Exercice</span>
+  <ol>
+    <li>Si l’hypothèse nulle est vraie (effet = 0), est-il possible de commettre une erreur de type M ou de type S?
+      <details class="sol"><summary>solution</summary><div><p>Non. Ces erreurs concernent la magnitude ou le signe d’un effet réel. S’il n’y a pas d’effet réel, il n’y a rien à surestimer ni à inverser. Seule l’erreur de type I est possible.</p></div></details></li>
+    <li>Avec un petit échantillon (\(n = 5\)), un petit effet réel (1 cm) et α = 0.05, rejette-t-on souvent l’hypothèse nulle? Lorsqu’on ne la rejette pas, quel type d’erreur commet-on?
+      <details class="sol"><summary>solution</summary><div><p>On la rejette rarement, à peine plus souvent que si l’effet était nul : l’estimation est beaucoup trop imprécise pour détecter un si petit effet. Ne pas la rejeter est une erreur de type II, puisque l’hypothèse nulle est fausse (il y a un effet de 1 cm).</p></div></details></li>
+    <li>Avec \(n = 20\), un effet réel modeste (1.5 cm) et α = 0.05, observez les expériences où l’hypothèse nulle est rejetée. Que conclure sur la fiabilité de l’effet observé dans ces cas?
+      <details class="sol"><summary>solution</summary><div><p>Il faut être très prudent. Pour être significative, la différence observée doit dépasser environ 13 cm, soit près de neuf fois l’effet réel : tous les rejets sont des erreurs de type M, et une proportion importante d’entre eux ont le mauvais signe (type S). Rejeter l’hypothèse nulle ne garantit pas une estimation juste de l’effet, surtout lorsque la puissance est faible.</p></div></details></li>
+  </ol>
+</div>
+
+<h3 id="bayes">Test d’hypothèse fréquentiste et bayésien <span class="badge">Hors examen</span></h3>
+<div class="cols">
+  <div class="box">
+    <h4>Approche fréquentiste <small>(Neyman-Pearson)</small></h4>
+    <p><em>Si j’utilise cette procédure pour rejeter l’hypothèse nulle, à quelle fréquence ferai-je une erreur à long terme?</em></p>
+    <p>\(P(\text{données} \mid \text{hypothèse})\)</p>
+    <p>Vise le contrôle de l’erreur sur la base de fréquences objectives.</p>
+    <p><b>Force</b> : les conclusions reposent seulement sur les données.</p>
+    <p><b>Faiblesses</b> : décision dichotomique; des conclusions différentes sont possibles à partir de données identiques (selon le plan d’échantillonnage et les analyses prévues); favorise des théories aux prédictions peu précises; ignore les croyances <i>a priori</i>.</p>
+  </div>
+  <div class="box">
+    <h4>Approche bayésienne</h4>
+    <p><em>À quel point ma croyance en l’hypothèse est-elle modifiée par ces données?</em></p>
+    <p>\(P(\text{hypothèse} \mid \text{données})\)</p>
+    <p>Vise la mise à jour optimale des croyances en fonction des données.</p>
+    <p><b>Forces</b> : utilise les croyances <i>a priori</i>; permet de chiffrer le degré de croyance en une hypothèse.</p>
+    <p><b>Faiblesses</b> : les croyances <i>a priori</i> sont souvent subjectives et peuvent être critiquées; des conclusions différentes sont possibles à partir de données identiques (selon les croyances <i>a priori</i>); moins répandue et moins bien comprise.</p>
+  </div>
+</div>
+<p class="small">Pour approfondir : Dienes (2008).</p>
+
+<h2 id="dl" data-toc="Complément : degrés de liberté">Complément : les degrés de liberté</h2>
+<p>Les degrés de liberté représentent le nombre de valeurs d’un calcul qui restent libres de varier une fois que certaines contraintes ont été imposées. On peut les voir comme le <b>nombre d’informations indépendantes</b> dont on dispose pour estimer une quantité.</p>
+<p>Prenons trois nombres dont la moyenne doit être 10. Si le premier est 8 et le deuxième 12, le troisième est forcément 10, puisque la somme doit être 30. Deux nombres étaient libres de varier, le troisième était imposé par la moyenne : il y a \(n - 1 = 2\) degrés de liberté. Essayez-le vous-même : modifiez les valeurs libres et observez la dernière.</p>
+</div>
+
+<div class="wide" id="d-dl" data-num="16" data-title="Une valeur n’est plus libre de varier"></div>
+
+<div class="prose">
+<p>Le calcul des degrés de liberté dépend de la statistique ou du test :</p>
+<ul>
+  <li><b>Variance d’un échantillon</b> : on mesure les écarts à la moyenne de l’échantillon, ce qui « coûte » un degré de liberté. Il en reste \(n - 1\), d’où le dénominateur de \(S^2\).</li>
+  <li><b>Test <i>t</i> pour un échantillon</b> : \(n - 1\).</li>
+  <li><b>Test <i>t</i> pour deux échantillons indépendants</b> (variances égales) : \(n_1 + n_2 - 2\), puisque deux moyennes sont estimées.</li>
+  <li><b>Analyse de variance</b> : les degrés de liberté sont répartis entre les sources de variation (entre les groupes et à l’intérieur des groupes). Nous y reviendrons au cours 4.</li>
+</ul>
+<p>Les degrés de liberté sont importants pour trois raisons : ils déterminent la forme des distributions <i>t</i>, χ² et <i>F</i>; ils déterminent donc les valeurs critiques (moins il y a de degrés de liberté, plus la valeur critique est élevée); et ils reflètent la quantité d’information disponible pour estimer les paramètres.</p>
+
+<hr>
+<h2 id="suite" data-toc="Pour le prochain cours" style="margin-top:0">Pour le prochain cours</h2>
+<ul>
+  <li>Réviser les concepts de ce cours qui ne sont pas maîtrisés, en refaisant les simulations et les exercices.</li>
+  <li>Avoir une installation fonctionnelle de SPSS (voir la procédure sur le site du cours dans monPortail).</li>
+  <li>Suivre une formation d’introduction à SPSS si vous ne l’avez jamais utilisé.</li>
+</ul>
+
+<h2 id="references" data-toc="Références">Références</h2>
+<p class="small">Bandura, A., Ross, D. et Ross, S. A. (1961). Transmission of aggression through imitation of aggressive models. <i>Journal of Abnormal and Social Psychology, 63</i>(3), 575-582.</p>
+<p class="small">Dienes, Z. (2008). <i>Understanding psychology as a science: An introduction to scientific and statistical inference</i>. Palgrave Macmillan.</p>
+<p class="small">Gelman, A. et Carlin, J. (2014). Beyond power calculations: Assessing type S (sign) and type M (magnitude) errors. <i>Perspectives on Psychological Science, 9</i>(6), 641-651.</p>
+<p class="small">Kirk, R. E. (2012). <i>Experimental design: Procedures for the behavioral sciences</i>. Sage.</p>
+<p class="small">Lawson, J. (2014). <i>Design and analysis of experiments with R</i>. CRC Press.</p>
+<p class="small">Westfall, J. et Yarkoni, T. (2016). Statistically controlling for confounding constructs is harder than you think. <i>PLoS ONE, 11</i>(3), e0152719.</p>
+
+<nav class="pager" aria-label="Navigation entre les cours"></nav>
+<footer class="site">Michel-Pierre Coll, École de psychologie, Université Laval. Projet soutenu par le Programme d’appui à l’innovation pédagogique de l’Université Laval.</footer>
+</div>
+</main>
+<aside class="toc" aria-label="Sur cette page"></aside>
+</div>
+
+<script src="../assets/vendor/katex/katex.min.js"></script>
+<script src="../assets/vendor/katex/auto-render.min.js"></script>
+<script src="../assets/js/site.js"></script>
+<script src="../assets/js/stats.js"></script>
+<script src="../assets/js/plot.js"></script>
+<script src="../assets/js/cours01.js"></script>
+</body>
+</html>
