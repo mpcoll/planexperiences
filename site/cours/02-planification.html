@@ -136,13 +136,112 @@
   <span class="tag">Exercice</span>
   <ol>
     <li>Avec un très petit échantillon (\(n = 5\)), un petit effet (\(d = 0.1\)) et α = 0.05, quelle est la puissance du plan? Que signifie ce nombre, et serait-il souhaitable de faire une expérience avec ces paramètres?
-      <details class="sol"><summary>solution</summary><div><p>La puissance est d’environ 5 % (5.2 % exactement), à peine plus que α : le test rejette l’hypothèse nulle presque aussi rarement que si l’effet était nul. Environ 95 % des expériences menées avec ce plan feraient une erreur de type II, et les rares résultats significatifs surestimeraient énormément l’effet, voire auraient le mauvais signe. Il ne serait pas souhaitable de faire cette expérience.</p></div></details></li>
+      <details class="sol"><summary>solution</summary><div><p>La puissance est d’environ 5 % (5.2 % exactement), à peine plus que α : le test rejette l’hypothèse nulle presque aussi rarement que si l’effet était nul. Environ 95 % des expériences menées avec ce plan feraient une erreur de type II, et les rares résultats significatifs surestimeraient énormément l’effet, voire auraient le mauvais signe. Il ne serait pas souhaitable de faire cette expérience.</p></div></details>
+      <div class="code-sol">
+        <details><summary>Syntaxe SPSS</summary><div class="code-box"><pre><code>* Puissance : n = 5 par groupe, d = 0.1, alpha = 0.05 (test bilatéral).
+DATA LIST FREE / n d.
+BEGIN DATA
+5 0.1
+END DATA.
+COMPUTE dl = 2*n - 2.
+COMPUTE ncp = d * SQRT(n / 2).
+COMPUTE tc = IDF.T(0.975, dl).
+COMPUTE puissance = 1 - NCDF.T(tc, dl, ncp) + NCDF.T(-tc, dl, ncp).
+FORMATS puissance (F8.4).
+* Lire puissance : 0.0523.
+LIST.</code></pre></div></details>
+        <details><summary>Code R</summary><div class="code-box"><pre><code># Puissance : n = 5 par groupe, d = 0.1, alpha = 0.05
+library(pwr)
+pwr.t.test(n = 5, d = 0.1, sig.level = 0.05, type = "two.sample")
+# Lire power : 0.052</code></pre></div></details>
+      </div></li>
     <li>Environ quelle taille d’échantillon faut-il pour détecter ce petit effet (\(d = 0.1\)) avec une puissance de 90 % et α = 0.05?
-      <details class="sol"><summary>solution</summary><div><p>Environ 2100 personnes par groupe (2103 exactement), soit plus de 4200 au total. Vous pouvez obtenir la valeur exacte avec la simulation 2.</p></div></details></li>
+      <details class="sol"><summary>solution</summary><div><p>Environ 2100 personnes par groupe (2103 exactement), soit plus de 4200 au total. Vous pouvez obtenir la valeur exacte avec la simulation 2.</p></div></details>
+      <div class="code-sol">
+        <details><summary>Syntaxe SPSS</summary><div class="code-box"><pre><code>* Taille d’échantillon : d = 0.1, puissance 0.90, alpha = 0.05.
+* Moyennes 0 et 0.1 avec un écart-type de 1 donnent d = 0.1.
+POWER MEANS INDEPENDENT
+  /PARAMETERS TEST=NONDIRECTIONAL SIGNIFICANCE=0.05 POWER=0.9 NRATIO=1
+    MEAN=0 0.1 SD=1.
+
+* Sans la commande POWER : puissance exacte pour n = 2 à 5000 par groupe.
+INPUT PROGRAM.
+LOOP n = 2 TO 5000.
+END CASE.
+END LOOP.
+END FILE.
+END INPUT PROGRAM.
+COMPUTE dl = 2*n - 2.
+COMPUTE tc = IDF.T(1 - 0.05/2, dl).
+COMPUTE ncp = 0.1 * SQRT(n / 2).
+COMPUTE puissance = 1 - NCDF.T(tc, dl, ncp) + NCDF.T(-tc, dl, ncp).
+* Garder le premier n qui atteint la puissance visée.
+SELECT IF (puissance &gt;= 0.9).
+FORMATS n (F6.0) puissance (F8.4).
+LIST VARIABLES=n puissance /CASES=FROM 1 TO 1.</code></pre><p>La commande <code>POWER</code> nécessite SPSS 27 ou plus; la seconde partie fonctionne avec toutes les versions.</p></div></details>
+        <details><summary>Code R</summary><div class="code-box"><pre><code># Taille d’échantillon : d = 0.1, puissance 0.90, alpha = 0.05
+library(pwr)
+res &lt;- pwr.t.test(d = 0.1, power = 0.90, sig.level = 0.05)
+res$n            # 2102.4
+ceiling(res$n)   # arrondir vers le haut : 2103 par groupe</code></pre></div></details>
+      </div></li>
     <li>Une chercheuse décide d’utiliser un seuil α de 0.20. Quel effet cela aura-t-il sur la puissance de son plan, et quel autre effet important cela aura-t-il sur l’interprétation des résultats?
-      <details class="sol"><summary>solution</summary><div><p>Un seuil plus libéral augmente la puissance (par exemple, pour \(n = 20\) et \(d = 0.4\), elle passe d’environ 23 % à 49 %). En contrepartie, la probabilité de faire une erreur de type I passe à 20 % : lorsque l’hypothèse nulle est vraie, une expérience sur cinq produira un résultat significatif. Un résultat significatif est donc une preuve beaucoup moins convaincante de l’existence d’un effet.</p></div></details></li>
+      <details class="sol"><summary>solution</summary><div><p>Un seuil plus libéral augmente la puissance (par exemple, pour \(n = 20\) et \(d = 0.4\), elle passe d’environ 23 % à 49 %). En contrepartie, la probabilité de faire une erreur de type I passe à 20 % : lorsque l’hypothèse nulle est vraie, une expérience sur cinq produira un résultat significatif. Un résultat significatif est donc une preuve beaucoup moins convaincante de l’existence d’un effet.</p></div></details>
+      <div class="code-sol">
+        <details><summary>Syntaxe SPSS</summary><div class="code-box"><pre><code>* Puissance pour n = 20 et d = 0.4 avec alpha = 0.05 puis 0.20.
+DATA LIST FREE / alpha.
+BEGIN DATA
+0.05 0.20
+END DATA.
+COMPUTE n = 20.
+COMPUTE dl = 2*n - 2.
+COMPUTE ncp = 0.4 * SQRT(n / 2).
+COMPUTE tc = IDF.T(1 - alpha/2, dl).
+COMPUTE puissance = 1 - NCDF.T(tc, dl, ncp) + NCDF.T(-tc, dl, ncp).
+FORMATS alpha puissance (F8.3).
+* Lire puissance : environ 0.23 puis 0.49.
+LIST alpha puissance.</code></pre></div></details>
+        <details><summary>Code R</summary><div class="code-box"><pre><code># Puissance pour n = 20 et d = 0.4 selon le seuil alpha
+library(pwr)
+sapply(c(0.05, 0.20), function(a)
+  pwr.t.test(n = 20, d = 0.4, sig.level = a)$power)   # environ 0.23 et 0.49</code></pre></div></details>
+      </div></li>
     <li>Avec \(n = 20\), \(d = 0.4\) et α = 0.05, comparez l’effet moyen observé lorsque le résultat est significatif à l’effet réel. Que concluez-vous?
-      <details class="sol"><summary>solution</summary><div><p>La puissance n’est que d’environ 23 %, et l’effet moyen observé parmi les résultats significatifs est d’environ 0.8, soit le double de l’effet réel. Avec un plan peu puissant, seules les expériences qui surestiment l’effet par hasard franchissent le seuil : c’est l’erreur de type M.</p></div></details></li>
+      <details class="sol"><summary>solution</summary><div><p>La puissance n’est que d’environ 23 %, et l’effet moyen observé parmi les résultats significatifs est d’environ 0.8, soit le double de l’effet réel. Avec un plan peu puissant, seules les expériences qui surestiment l’effet par hasard franchissent le seuil : c’est l’erreur de type M.</p></div></details>
+      <div class="code-sol">
+        <details><summary>Syntaxe SPSS</summary><div class="code-box"><pre><code>* Effet moyen observé parmi les résultats significatifs (n = 20, d = 0.4).
+* 10000 expériences simulées : on tire la différence des moyennes et l’écart-type combiné.
+SET SEED=123.
+INPUT PROGRAM.
+LOOP essai = 1 TO 10000.
+END CASE.
+END LOOP.
+END FILE.
+END INPUT PROGRAM.
+COMPUTE n = 20.
+COMPUTE dl = 2*n - 2.
+COMPUTE diff = 0.4 + SQRT(2 / n) * RV.NORMAL(0, 1).
+COMPUTE s_comb = SQRT(RV.CHISQ(dl) / dl).
+COMPUTE t = diff / (s_comb * SQRT(2 / n)).
+COMPUTE signif = (ABS(t) &gt; IDF.T(0.975, dl)).
+COMPUTE abs_diff = ABS(diff).
+* Proportion de signif = 1 : la puissance (environ 23 %).
+* Moyenne de abs_diff pour signif = 1 : environ 0.8, le double de l’effet réel.
+MEANS TABLES=abs_diff BY signif /CELLS=MEAN COUNT.</code></pre></div></details>
+        <details><summary>Code R</summary><div class="code-box"><pre><code># Effet moyen observé lorsque le résultat est significatif (n = 20, d = 0.4)
+library(pwr)
+pwr.t.test(n = 20, d = 0.4)$power        # puissance exacte : 0.23
+set.seed(123)
+n &lt;- 20; d &lt;- 0.4
+res &lt;- replicate(10000, {
+  y1 &lt;- rnorm(n, 0, 1); y2 &lt;- rnorm(n, d, 1)
+  c(diff = mean(y2) - mean(y1),
+    p = t.test(y2, y1, var.equal = TRUE)$p.value)
+})
+signif &lt;- res["p", ] &lt; 0.05
+mean(signif)                             # puissance simulée : environ 0.23
+mean(abs(res["diff", signif]))           # environ 0.8, le double de 0.4</code></pre></div></details>
+      </div></li>
   </ol>
 </div>
 
@@ -275,11 +374,117 @@
   <span class="tag">Exercice</span>
   <ol>
     <li>Vous planifiez une expérience comparant deux groupes indépendants. Vous voulez détecter un effet minimal de \(d = 0.3\) avec une puissance de 0.9 et α = 0.05. Quelle taille d’échantillon par groupe devrez-vous utiliser?
-      <details class="sol"><summary>solution</summary><div><p>235 personnes par groupe (470 au total). Le calcul donne 234.5 : on arrondit toujours vers le haut, sinon la puissance visée n’est pas tout à fait atteinte.</p></div></details></li>
+      <details class="sol"><summary>solution</summary><div><p>235 personnes par groupe (470 au total). Le calcul donne 234.5 : on arrondit toujours vers le haut, sinon la puissance visée n’est pas tout à fait atteinte.</p></div></details>
+      <div class="code-sol">
+        <details><summary>Syntaxe SPSS</summary><div class="code-box"><pre><code>* Taille d’échantillon : d = 0.3, puissance 0.90, alpha = 0.05.
+POWER MEANS INDEPENDENT
+  /PARAMETERS TEST=NONDIRECTIONAL SIGNIFICANCE=0.05 POWER=0.9 NRATIO=1
+    MEAN=0 0.3 SD=1.
+
+* Sans la commande POWER : puissance exacte pour n = 2 à 5000 par groupe.
+INPUT PROGRAM.
+LOOP n = 2 TO 5000.
+END CASE.
+END LOOP.
+END FILE.
+END INPUT PROGRAM.
+COMPUTE dl = 2*n - 2.
+COMPUTE tc = IDF.T(1 - 0.05/2, dl).
+COMPUTE ncp = 0.3 * SQRT(n / 2).
+COMPUTE puissance = 1 - NCDF.T(tc, dl, ncp) + NCDF.T(-tc, dl, ncp).
+* Garder le premier n qui atteint la puissance visée.
+SELECT IF (puissance &gt;= 0.9).
+FORMATS n (F6.0) puissance (F8.4).
+LIST VARIABLES=n puissance /CASES=FROM 1 TO 1.</code></pre><p>La commande <code>POWER</code> nécessite SPSS 27 ou plus; la seconde partie fonctionne avec toutes les versions.</p></div></details>
+        <details><summary>Code R</summary><div class="code-box"><pre><code># Taille d’échantillon : d = 0.3, puissance 0.90, alpha = 0.05
+library(pwr)
+res &lt;- pwr.t.test(d = 0.3, power = 0.90, sig.level = 0.05)
+res$n            # 234.5
+ceiling(res$n)   # 235 par groupe</code></pre></div></details>
+      </div></li>
     <li>En raison de contraintes pratiques, vous ne pouvez recruter que 10 personnes par groupe. Quelle est la plus petite taille d’effet que vous pourrez détecter avec une puissance de 90 %?
-      <details class="sol"><summary>solution</summary><div><p>Environ \(d = 1.53\), un effet énorme selon les repères de la section 4. Seul un effet de cette ampleur aurait de bonnes chances d’être détecté.</p></div></details></li>
+      <details class="sol"><summary>solution</summary><div><p>Environ \(d = 1.53\), un effet énorme selon les repères de la section 4. Seul un effet de cette ampleur aurait de bonnes chances d’être détecté.</p></div></details>
+      <div class="code-sol">
+        <details><summary>Syntaxe SPSS</summary><div class="code-box"><pre><code>* Plus petit d détectable avec n = 10 par groupe, puissance 0.90, alpha = 0.05.
+* Puissance exacte pour d = 0.001 à 3, puis premier d qui atteint 0.90.
+INPUT PROGRAM.
+LOOP i = 1 TO 3000.
+COMPUTE d = i / 1000.
+END CASE.
+END LOOP.
+END FILE.
+END INPUT PROGRAM.
+COMPUTE n = 10.
+COMPUTE dl = 2*n - 2.
+COMPUTE tc = IDF.T(0.975, dl).
+COMPUTE ncp = d * SQRT(n / 2).
+COMPUTE puissance = 1 - NCDF.T(tc, dl, ncp) + NCDF.T(-tc, dl, ncp).
+SELECT IF (puissance &gt;= 0.90).
+FORMATS d (F8.3) puissance (F8.4).
+* Lire d : environ 1.53.
+LIST VARIABLES=d puissance /CASES=FROM 1 TO 1.</code></pre></div></details>
+        <details><summary>Code R</summary><div class="code-box"><pre><code># Plus petit d détectable : n = 10 par groupe, puissance 0.90
+library(pwr)
+pwr.t.test(n = 10, power = 0.90, sig.level = 0.05)$d   # environ 1.53</code></pre></div></details>
+      </div></li>
     <li>En raison de contraintes pratiques, vous menez une expérience très peu puissante (puissance de 0.20) pour détecter un effet minimal de \(d = 0.5\) avec α = 0.05. Quelle sera la taille d’échantillon? Vous obtenez une différence significative entre les groupes. Avez-vous fait une erreur de type II? Quel autre type d’erreur avez-vous probablement faite?
-      <details class="sol"><summary>solution</summary><div><p>Environ 11 personnes par groupe. Si le résultat est significatif, on a rejeté l’hypothèse nulle : une erreur de type II est donc impossible. Par contre, une erreur de type M est très probable : avec ce plan, les résultats significatifs surestiment en moyenne l’effet réel d’un facteur d’environ 2. Une erreur de type S (effet significatif de signe opposé) est possible, mais rare pour cet effet (environ 0.5 % des résultats significatifs). Vous pouvez le vérifier avec la simulation 1.</p></div></details></li>
+      <details class="sol"><summary>solution</summary><div><p>Environ 11 personnes par groupe. Si le résultat est significatif, on a rejeté l’hypothèse nulle : une erreur de type II est donc impossible. Par contre, une erreur de type M est très probable : avec ce plan, les résultats significatifs surestiment en moyenne l’effet réel d’un facteur d’environ 2. Une erreur de type S (effet significatif de signe opposé) est possible, mais rare pour cet effet (environ 0.5 % des résultats significatifs). Vous pouvez le vérifier avec la simulation 1.</p></div></details>
+      <div class="code-sol">
+        <details><summary>Syntaxe SPSS</summary><div class="code-box"><pre><code>* 1) Taille d’échantillon pour d = 0.5 et une puissance de 0.20.
+POWER MEANS INDEPENDENT
+  /PARAMETERS TEST=NONDIRECTIONAL SIGNIFICANCE=0.05 POWER=0.2 NRATIO=1
+    MEAN=0 0.5 SD=1.
+
+* 2) Avec n = 11 par groupe : puissance et part des rejets de mauvais signe (type S).
+DATA LIST FREE / n d.
+BEGIN DATA
+11 0.5
+END DATA.
+COMPUTE dl = 2*n - 2.
+COMPUTE ncp = d * SQRT(n / 2).
+COMPUTE tc = IDF.T(0.975, dl).
+COMPUTE p_haut = 1 - NCDF.T(tc, dl, ncp).
+COMPUTE p_bas = NCDF.T(-tc, dl, ncp).
+COMPUTE puissance = p_haut + p_bas.
+COMPUTE type_s = p_bas / puissance.
+FORMATS puissance type_s (F8.4).
+* Lire type_s : environ 0.005 (0.5 % des résultats significatifs).
+LIST puissance type_s.
+
+* 3) Facteur d’exagération (type M) : 10000 expériences simulées avec n = 11.
+SET SEED=123.
+INPUT PROGRAM.
+LOOP essai = 1 TO 10000.
+END CASE.
+END LOOP.
+END FILE.
+END INPUT PROGRAM.
+COMPUTE diff = 0.5 + SQRT(2 / 11) * RV.NORMAL(0, 1).
+COMPUTE s_comb = SQRT(RV.CHISQ(20) / 20).
+COMPUTE t = diff / (s_comb * SQRT(2 / 11)).
+COMPUTE signif = (ABS(t) &gt; IDF.T(0.975, 20)).
+COMPUTE exager = ABS(diff) / 0.5.
+* Moyenne de exager pour signif = 1 : environ 2.
+MEANS TABLES=exager BY signif /CELLS=MEAN COUNT.</code></pre><p>La commande <code>POWER</code> nécessite SPSS 27 ou plus; la seconde partie fonctionne avec toutes les versions.</p></div></details>
+        <details><summary>Code R</summary><div class="code-box"><pre><code># Taille d’échantillon pour d = 0.5 et une puissance de 0.20
+library(pwr)
+ceiling(pwr.t.test(d = 0.5, power = 0.20, sig.level = 0.05)$n)   # 11 par groupe
+
+# Avec n = 11 : part des rejets de mauvais signe (type S)
+n &lt;- 11; d &lt;- 0.5; dl &lt;- 2 * n - 2
+tc &lt;- qt(0.975, dl); ncp &lt;- d * sqrt(n / 2)
+p_haut &lt;- 1 - pt(tc, dl, ncp); p_bas &lt;- pt(-tc, dl, ncp)
+p_bas / (p_haut + p_bas)        # environ 0.005
+
+# Facteur d’exagération (type M) parmi les résultats significatifs
+set.seed(123)
+res &lt;- replicate(10000, {
+  y1 &lt;- rnorm(n); y2 &lt;- rnorm(n, d)
+  c(diff = mean(y2) - mean(y1), p = t.test(y2, y1, var.equal = TRUE)$p.value)
+})
+signif &lt;- res["p", ] &lt; 0.05
+mean(abs(res["diff", signif])) / d   # environ 2</code></pre></div></details>
+      </div></li>
   </ol>
 </div>
 
@@ -337,11 +542,60 @@
   <span class="tag">Exercice</span>
   <ol>
     <li>Vérifiez l’exemple : avec σ = 20, un niveau de confiance de 95 % et une largeur visée de 5, quelle taille d’échantillon obtenez-vous? Que se passe-t-il si l’écart-type anticipé est deux fois plus petit?
-      <details class="sol"><summary>solution</summary><div><p>On obtient 493 personnes par groupe. Avec σ = 10, il n’en faut plus qu’environ 125 : la taille requise est à peu près proportionnelle au carré de l’écart-type. Une erreur dans l’estimation de σ a donc des conséquences importantes.</p></div></details></li>
+      <details class="sol"><summary>solution</summary><div><p>On obtient 493 personnes par groupe. Avec σ = 10, il n’en faut plus qu’environ 125 : la taille requise est à peu près proportionnelle au carré de l’écart-type. Une erreur dans l’estimation de σ a donc des conséquences importantes.</p></div></details>
+      <div class="code-sol">
+        <details><summary>Syntaxe SPSS</summary><div class="code-box"><pre><code>* Taille d’échantillon pour un IC à 95 % d’une largeur de 5 (sigma = 20, puis 10).
+INPUT PROGRAM.
+LOOP sigma = 10 TO 20 BY 10.
+LOOP n = 2 TO 2000.
+END CASE.
+END LOOP.
+END LOOP.
+END FILE.
+END INPUT PROGRAM.
+COMPUTE largeur = 2 * IDF.T(0.975, 2*n - 2) * sigma * SQRT(2 / n).
+SELECT IF (largeur &lt;= 5).
+AGGREGATE /OUTFILE=* /BREAK=sigma /n_requis=MIN(n).
+* Lire n_requis : 125 pour sigma = 10 et 493 pour sigma = 20.
+LIST.</code></pre></div></details>
+        <details><summary>Code R</summary><div class="code-box"><pre><code># Largeur de l’IC d’une différence (deux groupes de taille n)
+largeur &lt;- function(n, sigma, niveau = 0.95)
+  2 * qt(1 - (1 - niveau) / 2, 2 * n - 2) * sigma * sqrt(2 / n)
+# Plus petit n qui donne la largeur visée
+n_requis &lt;- function(sigma, cible, niveau = 0.95) {
+  n &lt;- 2
+  while (largeur(n, sigma, niveau) &gt; cible) n &lt;- n + 1
+  n
+}
+n_requis(sigma = 20, cible = 5)   # 493
+n_requis(sigma = 10, cible = 5)   # 125</code></pre></div></details>
+      </div></li>
     <li>Quelle est la relation entre la largeur de l’intervalle de confiance (panneau A) et la puissance statistique (panneau B)?
       <details class="sol"><summary>solution</summary><div><p>Plus la précision augmente (intervalle plus étroit), plus la puissance augmente, jusqu’à atteindre presque 100 %. La précision continue toutefois d’augmenter avec <i>n</i> même lorsque la puissance est déjà maximale.</p></div></details></li>
     <li>Tous les plans qui ont une puissance suffisante ont-ils la même précision?
-      <details class="sol"><summary>solution</summary><div><p>Non. Pour un effet de 0.5 σ, la puissance est déjà de plus de 99 % avec 200 personnes par groupe, mais l’intervalle de confiance est encore deux fois plus étroit avec 1000 personnes par groupe. Un plan suffisamment puissant pour détecter un effet n’est pas forcément assez précis pour en estimer l’ampleur.</p></div></details></li>
+      <details class="sol"><summary>solution</summary><div><p>Non. Pour un effet de 0.5 σ, la puissance est déjà de plus de 99 % avec 200 personnes par groupe, mais l’intervalle de confiance est encore deux fois plus étroit avec 1000 personnes par groupe. Un plan suffisamment puissant pour détecter un effet n’est pas forcément assez précis pour en estimer l’ampleur.</p></div></details>
+      <div class="code-sol">
+        <details><summary>Syntaxe SPSS</summary><div class="code-box"><pre><code>* Puissance (d = 0.5) et largeur de l’IC (en unités de sigma) pour n = 200 et 1000.
+DATA LIST FREE / n.
+BEGIN DATA
+200 1000
+END DATA.
+COMPUTE dl = 2*n - 2.
+COMPUTE tc = IDF.T(0.975, dl).
+COMPUTE ncp = 0.5 * SQRT(n / 2).
+COMPUTE puissance = 1 - NCDF.T(tc, dl, ncp) + NCDF.T(-tc, dl, ncp).
+COMPUTE largeur = 2 * tc * SQRT(2 / n).
+FORMATS n (F6.0) puissance largeur (F8.3).
+* Puissance déjà 0.999 à n = 200, mais largeur 0.393 contre 0.175 à n = 1000.
+LIST n puissance largeur.</code></pre></div></details>
+        <details><summary>Code R</summary><div class="code-box"><pre><code># Puissance (d = 0.5) et largeur de l’IC (en unités de sigma)
+library(pwr)
+n &lt;- c(200, 1000)
+puissance &lt;- sapply(n, function(k) pwr.t.test(n = k, d = 0.5)$power)
+largeur &lt;- 2 * qt(0.975, 2 * n - 2) * sqrt(2 / n)
+round(data.frame(n, puissance, largeur), 3)
+largeur[1] / largeur[2]   # IC environ deux fois plus étroit (2.2) à n = 1000</code></pre></div></details>
+      </div></li>
   </ol>
 </div>
 
@@ -378,7 +632,26 @@
   <span class="tag">À explorer</span>
   <ol>
     <li>Avec la méthode à pile ou face et 40 personnes, les deux groupes sont-ils habituellement de même taille?
-      <details class="sol"><summary>solution</summary><div><p>Rarement. Environ 64 % des assignations produisent un écart d’au moins 4 personnes entre les groupes (par exemple, 18 contre 22 ou pire), et des écarts de 10 personnes ou plus surviennent parfois. Des groupes déséquilibrés réduisent la puissance et aggravent les conséquences d’une inégalité des variances (section 11).</p></div></details></li>
+      <details class="sol"><summary>solution</summary><div><p>Rarement. Environ 64 % des assignations produisent un écart d’au moins 4 personnes entre les groupes (par exemple, 18 contre 22 ou pire), et des écarts de 10 personnes ou plus surviennent parfois. Des groupes déséquilibrés réduisent la puissance et aggravent les conséquences d’une inégalité des variances (section 11).</p></div></details>
+      <div class="code-sol">
+        <details><summary>Syntaxe SPSS</summary><div class="code-box"><pre><code>* Pile ou face pour 40 personnes : taille du groupe A ~ binomiale(40, 0.5).
+* Écart d’au moins 4 : groupe A de 18 ou moins, ou de 22 ou plus.
+* Écart d’au moins 10 : groupe A de 15 ou moins, ou de 25 ou plus.
+DATA LIST FREE / n.
+BEGIN DATA
+40
+END DATA.
+COMPUTE p_ecart4 = CDF.BINOM(18, n, 0.5) + 1 - CDF.BINOM(21, n, 0.5).
+COMPUTE p_ecart10 = CDF.BINOM(15, n, 0.5) + 1 - CDF.BINOM(24, n, 0.5).
+FORMATS p_ecart4 p_ecart10 (F8.3).
+* Lire p_ecart4 : 0.636; p_ecart10 : 0.154.
+LIST.</code></pre></div></details>
+        <details><summary>Code R</summary><div class="code-box"><pre><code># Pile ou face pour 40 personnes : taille du groupe A ~ binomiale(40, 0.5)
+# Écart d’au moins 4 personnes : groupe A &lt;= 18 ou &gt;= 22
+pbinom(18, 40, 0.5) + (1 - pbinom(21, 40, 0.5))   # 0.636
+# Écart d’au moins 10 personnes : groupe A &lt;= 15 ou &gt;= 25
+pbinom(15, 40, 0.5) + (1 - pbinom(24, 40, 0.5))   # 0.154</code></pre></div></details>
+      </div></li>
     <li>Comparez la permutation aléatoire et la permutation par blocs. Laquelle répartit le mieux les conditions dans le temps? Laquelle est la plus prévisible?
       <details class="sol"><summary>solution</summary><div><p>Les deux méthodes donnent des groupes parfaitement équilibrés. La permutation par blocs répartit mieux les conditions dans le temps : la plus longue série dans la même condition est plus courte, ce qui protège contre les variables qui changent au cours de l’étude (saison, fatigue de l’expérimentatrice ou de l’expérimentateur, etc.). En contrepartie, elle est plus prévisible : une personne qui connaît la taille des blocs peut deviner environ 70 % des assignations (contre environ 58 % pour la permutation simple et 50 % pour le tirage à pile ou face), notamment la dernière de chaque bloc. C’est pourquoi on varie souvent la taille des blocs dans les essais cliniques.</p></div></details></li>
     <li>Que vous apprend la simulation au sujet de l’alternance?
@@ -512,6 +785,53 @@
     <li>Lorsque les tailles d’échantillon sont semblables et les variances égales (rapport de 1), les deux tests mènent-ils à des résultats très différents?
       <details class="sol"><summary>solution</summary><div><p>Non. Les distributions des valeurs <i>p</i> et les proportions de rejets sont pratiquement identiques. Le test de Welch ne coûte presque rien lorsque les variances sont égales.</p></div></details></li>
   </ol>
+  <div class="code-sol">
+    <details><summary>Syntaxe SPSS</summary><div class="code-box"><pre><code>* Taux de rejet des tests de Student et de Welch sur 4000 expériences simulées.
+* Modifier n1, n2, rapport et effet selon la question.
+* Q1 : 38, 22, 1.9, 0; Q2 : 22, 38, 1.9, 0 puis 0.5; Q3 : 20, 20, 1, 0.
+SET SEED=2024.
+INPUT PROGRAM.
+LOOP essai = 1 TO 4000.
+END CASE.
+END LOOP.
+END FILE.
+END INPUT PROGRAM.
+COMPUTE n1 = 38.
+COMPUTE n2 = 22.
+COMPUTE rapport = 1.9.
+COMPUTE effet = 0.
+* Moyennes et variances d’échantillons tirés de populations normales (sigma1 = 1).
+COMPUTE m1 = RV.NORMAL(0, 1 / SQRT(n1)).
+COMPUTE m2 = RV.NORMAL(effet, rapport / SQRT(n2)).
+COMPUTE v1 = RV.CHISQ(n1 - 1) / (n1 - 1).
+COMPUTE v2 = rapport**2 * RV.CHISQ(n2 - 1) / (n2 - 1).
+* Test de Student (variance combinée).
+COMPUTE dl_s = n1 + n2 - 2.
+COMPUTE t_s = (m2 - m1) / SQRT(((n1 - 1)*v1 + (n2 - 1)*v2) / dl_s * (1/n1 + 1/n2)).
+COMPUTE rejet_student = (2 * (1 - CDF.T(ABS(t_s), dl_s)) &lt; 0.05).
+* Test de Welch (dl de Welch-Satterthwaite).
+COMPUTE es_w = SQRT(v1/n1 + v2/n2).
+COMPUTE dl_w = es_w**4 / ((v1/n1)**2 / (n1 - 1) + (v2/n2)**2 / (n2 - 1)).
+COMPUTE rejet_welch = (2 * (1 - CDF.T(ABS((m2 - m1) / es_w), dl_w)) &lt; 0.05).
+* La moyenne de chaque variable rejet est la proportion de rejets.
+* Q1 : environ 0.09 (Student) et 0.05 (Welch).
+DESCRIPTIVES VARIABLES=rejet_student rejet_welch /STATISTICS=MEAN.</code></pre><p>Sur vos propres données, <code>T-TEST GROUPS=groupe(1 2) /VARIABLES=score.</code> affiche les deux tests : la ligne « Hypothèse de variances égales » correspond au test de Student, et la ligne « Hypothèse de variances inégales », au test de Welch.</p></div></details>
+    <details><summary>Code R</summary><div class="code-box"><pre><code># Taux de rejet des tests de Student et de Welch (4000 expériences simulées)
+taux_rejet &lt;- function(n1, n2, rapport, effet = 0, R = 4000) {
+  rej &lt;- replicate(R, {
+    y1 &lt;- rnorm(n1, mean = 0, sd = 1)
+    y2 &lt;- rnorm(n2, mean = effet, sd = rapport)
+    c(Student = t.test(y2, y1, var.equal = TRUE)$p.value &lt; 0.05,
+      Welch   = t.test(y2, y1, var.equal = FALSE)$p.value &lt; 0.05)
+  })
+  rowMeans(rej)
+}
+set.seed(2024)
+taux_rejet(n1 = 38, n2 = 22, rapport = 1.9)              # Q1 : environ 0.08 et 0.05
+taux_rejet(n1 = 22, n2 = 38, rapport = 1.9)              # Q2 : environ 0.02 et 0.05
+taux_rejet(n1 = 22, n2 = 38, rapport = 1.9, effet = 0.5) # Q2 : Welch plus puissant
+taux_rejet(n1 = 20, n2 = 20, rapport = 1)                # Q3 : pratiquement identiques</code></pre></div></details>
+  </div>
 </div>
 
 <h2 id="postulats" data-toc="11. Les postulats du test t"><span class="n">11</span>Les postulats du test <i>t</i> pour échantillons indépendants</h2>
@@ -537,7 +857,34 @@
   <span class="tag">Exercice</span>
   <ol>
     <li>Si les postulats sont respectés (rapports de 1, asymétrie de 0) et que l’hypothèse nulle est fausse (\(d = 0.5\)), quelle taille d’échantillon faut-il pour obtenir une puissance d’environ 90 %?
-      <details class="sol"><summary>solution</summary><div><p>Environ 85 personnes par groupe (86 exactement, selon le calculateur de la simulation 2).</p></div></details></li>
+      <details class="sol"><summary>solution</summary><div><p>Environ 85 personnes par groupe (86 exactement, selon le calculateur de la simulation 2).</p></div></details>
+      <div class="code-sol">
+        <details><summary>Syntaxe SPSS</summary><div class="code-box"><pre><code>* Taille d’échantillon : d = 0.5, puissance 0.90, alpha = 0.05.
+POWER MEANS INDEPENDENT
+  /PARAMETERS TEST=NONDIRECTIONAL SIGNIFICANCE=0.05 POWER=0.9 NRATIO=1
+    MEAN=0 0.5 SD=1.
+
+* Sans la commande POWER : puissance exacte pour n = 2 à 5000 par groupe.
+INPUT PROGRAM.
+LOOP n = 2 TO 5000.
+END CASE.
+END LOOP.
+END FILE.
+END INPUT PROGRAM.
+COMPUTE dl = 2*n - 2.
+COMPUTE tc = IDF.T(1 - 0.05/2, dl).
+COMPUTE ncp = 0.5 * SQRT(n / 2).
+COMPUTE puissance = 1 - NCDF.T(tc, dl, ncp) + NCDF.T(-tc, dl, ncp).
+* Garder le premier n qui atteint la puissance visée.
+SELECT IF (puissance &gt;= 0.9).
+FORMATS n (F6.0) puissance (F8.4).
+LIST VARIABLES=n puissance /CASES=FROM 1 TO 1.</code></pre><p>La commande <code>POWER</code> nécessite SPSS 27 ou plus; la seconde partie fonctionne avec toutes les versions.</p></div></details>
+        <details><summary>Code R</summary><div class="code-box"><pre><code># Taille d’échantillon : d = 0.5, puissance 0.90, alpha = 0.05
+library(pwr)
+res &lt;- pwr.t.test(d = 0.5, power = 0.90, sig.level = 0.05)
+res$n            # 85.03
+ceiling(res$n)   # 86 par groupe</code></pre></div></details>
+      </div></li>
     <li>Si les postulats sont respectés et que l’hypothèse nulle est vraie, quelle sera la proportion approximative d’erreurs de type I? À quoi correspond cette proportion?
       <details class="sol"><summary>solution</summary><div><p>Environ 5 %, quelle que soit la taille d’échantillon : c’est le seuil α.</p></div></details></li>
     <li>Simulez maintenant des données qui violent les postulats de normalité (asymétrie &gt; 0) ou d’égalité des variances (rapport des écarts-types &gt; 1, avec des groupes de tailles égales ou différentes). Quel est l’effet de ces violations sur l’erreur de type I et sur la puissance? Cet effet est-il le même pour les tests de Student et de Welch?
@@ -641,7 +988,34 @@
     <li>Faites varier l’écart-type des différences entre les conditions (σ<sub>diff</sub>). Quel est l’effet de cette variation sur la différence moyenne observée, sur la valeur <i>t</i> et sur la décision?
       <details class="sol"><summary>solution</summary><div><p>La différence moyenne observée reste centrée sur l’effet réel : σ<sub>diff</sub> ne change pas l’effet en moyenne. Par contre, les différences individuelles sont plus dispersées (plus d’erreur expérimentale), \(S_d\) augmente, la valeur <i>t</i> diminue et l’hypothèse nulle est rejetée moins souvent : la puissance diminue.</p></div></details></li>
     <li>Avec un σ<sub>diff</sub> faible (p. ex. 0.3) et un effet de 0.3, comparez la valeur <i>p</i> du test pour échantillons dépendants à celle d’un test pour échantillons indépendants appliqué aux mêmes données. Que remarquez-vous?
-      <details class="sol"><summary>solution</summary><div><p>Le test pour échantillons dépendants donne généralement une valeur <i>p</i> beaucoup plus petite. Les deux mesures d’une même personne sont fortement corrélées, et le test apparié retire la variabilité entre les personnes de l’erreur. Le test indépendant serait de toute façon inapproprié ici, puisque les observations des deux conditions ne sont pas indépendantes.</p></div></details></li>
+      <details class="sol"><summary>solution</summary><div><p>Le test pour échantillons dépendants donne généralement une valeur <i>p</i> beaucoup plus petite. Les deux mesures d’une même personne sont fortement corrélées, et le test apparié retire la variabilité entre les personnes de l’erreur. Le test indépendant serait de toute façon inapproprié ici, puisque les observations des deux conditions ne sont pas indépendantes.</p></div></details>
+      <div class="code-sol">
+        <details><summary>Syntaxe SPSS</summary><div class="code-box"><pre><code>* Données simulées comme dans la simulation : 17 personnes.
+* Effet réel = 0.3, écart-type des différences = 0.3.
+SET SEED=7.
+INPUT PROGRAM.
+LOOP id = 1 TO 17.
+COMPUTE cond1 = RV.NORMAL(0, 1).
+COMPUTE cond2 = cond1 + RV.NORMAL(0.3, 0.3).
+END CASE.
+END LOOP.
+END FILE.
+END INPUT PROGRAM.
+* Test pour échantillons dépendants : lire la ligne cond1 - cond2.
+T-TEST PAIRS=cond1 WITH cond2 (PAIRED).
+* Mêmes données en format long pour le test indépendant (inapproprié ici).
+VARSTOCASES /MAKE score FROM cond1 cond2 /INDEX=condition.
+* Comparer la valeur p à celle du test apparié : elle est beaucoup plus grande.
+T-TEST GROUPS=condition(1 2) /VARIABLES=score.</code></pre></div></details>
+        <details><summary>Code R</summary><div class="code-box"><pre><code># Données simulées comme dans la simulation : 17 personnes
+set.seed(7)
+n &lt;- 17
+cond1 &lt;- rnorm(n, 0, 1)                         # niveau de base de chaque personne
+cond2 &lt;- cond1 + rnorm(n, mean = 0.3, sd = 0.3) # effet 0.3, sigma_diff = 0.3
+cor(cond1, cond2)                               # forte corrélation entre les conditions
+t.test(cond2, cond1, paired = TRUE)             # test apparié : p très petite
+t.test(cond2, cond1, var.equal = TRUE)          # test indépendant (inapproprié) : p beaucoup plus grande</code></pre></div></details>
+      </div></li>
   </ol>
 </div>
 

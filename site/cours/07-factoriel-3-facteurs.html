@@ -211,7 +211,38 @@
   <span class="tag">À explorer</span>
   <ol>
     <li>Dans le scénario « Interaction partielle », comparez le <i>n</i> par cellule nécessaire pour atteindre 80 % de puissance pour l’effet principal Intervention et pour l’interaction.
-      <details class="sol"><summary>solution</summary><div><p>L’effet du traitement est de 10 points dans la condition A et de 60 points dans la condition B. L’effet principal de l’intervention (35 points en moyenne) est donc beaucoup plus facile à détecter que l’interaction (une différence de différences de 50 points, qui se répartit sur les quatre cellules). Avec σ = 60, il faut environ deux fois plus d’unités par cellule pour l’interaction que pour l’effet principal.</p></div></details></li>
+      <details class="sol"><summary>solution</summary><div><p>L’effet du traitement est de 10 points dans la condition A et de 60 points dans la condition B. L’effet principal de l’intervention (35 points en moyenne) est donc beaucoup plus facile à détecter que l’interaction (une différence de différences de 50 points, qui se répartit sur les quatre cellules). Avec σ = 60, il faut environ deux fois plus d’unités par cellule pour l’interaction que pour l’effet principal.</p></div></details>
+      <div class="code-sol">
+        <details><summary>Syntaxe SPSS</summary><div class="code-box"><pre><code>* Scénario Interaction partielle : contrôle = 20 et 20, traitement = 30 et 80, sigma = 60.
+* Somme des effets au carré sur les 4 cellules : Intervention = 1225, interaction = 625.
+INPUT PROGRAM.
+LOOP n = 2 TO 100.
+END CASE.
+END LOOP.
+END FILE.
+END INPUT PROGRAM.
+COMPUTE dfe = 4 * (n - 1).
+COMPUTE crit = IDF.F(0.95, 1, dfe).
+COMPUTE p_interv = 1 - NCDF.F(crit, 1, dfe, n * 1225 / 60**2).
+COMPUTE p_inter = 1 - NCDF.F(crit, 1, dfe, n * 625 / 60**2).
+FORMATS n dfe (F4.0) p_interv p_inter (F8.4).
+LIST n p_interv p_inter.
+* Lire le premier n où chaque puissance atteint 0.80 : 24 (Intervention) et 46 (interaction).</code></pre></div></details>
+        <details><summary>Code R</summary><div class="code-box"><pre><code># Scénario « Interaction partielle » : moyennes de la population (plan 2 × 2)
+mu &lt;- rbind(Controle = c(A = 20, B = 20),
+            Traitement = c(A = 30, B = 80))
+sigma &lt;- 60
+g &lt;- mean(mu)
+a &lt;- rowMeans(mu) - g                   # effet principal Intervention
+b &lt;- colMeans(mu) - g                   # effet principal Groupe
+ab &lt;- mu - g - outer(a, b, "+")         # interaction
+# Non-centralité pour n = 1 par cellule (somme des effets au carré sur les 4 cellules)
+l1 &lt;- c(Intervention = 2 * sum(a^2), Groupe = 2 * sum(b^2), Interaction = sum(ab^2)) / sigma^2
+puiss &lt;- function(l, n) { dfe &lt;- 4 * (n - 1); 1 - pf(qf(0.95, 1, dfe), 1, dfe, ncp = l * n) }
+# Plus petit n par cellule qui donne au moins 80 % de puissance
+sapply(l1, function(l) { n &lt;- 2; while (puiss(l, n) &lt; 0.80) n &lt;- n + 1; n })</code></pre></div></details>
+      </div>
+    </li>
     <li>Dans le scénario « Effet dans un seul groupe », que remarquez-vous?
       <details class="sol"><summary>solution</summary><div><p>Lorsque l’effet du traitement est présent dans une condition et complètement absent dans l’autre, les deux effets principaux et l’interaction ont exactement la même puissance : les trois courbes se superposent. La différence de différences (80 points) est le double de l’effet principal (40 points), ce qui compense exactement le fait que son erreur standard est deux fois plus grande.</p></div></details></li>
     <li>Passez au scénario « Interaction croisée ». Quelle est la puissance pour les effets principaux? Pour l’interaction?
@@ -406,7 +437,39 @@
   <span class="tag">Exercice</span>
   <ol>
     <li>Avec \(n = 10\) personnes par cellule, calculez la somme des carrés de l’interaction entre la tendance linéaire du Nombre de semaines et le Type d’intervention.
-      <details class="sol"><summary>solution</summary><div><p>\(\sum c_k^2 = 25 + 9 + 1 + 1 + 9 + 25 = 70\). Les écarts à la moyenne sont −130.5, 216.5, 44.5 et −130.5; la somme de leurs carrés est 17 030.25 + 46 872.25 + 1 980.25 + 17 030.25 = 82 913. Donc \(SC = 10 \times 82\,913 / 70 \approx 11\,844.7\), avec 3 degrés de liberté.</p></div></details></li>
+      <details class="sol"><summary>solution</summary><div><p>\(\sum c_k^2 = 25 + 9 + 1 + 1 + 9 + 25 = 70\). Les écarts à la moyenne sont −130.5, 216.5, 44.5 et −130.5; la somme de leurs carrés est 17 030.25 + 46 872.25 + 1 980.25 + 17 030.25 = 82 913. Donc \(SC = 10 \times 82\,913 / 70 \approx 11\,844.7\), avec 3 degrés de liberté.</p></div></details>
+      <div class="code-sol">
+        <details><summary>Syntaxe SPSS</summary><div class="code-box"><pre><code>* Moyennes des cellules : une rangée par type, une colonne par durée (4 à 24 semaines).
+DATA LIST FREE / type m4 m8 m12 m16 m20 m24.
+BEGIN DATA
+1 40 40 40 40 40 40
+2 40 52 58 65 82 90
+3 40 45 50 55 60 65
+4 50 55 60 60 55 50
+END DATA.
+VALUE LABELS type 1 'Contrôle' 2 'Mémoire' 3 'Physique' 4 'Attention'.
+* Tendance linéaire dans chaque type, puis écart à sa moyenne.
+COMPUTE gamma = -5*m4 - 3*m8 - 1*m12 + 1*m16 + 3*m20 + 5*m24.
+AGGREGATE /OUTFILE=* MODE=ADDVARIABLES /gmoy = MEAN(gamma).
+COMPUTE ecart2 = (gamma - gmoy)**2.
+AGGREGATE /OUTFILE=* MODE=ADDVARIABLES /somme = SUM(ecart2).
+* SC = n x somme des écarts au carré / somme des c au carré (n = 10, somme des c2 = 70).
+COMPUTE SC = 10 * somme / 70.
+FORMATS gamma gmoy ecart2 somme (F10.2) SC (F10.1).
+LIST type gamma gmoy ecart2 somme SC.</code></pre></div></details>
+        <details><summary>Code R</summary><div class="code-box"><pre><code># Moyennes des cellules : Type d’intervention (rangées) × Nombre de semaines (colonnes)
+M &lt;- rbind(Controle  = c(40, 40, 40, 40, 40, 40),
+           Memoire   = c(40, 52, 58, 65, 82, 90),
+           Physique  = c(40, 45, 50, 55, 60, 65),
+           Attention = c(50, 55, 60, 60, 55, 50))
+colnames(M) &lt;- c(4, 8, 12, 16, 20, 24)
+cl &lt;- c(-5, -3, -1, 1, 3, 5)     # tendance linéaire du Nombre de semaines
+n &lt;- 10                           # personnes par cellule
+gam &lt;- drop(M %*% cl)             # contraste dans chaque type : 0, 347, 175, 0
+SC &lt;- n * sum((gam - mean(gam))^2) / sum(cl^2)
+SC                                # 11 844.7, avec (4 - 1) × 1 = 3 dl</code></pre></div></details>
+      </div>
+    </li>
     <li>Quels sont les degrés de liberté de l’erreur dans ce plan, avec \(n = 10\)?
       <details class="sol"><summary>solution</summary><div><p>Le plan compte \(4 \times 6 = 24\) cellules et \(N = 240\) personnes : \(dl_{résiduelle} = N - pq = 240 - 24 = 216\).</p></div></details></li>
   </ol>
@@ -682,8 +745,71 @@
       <li><b>Analyse &gt; Modèle linéaire général &gt; Univarié</b> : placez <code>donationAM</code> dans <i>Variable dépendante</i>, puis <code>inauthenticity_condition</code> et <code>cleaned_hand_condition</code> dans <i>Facteurs fixes</i>.</li>
       <li><b>Tracés</b> : placez un facteur dans <i>Axe horizontal</i> et l’autre dans <i>Courbes distinctes</i>, cliquez sur <i>Ajouter</i>, cochez <i>Inclure les barres d’erreur</i> (intervalle de confiance à 95 %).</li>
       <li>Lecture : des lignes non parallèles suggèrent une interaction; l’écart moyen entre les lignes, un effet principal du facteur des courbes; la pente moyenne, un effet principal du facteur de l’axe horizontal.</li>
-    </ul></li>
-  <li><b>1.1</b> Produisez des figures qui permettent d’évaluer si l’effet décrit ci-dessus interagit avec le sexe des personnes participantes (<code>male_class</code>). Dans <b>Tracés</b>, ajoutez <code>male_class</code> dans <i>Diagrammes distincts</i> : SPSS produit un graphique d’interaction pour chaque sexe.</li>
+    </ul>
+    <div class="code-sol">
+      <details><summary>Syntaxe SPSS</summary><div class="code-box"><pre><code>* Ouvrir le fichier OSF (adapter le chemin).
+GET FILE='data_Experiment_5.sav'.
+* Dans le fichier OSF, deux variables portent un nom différent de celui de la page.
+* SPSS ignore la casse : donationAm et donationAM sont la même variable.
+* Omettre RENAME si les variables portent déjà les noms de la page.
+RENAME VARIABLES (cleaned_hands_condition male = cleaned_hand_condition male_class).
+VALUE LABELS inauthenticity_condition 0 'Authentique' 1 'Inauthentique'
+  /cleaned_hand_condition 0 'Crayon' 1 'Nettoyage'
+  /male_class 0 'Femme' 1 'Homme'.
+* Nettoyage en abscisse, inauthenticité en courbes distinctes, IC à 95 %.
+UNIANOVA donationAM BY inauthenticity_condition cleaned_hand_condition
+  /PLOT=PROFILE(cleaned_hand_condition*inauthenticity_condition) TYPE=LINE ERRORBAR=CI MEANREFERENCE=NO
+  /DESIGN=inauthenticity_condition cleaned_hand_condition inauthenticity_condition*cleaned_hand_condition.</code></pre></div></details>
+      <details><summary>Code R</summary><div class="code-box"><pre><code>library(haven); library(emmeans)
+options(contrasts = c("contr.sum", "contr.poly"))
+d &lt;- as.data.frame(zap_labels(read_sav("data_Experiment_5.sav")))
+# Dans le fichier OSF, trois variables portent un nom un peu différent de celui de la page
+noms &lt;- c(donationAm = "donationAM", cleaned_hands_condition = "cleaned_hand_condition",
+          male = "male_class")
+i &lt;- match(names(noms), names(d))
+names(d)[i[!is.na(i)]] &lt;- noms[!is.na(i)]
+d$inauthenticity_condition &lt;- factor(d$inauthenticity_condition, levels = 0:1,
+                                     labels = c("Authentique", "Inauthentique"))
+d$cleaned_hand_condition &lt;- factor(d$cleaned_hand_condition, levels = 0:1,
+                                   labels = c("Crayon", "Nettoyage"))
+d$male_class &lt;- factor(d$male_class, levels = 0:1, labels = c("Femme", "Homme"))
+
+# Graphique d’interaction : moyennes et IC à 95 % (MCR du modèle, comme les tracés de SPSS)
+graph_inter &lt;- function(em, titre = "") {
+  x &lt;- as.numeric(em$cleaned_hand_condition) + c(-0.03, 0.03)[em$inauthenticity_condition]
+  plot(x, em$emmean, pch = c(16, 15)[em$inauthenticity_condition], xlim = c(0.7, 2.3),
+       ylim = range(em$lower.CL, em$upper.CL), xaxt = "n", main = titre,
+       xlab = "Nettoyage", ylab = "Montant donné ($)")
+  axis(1, 1:2, levels(em$cleaned_hand_condition))
+  arrows(x, em$lower.CL, x, em$upper.CL, angle = 90, code = 3, length = 0.04)
+  for (j in 1:2) {
+    k &lt;- as.numeric(em$inauthenticity_condition) == j
+    lines(x[k], em$emmean[k], lty = j)
+  }
+  legend("topright", levels(em$inauthenticity_condition), pch = c(16, 15), lty = 1:2,
+         title = "Inauthenticité", bty = "n")
+}
+m &lt;- lm(donationAM ~ inauthenticity_condition * cleaned_hand_condition, data = d)
+graph_inter(as.data.frame(emmeans(m, ~ inauthenticity_condition * cleaned_hand_condition)))</code></pre></div></details>
+    </div>
+  </li>
+  <li><b>1.1</b> Produisez des figures qui permettent d’évaluer si l’effet décrit ci-dessus interagit avec le sexe des personnes participantes (<code>male_class</code>). Dans <b>Tracés</b>, ajoutez <code>male_class</code> dans <i>Diagrammes distincts</i> : SPSS produit un graphique d’interaction pour chaque sexe.
+    <div class="code-sol">
+      <details><summary>Syntaxe SPSS</summary><div class="code-box"><pre><code>* Fichier préparé comme en 1.0.
+* Le troisième facteur du tracé (male_class) produit un graphique par sexe.
+UNIANOVA donationAM BY inauthenticity_condition cleaned_hand_condition male_class
+  /PLOT=PROFILE(cleaned_hand_condition*inauthenticity_condition*male_class) TYPE=LINE ERRORBAR=CI MEANREFERENCE=NO
+  /DESIGN=inauthenticity_condition cleaned_hand_condition male_class
+    inauthenticity_condition*cleaned_hand_condition inauthenticity_condition*male_class
+    cleaned_hand_condition*male_class inauthenticity_condition*cleaned_hand_condition*male_class.</code></pre></div></details>
+      <details><summary>Code R</summary><div class="code-box"><pre><code># Suppose d et graph_inter() créés en 1.0
+m3 &lt;- lm(donationAM ~ inauthenticity_condition * cleaned_hand_condition * male_class, data = d)
+em3 &lt;- as.data.frame(emmeans(m3, ~ inauthenticity_condition * cleaned_hand_condition | male_class))
+par(mfrow = c(1, 2))
+for (s in levels(d$male_class)) graph_inter(em3[em3$male_class == s, ], titre = s)
+par(mfrow = c(1, 1))</code></pre></div></details>
+    </div>
+  </li>
 </ol>
 
 <h3 id="atelier-ex2">Exercice 2 : analyse de la variance</h3>
@@ -693,14 +819,109 @@
       <li>Dans <b>Univarié &gt; Enregistrer</b>, cochez <i>Résidus : Non standardisés</i>. Une nouvelle variable (<code>RES_1</code>) est ajoutée au fichier.</li>
       <li><b>Analyse &gt; Statistiques descriptives &gt; Explorer</b> : placez <code>RES_1</code> dans <i>Variables dépendantes</i>; dans <i>Diagrammes</i>, cochez <i>Graphiques de répartition gaussiens avec tests</i>. Examinez le diagramme Q-Q et les tests de normalité des résidus.</li>
       <li>Pour l’homogénéité des variances, cochez <i>Tests d’homogénéité</i> dans <b>Univarié &gt; Options</b> (test de Levene) et comparez les écarts-types des cellules.</li>
-    </ul></li>
+    </ul>
+    <div class="code-sol">
+      <details><summary>Syntaxe SPSS</summary><div class="code-box"><pre><code>* Fichier préparé comme en 1.0.
+* Résidus enregistrés (RES_1), test de Levene et statistiques descriptives des cellules.
+UNIANOVA donationAM BY inauthenticity_condition cleaned_hand_condition
+  /SAVE=RESID
+  /PRINT=HOMOGENEITY DESCRIPTIVE
+  /DESIGN=inauthenticity_condition cleaned_hand_condition inauthenticity_condition*cleaned_hand_condition.
+* Normalité des résidus : diagramme Q-Q et tests de normalité.
+EXAMINE VARIABLES=RES_1
+  /PLOT=NPPLOT
+  /STATISTICS=DESCRIPTIVES.</code></pre></div></details>
+      <details><summary>Code R</summary><div class="code-box"><pre><code>library(car)
+# Suppose d créé en 1.0
+m &lt;- lm(donationAM ~ inauthenticity_condition * cleaned_hand_condition, data = d)
+res &lt;- residuals(m)
+# Normalité des résidus : diagramme Q-Q et test de Shapiro-Wilk
+qqnorm(res); qqline(res)
+shapiro.test(res)
+# Homogénéité : test de Levene (basé sur la moyenne, comme SPSS) et écarts-types des cellules
+leveneTest(donationAM ~ inauthenticity_condition * cleaned_hand_condition, data = d, center = mean)
+tapply(d$donationAM, d[c("inauthenticity_condition", "cleaned_hand_condition")], sd)</code></pre></div></details>
+    </div>
+  </li>
   <li><b>2.1</b> Reproduisez tous les résultats rapportés pour le montant donné à une œuvre de charité (section <i>Amount donated</i>, p. 993 de l’article).
     <ul>
       <li>Dans <b>Univarié &gt; Moyennes EM</b>, placez l’interaction <code>inauthenticity_condition*cleaned_hand_condition</code> dans <i>Afficher les moyennes pour</i> et cochez <i>Comparer les effets principaux simples</i>.</li>
       <li>SPSS produit alors, pour chaque niveau d’un facteur, un tableau « Tests univariés » (le test <i>F</i> de l’effet simple, qui utilise la MCR du modèle complet) et un tableau de comparaisons deux à deux.</li>
-    </ul></li>
-  <li><b>2.2</b> Refaites l’exercice 2.1 en appliquant une correction de Bonferroni aux effets simples (menu <i>Ajustement de l’intervalle de confiance</i> : Bonferroni). L’interprétation des résultats change-t-elle?</li>
-  <li><b>2.3</b> Quel facteur ou quelle interaction a la plus grande taille d’effet? Dans <b>Univarié &gt; Options</b>, cochez <i>Estimations de la taille de l’effet</i> : SPSS ajoute une colonne « Êta-carré partiel » au tableau des effets intersujets.</li>
+    </ul>
+    <div class="code-sol">
+      <details><summary>Syntaxe SPSS</summary><div class="code-box"><pre><code>* Fichier préparé comme en 1.0.
+* Tests des effets intersujets, êta-carré partiel et effets simples des deux facteurs.
+* Effets simples avec la MCR du modèle complet, sans correction.
+UNIANOVA donationAM BY inauthenticity_condition cleaned_hand_condition
+  /EMMEANS=TABLES(inauthenticity_condition*cleaned_hand_condition) COMPARE(inauthenticity_condition)
+  /EMMEANS=TABLES(inauthenticity_condition*cleaned_hand_condition) COMPARE(cleaned_hand_condition)
+  /PRINT=ETASQ DESCRIPTIVE
+  /DESIGN=inauthenticity_condition cleaned_hand_condition inauthenticity_condition*cleaned_hand_condition.
+* Interaction : F(1, 287) = 6.17, p = .014, êta-carré partiel = .021.
+* Nettoyage chez Inauthentique : F(1, 287) = 11.07, p = .001 (article : 12.09).
+* Moyenne, écart-type et IC à 95 % de chaque cellule (comme dans l’article).
+EXAMINE VARIABLES=donationAM BY inauthenticity_condition BY cleaned_hand_condition
+  /PLOT=NONE
+  /STATISTICS=DESCRIPTIVES
+  /NOTOTAL.</code></pre></div></details>
+      <details><summary>Code R</summary><div class="code-box"><pre><code>library(car); library(emmeans)
+# Suppose d créé en 1.0
+m &lt;- lm(donationAM ~ inauthenticity_condition * cleaned_hand_condition, data = d)
+a &lt;- Anova(m, type = 3)
+a     # ligne de l’interaction : F(1, 287) = 6.17, p = .014
+ss &lt;- setNames(a[["Sum Sq"]], rownames(a))
+round(ss / (ss + ss["Residuals"]), 3)[2:4]   # η² partiel (interaction : 0.021)
+# Moyenne, écart-type, n et IC à 95 % de chaque cellule (comme dans l’article)
+aggregate(donationAM ~ inauthenticity_condition + cleaned_hand_condition, data = d,
+          FUN = function(y) round(c(M = mean(y), ET = sd(y), n = length(y),
+                                    IC = t.test(y)$conf.int), 2))
+# Effets simples, avec la MCR du modèle complet (comme /EMMEANS ... COMPARE de SPSS)
+joint_tests(m, by = "inauthenticity_condition")
+# Nettoyage chez Inauthentique : F(1, 287) = 11.07, p = .001 (l’article rapporte 12.09)
+joint_tests(m, by = "cleaned_hand_condition")
+# Comparaisons deux à deux dans chaque effet simple, sans correction
+pairs(emmeans(m, ~ inauthenticity_condition * cleaned_hand_condition), simple = "each",
+      adjust = "none")</code></pre></div></details>
+    </div>
+  </li>
+  <li><b>2.2</b> Refaites l’exercice 2.1 en appliquant une correction de Bonferroni aux effets simples (menu <i>Ajustement de l’intervalle de confiance</i> : Bonferroni). L’interprétation des résultats change-t-elle?
+    <div class="code-sol">
+      <details><summary>Syntaxe SPSS</summary><div class="code-box"><pre><code>* Fichier préparé comme en 1.0.
+UNIANOVA donationAM BY inauthenticity_condition cleaned_hand_condition
+  /EMMEANS=TABLES(inauthenticity_condition*cleaned_hand_condition) COMPARE(inauthenticity_condition) ADJ(BONFERRONI)
+  /EMMEANS=TABLES(inauthenticity_condition*cleaned_hand_condition) COMPARE(cleaned_hand_condition) ADJ(BONFERRONI)
+  /PRINT=ETASQ
+  /DESIGN=inauthenticity_condition cleaned_hand_condition inauthenticity_condition*cleaned_hand_condition.
+* SPSS corrige à l’intérieur de chaque effet simple : avec deux niveaux, une seule comparaison.
+* Les valeurs p ne changent donc pas. Pour corriger pour les 2 effets simples, comparer p à 0.05/2.</code></pre></div></details>
+      <details><summary>Code R</summary><div class="code-box"><pre><code>library(emmeans)
+# Suppose d créé en 1.0
+m &lt;- lm(donationAM ~ inauthenticity_condition * cleaned_hand_condition, data = d)
+em &lt;- emmeans(m, ~ inauthenticity_condition * cleaned_hand_condition)
+# Bonferroni à l’intérieur de chaque effet simple (comme SPSS) : une seule comparaison,
+# donc les valeurs p ne changent pas
+pairs(em, by = "inauthenticity_condition", adjust = "bonferroni")
+# Bonferroni pour l’ensemble des 2 effets simples d’un facteur : p multipliées par 2
+summary(pairs(em, by = "inauthenticity_condition"), by = NULL, adjust = "bonferroni")
+summary(pairs(em, by = "cleaned_hand_condition"), by = NULL, adjust = "bonferroni")</code></pre></div></details>
+    </div>
+  </li>
+  <li><b>2.3</b> Quel facteur ou quelle interaction a la plus grande taille d’effet? Dans <b>Univarié &gt; Options</b>, cochez <i>Estimations de la taille de l’effet</i> : SPSS ajoute une colonne « Êta-carré partiel » au tableau des effets intersujets.
+    <div class="code-sol">
+      <details><summary>Syntaxe SPSS</summary><div class="code-box"><pre><code>* Fichier préparé comme en 1.0.
+* Colonne Êta-carré partiel du tableau des effets intersujets.
+UNIANOVA donationAM BY inauthenticity_condition cleaned_hand_condition
+  /PRINT=ETASQ
+  /DESIGN=inauthenticity_condition cleaned_hand_condition inauthenticity_condition*cleaned_hand_condition.</code></pre></div></details>
+      <details><summary>Code R</summary><div class="code-box"><pre><code>library(car)
+# Suppose d créé en 1.0
+m &lt;- lm(donationAM ~ inauthenticity_condition * cleaned_hand_condition, data = d)
+a &lt;- Anova(m, type = 3)
+ss &lt;- setNames(a[["Sum Sq"]], rownames(a))
+# η² partiel = SC de l’effet / (SC de l’effet + SCR)
+round(ss / (ss + ss["Residuals"]), 3)[2:4]</code></pre></div></details>
+    </div>
+  </li>
 </ol>
 <p class="small">Syntaxe équivalente pour les effets simples des deux facteurs, avec correction de Bonferroni :</p>
 <pre class="small" style="overflow-x:auto;background:var(--surface-2);padding:12px 14px;border-radius:8px"><code style="background:none;padding:0">UNIANOVA donationAM BY inauthenticity_condition cleaned_hand_condition
@@ -712,13 +933,44 @@
 
 <h3 id="atelier-ex3">Exercice 3 : analyse de la variance à trois facteurs</h3>
 <ol>
-  <li><b>3.0</b> Vérifiez si l’interaction triple entre l’inauthenticité, le nettoyage et le sexe est significative : <b>Analyse &gt; Modèle linéaire général &gt; Univarié</b>, avec les trois facteurs dans <i>Facteurs fixes</i>. Repérez la ligne de l’interaction triple dans le tableau « Tests des effets intersujets ».</li>
+  <li><b>3.0</b> Vérifiez si l’interaction triple entre l’inauthenticité, le nettoyage et le sexe est significative : <b>Analyse &gt; Modèle linéaire général &gt; Univarié</b>, avec les trois facteurs dans <i>Facteurs fixes</i>. Repérez la ligne de l’interaction triple dans le tableau « Tests des effets intersujets ».
+    <div class="code-sol">
+      <details><summary>Syntaxe SPSS</summary><div class="code-box"><pre><code>* Fichier préparé comme en 1.0.
+UNIANOVA donationAM BY inauthenticity_condition cleaned_hand_condition male_class
+  /PRINT=ETASQ
+  /DESIGN=inauthenticity_condition cleaned_hand_condition male_class
+    inauthenticity_condition*cleaned_hand_condition inauthenticity_condition*male_class
+    cleaned_hand_condition*male_class inauthenticity_condition*cleaned_hand_condition*male_class.
+* Lire la ligne inauthenticity_condition * cleaned_hand_condition * male_class.</code></pre></div></details>
+      <details><summary>Code R</summary><div class="code-box"><pre><code>library(car)
+# Suppose d créé en 1.0
+m3 &lt;- lm(donationAM ~ inauthenticity_condition * cleaned_hand_condition * male_class, data = d)
+Anova(m3, type = 3)   # lire la ligne inauthenticity_condition:cleaned_hand_condition:male_class</code></pre></div></details>
+    </div>
+  </li>
   <li><b>3.1</b> Vérifiez si l’interaction double entre l’inauthenticité et le nettoyage est significative chez les participants qui sont des hommes.
     <ul>
       <li><b>Données &gt; Scinder un fichier</b> : choisissez <i>Organiser la sortie par groupe</i> et placez <code>male_class</code> dans <i>Critère de regroupement</i>.</li>
       <li>Relancez <b>Analyse &gt; Modèle linéaire général &gt; Univarié</b> avec les deux facteurs seulement. La sortie contient une analyse par sexe; lisez la ligne de l’interaction dans le tableau des hommes.</li>
       <li>N’oubliez pas de désactiver la scission du fichier (<i>Analyser toutes les observations, ne pas créer de groupes</i>) avant les analyses suivantes.</li>
-    </ul></li>
+    </ul>
+    <div class="code-sol">
+      <details><summary>Syntaxe SPSS</summary><div class="code-box"><pre><code>* Fichier préparé comme en 1.0.
+* Une analyse par sexe (Scinder un fichier); lire le tableau des hommes.
+SORT CASES BY male_class.
+SPLIT FILE SEPARATE BY male_class.
+UNIANOVA donationAM BY inauthenticity_condition cleaned_hand_condition
+  /PRINT=ETASQ
+  /DESIGN=inauthenticity_condition cleaned_hand_condition inauthenticity_condition*cleaned_hand_condition.
+SPLIT FILE OFF.</code></pre></div></details>
+      <details><summary>Code R</summary><div class="code-box"><pre><code>library(car)
+# Suppose d créé en 1.0
+# Équivalent de Scinder un fichier : analyse des hommes seulement
+mh &lt;- lm(donationAM ~ inauthenticity_condition * cleaned_hand_condition,
+         data = subset(d, male_class == "Homme"))
+Anova(mh, type = 3)   # lire la ligne de l’interaction</code></pre></div></details>
+    </div>
+  </li>
 </ol>
 
 <h2 id="references" data-toc="Références">Références</h2>

@@ -313,7 +313,41 @@
   <span class="tag">À explorer</span>
   <ol>
     <li>Avec les valeurs par défaut (effet réel nul, 6 personnes par groupe, 5 mesures par personne, CCI = 0.6), quelle proportion des expériences rejette \(H_0\) avec chacune des analyses? Quel est le problème de l’exemple 1?
-      <details class="sol"><summary>solution</summary><div><p>L’analyse qui traite les 60 mesures comme indépendantes rejette \(H_0\) dans environ 30 % des expériences, alors que \(H_0\) est vraie : c’est six fois le taux nominal de 5 %. Les 5 mesures d’une même personne ne sont pas indépendantes; les 58 degrés de liberté surestiment la quantité d’information disponible et l’erreur standard est sous-estimée. L’analyse des moyennes par personne (10 dl) respecte le taux de 5 %.</p></div></details></li>
+      <details class="sol"><summary>solution</summary><div><p>L’analyse qui traite les 60 mesures comme indépendantes rejette \(H_0\) dans environ 30 % des expériences, alors que \(H_0\) est vraie : c’est six fois le taux nominal de 5 %. Les 5 mesures d’une même personne ne sont pas indépendantes; les 58 degrés de liberté surestiment la quantité d’information disponible et l’erreur standard est sous-estimée. L’analyse des moyennes par personne (10 dl) respecte le taux de 5 %.</p></div></details>
+      <div class="code-sol">
+        <details><summary>Syntaxe SPSS</summary><div class="code-box"><pre><code>* Taux approximatif d'erreurs de type I de l'analyse naïve (58 dl).
+* La variance de la différence est sous-estimée par l'effet de plan.
+DATA LIST FREE / dummy.
+BEGIN DATA
+1
+END DATA.
+COMPUTE ep = 1 + (5 - 1)*0.6.
+COMPUTE tcrit = IDF.T(0.975, 58).
+* Le t naïf vaut environ le t correct (10 dl) multiplié par SQRT(ep).
+COMPUTE taux = 2*(1 - CDF.T(tcrit/SQRT(ep), 10)).
+FORMATS ep tcrit taux (F8.4).
+* Lire taux : environ 0.30, au lieu de 0.05.
+LIST ep tcrit taux.</code></pre><p>Approximation (environ 0.30). La simulation en R donne directement la proportion d’expériences qui rejettent H<sub>0</sub>.</p></div></details>
+        <details><summary>Code R</summary><div class="code-box"><pre><code># Simulation : 6 personnes par groupe, 5 mesures, CCI = 0.6, effet nul
+set.seed(2024)
+s &lt;- 6; m &lt;- 5; icc &lt;- 0.6; sd_tot &lt;- 10
+rejets &lt;- replicate(5000, {
+  pers &lt;- rep(1:(2 * s), each = m)
+  groupe &lt;- factor(rep(c("A", "B"), each = s * m))
+  y &lt;- 130 + rnorm(2 * s, 0, sd_tot * sqrt(icc))[pers] +
+       rnorm(2 * s * m, 0, sd_tot * sqrt(1 - icc))
+  p_naif &lt;- t.test(y ~ groupe, var.equal = TRUE)$p.value         # 58 dl
+  moy &lt;- tapply(y, pers, mean)
+  p_moy &lt;- t.test(moy ~ rep(c("A", "B"), each = s),
+                  var.equal = TRUE)$p.value                      # 10 dl
+  c(naif = p_naif &lt; 0.05, moyennes = p_moy &lt; 0.05)
+})
+rowMeans(rejets)   # proportions d'erreurs de type I
+# Approximation : la variance de la moyenne est sous-estimée
+# par l'effet de plan 1 + (m - 1) * CCI
+ep &lt;- 1 + (m - 1) * icc
+2 * pt(qt(0.975, 2 * s * m - 2) / sqrt(ep), 2 * s - 2, lower.tail = FALSE)</code></pre></div></details>
+      </div></li>
     <li>Augmentez le nombre de mesures par personne. Le problème s’atténue-t-il?
       <details class="sol"><summary>solution</summary><div><p>Non, il s’aggrave. Plus on prend de mesures sur les mêmes personnes, plus l’analyse naïve croit disposer d’information, alors que le nombre de personnes, qui détermine la précision de la comparaison entre les groupes, ne change pas. L’« effet de plan », \(1 + (m-1)\,CCI\), indique de combien la variance de la moyenne est sous-estimée.</p></div></details></li>
     <li>Fixez la CCI à 0. Que se passe-t-il, et pourquoi?
@@ -762,9 +796,79 @@
         <li>Le postulat de sphéricité est-il respecté?</li>
         <li>Sinon, comment les chercheurs ont-ils tenu compte de ce non-respect?</li>
         <li>Quel aurait été l’impact d’utiliser la borne inférieure de l’epsilon pour la correction?</li>
-      </ol></li>
-    <li>Effectuez toutes les comparaisons par paires entre les conditions (bouton « Moyennes EM »). Obtenez-vous les mêmes différences significatives que celles qui sont rapportées dans le dernier paragraphe de la page 355 de l’article?</li>
-    <li>Effectuez la comparaison entre la condition <code>Sham</code> et la condition <code>3mA_30min</code> avec un test <i>t</i> pour échantillons appariés (<b>Analyse → Comparer les moyennes → Test <i>t</i> pour échantillons appariés</b>). Obtenez-vous le même résultat qu’à l’exercice précédent?</li>
+      </ol>
+      <div class="code-sol">
+        <details><summary>Syntaxe SPSS</summary><div class="code-box"><pre><code>* Adapter le chemin du fichier.
+GET FILE='Mosayebi-Saman_etal_2019_Cortex_sideeffects_wide.sav'.
+* Les 10 variables XXX_Pain, dans l'ordre des niveaux.
+GLM Sham_Pain 1mA_15min_Pain 1mA_20min_Pain 1mA_30min_Pain
+    2mA_15min_Pain 2mA_20min_Pain 2mA_30min_Pain
+    3mA_15min_Pain 3mA_20min_Pain 3mA_30min_Pain
+  /WSFACTOR=condition 10 Polynomial
+  /METHOD=SSTYPE(3)
+  /PRINT=DESCRIPTIVE ETASQ
+  /CRITERIA=ALPHA(.05)
+  /WSDESIGN=condition.
+* a) Tableau Test de sphéricité de Mauchly : W, signification, epsilons.
+* b) Tests des effets intra-sujets : ligne Greenhouse-Geisser.
+* c) Même tableau, ligne Borne inférieure (dl = 1 et s - 1).</code></pre><p>Un nom de variable SPSS ne peut pas commencer par un chiffre : remplacer les noms ci-dessus par ceux de l’affichage des variables du fichier.</p></div></details>
+        <details><summary>Code R</summary><div class="code-box"><pre><code># Données larges : une colonne par condition (XXX_Pain)
+library(haven)
+library(afex)
+large &lt;- as.data.frame(read_sav("Mosayebi-Saman_etal_2019_Cortex_sideeffects_wide.sav"))
+# Les 10 colonnes de douleur, dans l'ordre des niveaux (vérifier l'ordre)
+vars &lt;- grep("Pain$", names(large), value = TRUE)
+vars
+# Passage au format long
+long &lt;- reshape(large[, c("participant", vars)], direction = "long",
+                varying = vars, v.names = "pain", timevar = "condition",
+                times = vars, idvar = "participant")
+long$condition &lt;- factor(long$condition, levels = vars)
+fit &lt;- aov_ez(id = "participant", dv = "pain", data = long,
+              within = "condition")
+# Mauchly (a) et epsilons de Greenhouse-Geisser et Huynh-Feldt
+summary(fit)
+# Sphéricité supposée, puis correction de Greenhouse-Geisser (b)
+anova(fit, correction = "none", es = "pes")
+anova(fit, correction = "GG", es = "pes")
+# Borne inférieure de l'epsilon (c) : dl = 1 et s - 1
+tab &lt;- anova(fit, correction = "none")
+s &lt;- nrow(large)
+pf(tab$F, 1, s - 1, lower.tail = FALSE)</code></pre></div></details>
+      </div></li>
+    <li>Effectuez toutes les comparaisons par paires entre les conditions (bouton « Moyennes EM »). Obtenez-vous les mêmes différences significatives que celles qui sont rapportées dans le dernier paragraphe de la page 355 de l’article?
+      <div class="code-sol">
+        <details><summary>Syntaxe SPSS</summary><div class="code-box"><pre><code>* Même analyse, avec les comparaisons par paires (Bonferroni).
+GLM Sham_Pain 1mA_15min_Pain 1mA_20min_Pain 1mA_30min_Pain
+    2mA_15min_Pain 2mA_20min_Pain 2mA_30min_Pain
+    3mA_15min_Pain 3mA_20min_Pain 3mA_30min_Pain
+  /WSFACTOR=condition 10 Polynomial
+  /METHOD=SSTYPE(3)
+  /EMMEANS=TABLES(condition) COMPARE ADJ(BONFERRONI)
+  /PRINT=DESCRIPTIVE ETASQ
+  /CRITERIA=ALPHA(.05)
+  /WSDESIGN=condition.
+* Lire le tableau Comparaisons par paires (45 paires).</code></pre><p>Un nom de variable SPSS ne peut pas commencer par un chiffre : remplacer les noms ci-dessus par ceux de l’affichage des variables du fichier.</p></div></details>
+        <details><summary>Code R</summary><div class="code-box"><pre><code># Suite du code de la question 1 (objet fit)
+library(emmeans)
+# Comparaisons par paires, erreur propre à chaque paire, Bonferroni
+emm &lt;- emmeans(fit, ~ condition, model = "multivariate")
+pairs(emm, adjust = "bonferroni")</code></pre></div></details>
+      </div></li>
+    <li>Effectuez la comparaison entre la condition <code>Sham</code> et la condition <code>3mA_30min</code> avec un test <i>t</i> pour échantillons appariés (<b>Analyse → Comparer les moyennes → Test <i>t</i> pour échantillons appariés</b>). Obtenez-vous le même résultat qu’à l’exercice précédent?
+      <div class="code-sol">
+        <details><summary>Syntaxe SPSS</summary><div class="code-box"><pre><code>* Test t apparié : Sham contre 3mA_30min.
+T-TEST PAIRS=Sham_Pain WITH 3mA_30min_Pain (PAIRED)
+  /CRITERIA=CI(.9500)
+  /MISSING=ANALYSIS.
+* Le t est celui de la paire dans le module Mesures répétées.
+* Sa signification n'est pas ajustée : multipliée par 45, elle donne la valeur Bonferroni.</code></pre><p>Un nom de variable SPSS ne peut pas commencer par un chiffre : remplacer les noms ci-dessus par ceux de l’affichage des variables du fichier.</p></div></details>
+        <details><summary>Code R</summary><div class="code-box"><pre><code># Suite du code de la question 1 (objets large et vars)
+# Test t apparié : Sham contre 3mA_30min (1re et 10e colonnes)
+t.test(large[[vars[1]]], large[[vars[10]]], paired = TRUE)
+# Même t que la paire correspondante de la question 2;
+# p non ajustée (p x 45 = p de Bonferroni)</code></pre></div></details>
+      </div></li>
   </ol>
 </div>
 
@@ -779,9 +883,46 @@
 <div class="exo">
   <span class="tag">Exercice · SPSS</span>
   <ol>
-    <li>Le plan à mesures répétées est un cas particulier du plan en blocs complètement aléatoires. Reproduisez le résultat de l’analyse de la variance de l’exercice 1 (ligne « Sphéricité supposée ») en utilisant les données longues et l’analyse utilisée au cours 8 pour les plans en blocs complètement aléatoires.</li>
+    <li>Le plan à mesures répétées est un cas particulier du plan en blocs complètement aléatoires. Reproduisez le résultat de l’analyse de la variance de l’exercice 1 (ligne « Sphéricité supposée ») en utilisant les données longues et l’analyse utilisée au cours 8 pour les plans en blocs complètement aléatoires.
+      <div class="code-sol">
+        <details><summary>Syntaxe SPSS</summary><div class="code-box"><pre><code>* Adapter le chemin du fichier.
+GET FILE='Mosayebi-Saman_etal_2019_Cortex_sideeffects_long.sav'.
+* Blocs complètement aléatoires : effets principaux seulement.
+UNIANOVA rating BY condition participant
+  /METHOD=SSTYPE(3)
+  /INTERCEPT=INCLUDE
+  /PRINT=ETASQ
+  /CRITERIA=ALPHA(.05)
+  /DESIGN=condition participant.
+* Ligne condition : même F et mêmes dl que la ligne Sphéricité supposée.</code></pre></div></details>
+        <details><summary>Code R</summary><div class="code-box"><pre><code># Données longues : une rangée par personne et par condition
+library(haven)
+library(car)
+options(contrasts = c("contr.sum", "contr.poly"))
+long &lt;- as.data.frame(read_sav("Mosayebi-Saman_etal_2019_Cortex_sideeffects_long.sav"))
+long$condition &lt;- as_factor(long$condition)
+long$participant &lt;- factor(long$participant)
+# Blocs complètement aléatoires : effets principaux seulement
+m &lt;- lm(rating ~ condition + participant, data = long)
+Anova(m, type = 3)
+# Ligne condition : même F et mêmes dl que « Sphéricité supposée »</code></pre></div></details>
+      </div></li>
     <li>L’unité expérimentale est-elle une bonne variable de blocage pour ce plan d’expérience?</li>
-    <li>Placez maintenant <code>participant</code> dans la boîte « Facteurs aléatoires ». Pourquoi les résultats pour le facteur <code>condition</code> sont-ils identiques?</li>
+    <li>Placez maintenant <code>participant</code> dans la boîte « Facteurs aléatoires ». Pourquoi les résultats pour le facteur <code>condition</code> sont-ils identiques?
+      <div class="code-sol">
+        <details><summary>Syntaxe SPSS</summary><div class="code-box"><pre><code>* participant comme facteur aléatoire.
+UNIANOVA rating BY condition participant
+  /RANDOM=participant
+  /METHOD=SSTYPE(3)
+  /INTERCEPT=INCLUDE
+  /CRITERIA=ALPHA(.05)
+  /DESIGN=condition participant.
+* Ligne condition : le dénominateur est toujours la MC résiduelle.</code></pre></div></details>
+        <details><summary>Code R</summary><div class="code-box"><pre><code># Suite (objet long) : participant comme facteur aléatoire
+m_alea &lt;- aov(rating ~ condition + Error(participant), data = long)
+summary(m_alea)
+# Strate Within : même F pour condition (dénominateur = MC résiduelle)</code></pre></div></details>
+      </div></li>
   </ol>
 </div>
 

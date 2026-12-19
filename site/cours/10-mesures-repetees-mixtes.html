@@ -416,7 +416,35 @@ $$H_1 : (\mu_{jk} - \mu_{j'k}) - (\mu_{jk'} - \mu_{j'k'}) \neq 0 \text{ pour cer
     <li>Augmentez les différences individuelles. Quel terme d’erreur augmente? Quelle valeur <i>F</i> diminue?
       <details class="sol"><summary>solution</summary><div><p>Seul \(MCS_{S/B}\), le terme d’erreur inter-sujets, augmente : il contient la variabilité entre les personnes d’un même groupe. Le test des attentes (B) perd donc de la puissance. \(MCR_{A \times S/B}\) ne bouge pas, et les tests du site (A) et de l’interaction ne sont pas touchés, puisque les différences individuelles de niveau sont retirées des comparaisons intra-sujets.</p></div></details></li>
     <li>Mettez l’effet du site et l’interaction à 0, et l’effet des attentes à −12. Avec des différences individuelles de 15, l’effet des attentes est-il souvent détecté? Et si l’on avait pu manipuler les attentes à l’intérieur des sujets?
-      <details class="sol"><summary>solution</summary><div><p>Avec 10 personnes par groupe, l’effet des attentes n’est détecté que dans environ un échantillon sur trois, puisque son terme d’erreur inclut les différences individuelles. Un facteur intra-sujets de même taille serait testé avec \(MCR_{A \times S/B}\), qui exclut ces différences : il serait détecté beaucoup plus souvent. La simulation suivante compare directement les deux situations.</p></div></details></li>
+      <details class="sol"><summary>solution</summary><div><p>Avec 10 personnes par groupe, l’effet des attentes n’est détecté que dans environ un échantillon sur trois, puisque son terme d’erreur inclut les différences individuelles. Un facteur intra-sujets de même taille serait testé avec \(MCR_{A \times S/B}\), qui exclut ces différences : il serait détecté beaucoup plus souvent. La simulation suivante compare directement les deux situations.</p></div></details>
+      <div class="code-sol">
+        <details><summary>Syntaxe SPSS</summary><div class="code-box"><pre><code>* Puissance théorique, simulation 4 : attentes = -12, sigma S = 15, erreur = 8, n = 10.
+DATA LIST FREE / dummy.
+BEGIN DATA
+1
+END DATA.
+COMPUTE n = 10.
+COMPUTE dl = 2*n - 2.
+COMPUTE fcrit = IDF.F(0.95, 1, dl).
+* Facteur inter-sujets : moyenne des 2 mesures de chaque personne.
+COMPUTE d_inter = 12/SQRT(15**2 + 8**2/2).
+COMPUTE p_inter = 1 - NCDF.F(fcrit, 1, dl, n/2*d_inter**2).
+* Même effet intra-sujets (comme le site) : variance d'une différence = 2 x 8**2.
+COMPUTE p_intra = 1 - NCDF.F(fcrit, 1, dl, 2*n*12**2/(2*8**2)).
+FORMATS n dl (F4.0) fcrit d_inter p_inter p_intra (F8.4).
+* Lire p_inter (environ 0.35) et p_intra (environ 0.99).
+LIST n dl fcrit d_inter p_inter p_intra.</code></pre></div></details>
+        <details><summary>Code R</summary><div class="code-box"><pre><code># Puissance théorique, simulation 4 : attentes = -12, sigma S = 15, erreur = 8
+library(pwr)
+n &lt;- 10; effet &lt;- 12; sdS &lt;- 15; sdE &lt;- 8
+# Facteur inter-sujets : comparaison des moyennes par personne (2 mesures)
+d_inter &lt;- effet / sqrt(sdS^2 + sdE^2 / 2)
+pwr.t.test(n = n, d = d_inter, sig.level = 0.05)$power      # environ 1 sur 3
+# Même effet intra-sujets (comme le site) : erreur = 2 sigma_e^2 par différence
+N &lt;- 2 * n
+lambda &lt;- N * effet^2 / (2 * sdE^2)
+pf(qf(0.95, 1, N - 2), 1, N - 2, ncp = lambda, lower.tail = FALSE)</code></pre></div></details>
+      </div></li>
   </ol>
 </div>
 
@@ -435,7 +463,40 @@ $$H_1 : (\mu_{jk} - \mu_{j'k}) - (\mu_{jk'} - \mu_{j'k'}) \neq 0 \text{ pour cer
     <li>Que se passe-t-il lorsque les différences individuelles augmentent? Pourquoi?
       <details class="sol"><summary>solution</summary><div><p>La puissance du test intra-sujets reste constante, alors que celle du test inter-sujets chute rapidement. \(MCS_{S/B}\) estime \(\sigma^2_\epsilon + p\,\sigma^2_S\) : il augmente avec les différences individuelles, alors que \(MCR_{A \times S/B}\) n’estime que \(\sigma^2_\epsilon\). En psychologie, les différences individuelles sont souvent importantes; c’est pourquoi, lorsque c’est possible, manipuler un facteur à l’intérieur des sujets est beaucoup plus efficient. Le plan mixte est un compromis lorsqu’un facteur ne peut pas être manipulé ainsi.</p></div></details></li>
     <li>Avec σ des sujets à 12, combien de personnes par groupe faut-il environ pour que le test inter-sujets atteigne une puissance de 80 %? Comparez avec le test intra-sujets.
-      <details class="sol"><summary>solution</summary><div><p>Avec un effet de 6 points et une erreur de 10, le test intra-sujets atteint environ 80 % de puissance avec une vingtaine de personnes par groupe (environ 22, soit 44 personnes au total). Le test inter-sujets, lui, n’atteint qu’environ 50 % avec 40 personnes par groupe, le maximum de la simulation : il faudrait plusieurs fois plus de personnes pour détecter le même effet entre des groupes indépendants.</p></div></details></li>
+      <details class="sol"><summary>solution</summary><div><p>Avec un effet de 6 points et une erreur de 10, le test intra-sujets atteint environ 80 % de puissance avec une vingtaine de personnes par groupe (environ 22, soit 44 personnes au total). Le test inter-sujets, lui, n’atteint qu’environ 50 % avec 40 personnes par groupe, le maximum de la simulation : il faudrait plusieurs fois plus de personnes pour détecter le même effet entre des groupes indépendants.</p></div></details>
+      <div class="code-sol">
+        <details><summary>Syntaxe SPSS</summary><div class="code-box"><pre><code>* Puissance théorique, simulation 5 : effet = 6, erreur = 10, sigma S = 12.
+DATA LIST FREE / n.
+BEGIN DATA
+20 21 22 23 24 30 40 86
+END DATA.
+COMPUTE dl = 2*n - 2.
+COMPUTE fcrit = IDF.F(0.95, 1, dl).
+* Facteur intra-sujets : ne dépend pas de sigma S.
+COMPUTE p_intra = 1 - NCDF.F(fcrit, 1, dl, 2*n*6**2/(2*10**2)).
+* Facteur inter-sujets : moyenne des 2 mesures de chaque personne.
+COMPUTE d_inter = 6/SQRT(12**2 + 10**2/2).
+COMPUTE p_inter = 1 - NCDF.F(fcrit, 1, dl, n/2*d_inter**2).
+FORMATS n dl (F4.0) fcrit d_inter p_intra p_inter (F8.4).
+* n = personnes par groupe; lire p_intra (0.80 vers n = 22-23) et p_inter.
+LIST n dl fcrit p_intra p_inter.</code></pre></div></details>
+        <details><summary>Code R</summary><div class="code-box"><pre><code># Puissance théorique, simulation 5 : effet = 6, erreur = 10, sigma S = 12
+library(pwr)
+effet &lt;- 6; sdE &lt;- 10; sdS &lt;- 12
+n &lt;- 5:40                        # personnes par groupe
+N &lt;- 2 * n; dl &lt;- N - 2
+# Facteur intra-sujets : ne dépend pas de sigma S
+p_intra &lt;- pf(qf(0.95, 1, dl), 1, dl, ncp = N * effet^2 / (2 * sdE^2),
+              lower.tail = FALSE)
+# Facteur inter-sujets : moyenne des 2 mesures de chaque personne
+d_inter &lt;- effet / sqrt(sdS^2 + sdE^2 / 2)
+p_inter &lt;- pf(qf(0.95, 1, dl), 1, dl, ncp = n / 2 * d_inter^2,
+              lower.tail = FALSE)
+round(data.frame(n, p_intra, p_inter), 3)
+min(n[p_intra &gt;= 0.80])          # n par groupe, test intra-sujets
+# n par groupe nécessaire pour le test inter-sujets
+pwr.t.test(d = d_inter, power = 0.80, sig.level = 0.05)$n</code></pre></div></details>
+      </div></li>
   </ol>
 </div>
 
@@ -482,13 +543,86 @@ $$H_1 : (\mu_{jk} - \mu_{j'k}) - (\mu_{jk'} - \mu_{j'k'}) \neq 0 \text{ pour cer
 <div class="exo">
   <span class="tag">Exercice · SPSS</span>
   <ol>
-    <li>Reproduisez l’analyse de la variance à trois facteurs à mesures répétées 3 <b>Intensité</b> (1, 2, 3 mA) × 3 <b>Durée</b> (15, 20, 30 min) × 15 <b>Temps</b> (base, 1, 5, 10, 15, 20, 25, 30, 60, 90 et 120 min, soir, matin suivant, midi suivant, soir suivant) rapportée dans le tableau 1 A, à la page 354 de l’article.</li>
+    <li>Reproduisez l’analyse de la variance à trois facteurs à mesures répétées 3 <b>Intensité</b> (1, 2, 3 mA) × 3 <b>Durée</b> (15, 20, 30 min) × 15 <b>Temps</b> (base, 1, 5, 10, 15, 20, 25, 30, 60, 90 et 120 min, soir, matin suivant, midi suivant, soir suivant) rapportée dans le tableau 1 A, à la page 354 de l’article.
+      <div class="code-sol">
+        <details><summary>Syntaxe SPSS</summary><div class="code-box"><pre><code>* Adapter le nom du fichier et des variables.
+GET FILE='atelier10.sav'.
+* Les 135 variables doivent se suivre dans le fichier : intensité, durée, puis temps.
+* Remplacer 1mA_15min_base et 3mA_30min_soir2 par la première et la dernière variable.
+GLM 1mA_15min_base TO 3mA_30min_soir2
+  /WSFACTOR=Intensite 3 Polynomial Duree 3 Polynomial Temps 15 Polynomial
+  /METHOD=SSTYPE(3)
+  /PLOT=PROFILE(Temps*Intensite)
+  /PRINT=DESCRIPTIVE ETASQ
+  /CRITERIA=ALPHA(.05)
+  /WSDESIGN=Intensite Duree Temps Intensite*Duree Intensite*Temps
+    Duree*Temps Intensite*Duree*Temps.
+* Q2 : tableau Test de sphéricité de Mauchly, une ligne par effet.
+* Q3 : Tests des effets intra-sujets, Intensite*Temps, lignes Sphéricité supposée et Greenhouse-Geisser.
+* Q4 : compter les lignes Erreur(...) du même tableau.</code></pre><p>Un nom de variable SPSS ne peut pas commencer par un chiffre : remplacer les noms ci-dessus par ceux de l’affichage des variables du fichier.</p></div></details>
+        <details><summary>Code R</summary><div class="code-box"><pre><code># Adapter le nom du fichier à celui de l'atelier
+library(haven)
+library(afex)
+d &lt;- as.data.frame(read_sav("atelier10.sav"))
+d$id &lt;- factor(seq_len(nrow(d)))
+# Les 135 variables INTENSITÉ_DURÉE_TEMPS, dans l'ordre du fichier :
+# intensité, puis durée, puis temps (le temps varie le plus vite)
+vars &lt;- grep("[123]mA_(15|20|30)min_", names(d), value = TRUE)
+length(vars)   # doit valoir 135; vérifier l'ordre
+long &lt;- reshape(d[, c("id", vars)], direction = "long", varying = vars,
+                v.names = "pem", timevar = "cond", times = vars, idvar = "id")
+pos &lt;- match(long$cond, vars) - 1
+long$Intensite &lt;- factor(pos %/% 45 + 1, labels = c("1mA", "2mA", "3mA"))
+long$Duree &lt;- factor(pos %/% 15 %% 3 + 1, labels = c("15min", "20min", "30min"))
+long$Temps &lt;- factor(pos %% 15 + 1)
+fit &lt;- aov_ez(id = "id", dv = "pem", data = long,
+              within = c("Intensite", "Duree", "Temps"))
+# Q1 et Q4 : 7 effets, chacun avec sa ligne d'erreur (MSE)
+anova(fit, correction = "none", es = "pes")
+# Q2 : Mauchly et epsilons (GG, HF) pour chaque effet
+summary(fit)
+# Avec 15 temps, R ne corrige pas les effets impliquant Temps (trop peu
+# de personnes) : calcul direct des epsilons GG, comme dans SPSS
+Y &lt;- as.matrix(d[, vars])
+fac &lt;- c("Intensite", "Duree", "Temps"); k &lt;- c(3, 3, 15)
+M &lt;- function(on, k) if (on) contr.poly(k) else matrix(1 / sqrt(k), k, 1)
+tab &lt;- anova(fit, correction = "none")
+eps &lt;- sapply(rownames(tab), function(e) {
+  on &lt;- fac %in% strsplit(e, ":")[[1]]
+  S &lt;- cov(Y %*% kronecker(M(on[1], k[1]), kronecker(M(on[2], k[2]), M(on[3], k[3]))))
+  sum(diag(S))^2 / (ncol(S) * sum(S * S))
+})
+# Q3 : ligne Intensite:Temps, p sans correction et p GG
+data.frame(F = tab$F, p = tab$`Pr(&gt;F)`, eps_GG = eps,
+           p_GG = pf(tab$F, eps * tab$`num Df`, eps * tab$`den Df`,
+                     lower.tail = FALSE))</code></pre></div></details>
+      </div></li>
     <li>Dans cette analyse, pour quels facteurs et quelles interactions le postulat de sphéricité est-il respecté?</li>
     <li>Quel est l’effet de la correction de Greenhouse-Geisser sur l’interprétation du test de l’interaction Intensité × Temps?</li>
     <li>Combien de termes d’erreur différents SPSS produit-il pour cette analyse de la variance?
       <details class="sol"><summary>solution</summary><div><p>Sept : un par effet testé. Un plan à trois facteurs comporte trois effets principaux (Intensité, Durée, Temps), trois interactions doubles (Intensité × Durée, Intensité × Temps, Durée × Temps) et une interaction triple. Chaque effet est testé avec sa propre interaction avec les sujets, qui apparaît dans la sortie sous la forme d’une ligne « Erreur(…) ».</p></div></details></li>
     <li>Effectuez toutes les comparaisons par paires entre les niveaux du facteur Intensité en utilisant une correction de Bonferroni. Quel terme d’erreur est utilisé pour ces comparaisons?
-      <details class="sol"><summary>solution</summary><div><p>Un terme d’erreur spécifique à chaque comparaison : pour comparer deux niveaux d’intensité, SPSS utilise seulement la variabilité, entre les personnes, de la différence entre ces deux niveaux (moyennée sur la durée et le temps). Chaque comparaison équivaut à un test <i>t</i> pour échantillons appariés; ce n’est pas l’erreur Intensité × Sujets de l’analyse omnibus.</p></div></details></li>
+      <details class="sol"><summary>solution</summary><div><p>Un terme d’erreur spécifique à chaque comparaison : pour comparer deux niveaux d’intensité, SPSS utilise seulement la variabilité, entre les personnes, de la différence entre ces deux niveaux (moyennée sur la durée et le temps). Chaque comparaison équivaut à un test <i>t</i> pour échantillons appariés; ce n’est pas l’erreur Intensité × Sujets de l’analyse omnibus.</p></div></details>
+      <div class="code-sol">
+        <details><summary>Syntaxe SPSS</summary><div class="code-box"><pre><code>* Même analyse, avec les comparaisons par paires de l'intensité.
+GLM 1mA_15min_base TO 3mA_30min_soir2
+  /WSFACTOR=Intensite 3 Polynomial Duree 3 Polynomial Temps 15 Polynomial
+  /METHOD=SSTYPE(3)
+  /EMMEANS=TABLES(Intensite) COMPARE ADJ(BONFERRONI)
+  /PRINT=DESCRIPTIVE ETASQ
+  /CRITERIA=ALPHA(.05)
+  /WSDESIGN=Intensite Duree Temps Intensite*Duree Intensite*Temps
+    Duree*Temps Intensite*Duree*Temps.
+* Lire le tableau Comparaisons par paires (moyennes marginales estimées).</code></pre><p>Un nom de variable SPSS ne peut pas commencer par un chiffre : remplacer les noms ci-dessus par ceux de l’affichage des variables du fichier.</p></div></details>
+        <details><summary>Code R</summary><div class="code-box"><pre><code># Suite du code précédent (objet fit)
+library(emmeans)
+# Erreur propre à chaque paire (modèle multivarié), correction de Bonferroni
+emm &lt;- emmeans(fit, ~ Intensite, model = "multivariate")
+pairs(emm, adjust = "bonferroni")
+# Vérification : équivaut à un t apparié sur les moyennes par personne
+mi &lt;- tapply(long$pem, list(long$id, long$Intensite), mean)
+t.test(mi[, "1mA"], mi[, "2mA"], paired = TRUE)</code></pre></div></details>
+      </div></li>
   </ol>
 </div>
 
@@ -516,8 +650,60 @@ $$H_1 : (\mu_{jk} - \mu_{j'k}) - (\mu_{jk'} - \mu_{j'k'}) \neq 0 \text{ pour cer
       <ol type="a">
         <li>L’effet principal du sexe est-il significatif?</li>
         <li>L’interaction entre les facteurs est-elle significative?</li>
-      </ol></li>
-    <li>Effectuez les tests d’effets simples permettant de tester l’effet du sexe à chaque niveau du facteur Intensité.</li>
+      </ol>
+      <div class="code-sol">
+        <details><summary>Syntaxe SPSS</summary><div class="code-box"><pre><code>* Adapter le nom du fichier et des variables.
+GET FILE='atelier10.sav'.
+* Les 4 niveaux dans l'ordre : factice, 1, 2, 3 mA.
+GLM Sham 1mA_mean 2mA_mean 3mA_mean BY Ismale
+  /WSFACTOR=Intensite 4 Polynomial
+  /METHOD=SSTYPE(3)
+  /PRINT=DESCRIPTIVE ETASQ HOMOGENEITY
+  /CRITERIA=ALPHA(.05)
+  /WSDESIGN=Intensite
+  /DESIGN=Ismale.
+* a) Tests des effets inter-sujets, ligne Ismale.
+* b) Tests des effets intra-sujets, Intensite * Ismale (voir Mauchly d'abord).</code></pre><p>Un nom de variable SPSS ne peut pas commencer par un chiffre : remplacer les noms ci-dessus par ceux de l’affichage des variables du fichier.</p></div></details>
+        <details><summary>Code R</summary><div class="code-box"><pre><code># Adapter le nom du fichier et des variables à votre fichier
+library(haven)
+library(afex)
+library(car)
+d &lt;- as.data.frame(read_sav("atelier10.sav"))
+d$id &lt;- factor(seq_len(nrow(d)))
+d$Ismale &lt;- as_factor(d$Ismale)
+# Les 4 niveaux dans l'ordre : factice, 1, 2, 3 mA
+vars &lt;- c("Sham", grep("[123]mA_mean$", names(d), value = TRUE))
+vars
+long &lt;- reshape(d[, c("id", "Ismale", vars)], direction = "long",
+                varying = vars, v.names = "pem", timevar = "Intensite",
+                times = vars, idvar = "id")
+long$Intensite &lt;- factor(long$Intensite, levels = vars)
+fit &lt;- aov_ez(id = "id", dv = "pem", data = long,
+              between = "Ismale", within = "Intensite")
+# a) ligne Ismale; b) ligne Ismale:Intensite (voir Mauchly et GG)
+summary(fit)
+anova(fit, correction = "GG", es = "pes")
+# Levene : une ligne par niveau d'intensité
+for (v in vars) print(leveneTest(d[[v]] ~ d$Ismale, center = mean))</code></pre></div></details>
+      </div></li>
+    <li>Effectuez les tests d’effets simples permettant de tester l’effet du sexe à chaque niveau du facteur Intensité.
+      <div class="code-sol">
+        <details><summary>Syntaxe SPSS</summary><div class="code-box"><pre><code>* Effets simples du sexe à chaque niveau d'intensité.
+GLM Sham 1mA_mean 2mA_mean 3mA_mean BY Ismale
+  /WSFACTOR=Intensite 4 Polynomial
+  /METHOD=SSTYPE(3)
+  /EMMEANS=TABLES(Ismale*Intensite) COMPARE(Ismale) ADJ(BONFERRONI)
+  /PRINT=DESCRIPTIVE ETASQ HOMOGENEITY
+  /CRITERIA=ALPHA(.05)
+  /WSDESIGN=Intensite
+  /DESIGN=Ismale.
+* Lire Comparaisons par paires : homme - femme à chaque intensité.</code></pre><p>Un nom de variable SPSS ne peut pas commencer par un chiffre : remplacer les noms ci-dessus par ceux de l’affichage des variables du fichier.</p></div></details>
+        <details><summary>Code R</summary><div class="code-box"><pre><code># Suite (objet fit) : effet du sexe à chaque intensité
+library(emmeans)
+emm &lt;- emmeans(fit, ~ Ismale | Intensite, model = "multivariate")
+pairs(emm, adjust = "bonferroni")
+# Équivaut à un test t indépendant dans chaque condition</code></pre></div></details>
+      </div></li>
   </ol>
 </div>
 <h4>Procédure dans SPSS</h4>

@@ -472,7 +472,19 @@
     <li>Pour les mêmes différences de moyennes, faites varier la taille de l’échantillon dans chaque cellule. Quel est l’effet de ce changement sur les statistiques <i>F</i>?
       <details class="sol"><summary>solution</summary><div><p>Les sommes des carrés des effets sont multipliées par <i>n</i> (voir leurs formules), alors que le carré moyen résiduel reste une estimation de \(\sigma^2\), quel que soit <i>n</i>. Les valeurs <i>F</i> des effets réels augmentent donc à peu près proportionnellement à <i>n</i>, et les valeurs <i>p</i> diminuent : la puissance augmente. Les degrés de liberté résiduels augmentent aussi, ce qui abaisse légèrement la valeur critique. Pour un effet absent dans les populations, <i>F</i> reste de l’ordre de 1, peu importe <i>n</i>.</p></div></details></li>
     <li>Réglez toutes les moyennes à 50 et cliquez plusieurs fois sur « Nouvel échantillon ». À quelle fréquence au moins une des trois hypothèses nulles est-elle rejetée?
-      <details class="sol"><summary>solution</summary><div><p>Chaque hypothèse nulle est rejetée à tort dans environ 5 % des échantillons, mais la probabilité qu’au moins une des trois le soit est d’environ \(1 - 0.95^3 \approx 14\ \%\). Nous y revenons à la section suivante.</p></div></details></li>
+      <details class="sol"><summary>solution</summary><div><p>Chaque hypothèse nulle est rejetée à tort dans environ 5 % des échantillons, mais la probabilité qu’au moins une des trois le soit est d’environ \(1 - 0.95^3 \approx 14\ \%\). Nous y revenons à la section suivante.</p></div></details>
+      <div class="code-sol">
+        <details><summary>Syntaxe SPSS</summary><div class="code-box"><pre><code>DATA LIST FREE / dummy.
+BEGIN DATA
+1
+END DATA.
+* Probabilité qu’au moins une des 3 hypothèses nulles soit rejetée à tort.
+COMPUTE fwer = 1 - (1 - 0.05)**3.
+FORMATS fwer (F8.3).
+LIST fwer.</code></pre></div></details>
+        <details><summary>Code R</summary><div class="code-box"><pre><code># Probabilité qu'au moins une des 3 hypothèses nulles soit rejetée à tort
+1 - (1 - 0.05)^3   # 0.143</code></pre></div></details>
+      </div></li>
   </ol>
 </div>
 
@@ -516,9 +528,40 @@
   <span class="tag">À explorer</span>
   <ol>
     <li>Avec deux facteurs et α = 0.05, quelle proportion des expériences rapporte au moins un effet significatif alors qu’aucun effet n’existe?
-      <details class="sol"><summary>solution</summary><div><p>Environ 14 %, près de l’approximation \(1 - 0.95^3 = 0.143\). Chacun des trois tests a une probabilité de 5 % d’erreur de type I, mais la probabilité d’en commettre au moins une est près de trois fois plus grande.</p></div></details></li>
+      <details class="sol"><summary>solution</summary><div><p>Environ 14 %, près de l’approximation \(1 - 0.95^3 = 0.143\). Chacun des trois tests a une probabilité de 5 % d’erreur de type I, mais la probabilité d’en commettre au moins une est près de trois fois plus grande.</p></div></details>
+      <div class="code-sol">
+        <details><summary>Syntaxe SPSS</summary><div class="code-box"><pre><code>DATA LIST FREE / dummy.
+BEGIN DATA
+1
+END DATA.
+* Deux facteurs : 2**2 - 1 = 3 tests (A, B, AB).
+COMPUTE m = 2**2 - 1.
+COMPUTE fwer = 1 - (1 - 0.05)**m.
+FORMATS m (F4.0) fwer (F8.3).
+LIST m fwer.</code></pre></div></details>
+        <details><summary>Code R</summary><div class="code-box"><pre><code># Deux facteurs : 2^2 - 1 = 3 tests (A, B, AB)
+m &lt;- 2^2 - 1
+1 - (1 - 0.05)^m   # 0.143</code></pre></div></details>
+      </div></li>
     <li>Passez à cinq facteurs. Que devient cette probabilité? La taille de l’échantillon y change-t-elle quelque chose?
-      <details class="sol"><summary>solution</summary><div><p>Avec 31 tests, environ 80 % des expériences rapportent au moins un effet « significatif » (en moyenne 1.55 faux positif par expérience). Augmenter <i>n</i> ne change rien : sous l’hypothèse nulle, la probabilité d’erreur de type I de chaque test est α, quelle que soit la taille de l’échantillon. C’est le problème de multiplicité cachée décrit par Cramer et al. (2016) : dans une analyse exploratoire, il faut interpréter les effets inattendus avec prudence.</p></div></details></li>
+      <details class="sol"><summary>solution</summary><div><p>Avec 31 tests, environ 80 % des expériences rapportent au moins un effet « significatif » (en moyenne 1.55 faux positif par expérience). Augmenter <i>n</i> ne change rien : sous l’hypothèse nulle, la probabilité d’erreur de type I de chaque test est α, quelle que soit la taille de l’échantillon. C’est le problème de multiplicité cachée décrit par Cramer et al. (2016) : dans une analyse exploratoire, il faut interpréter les effets inattendus avec prudence.</p></div></details>
+      <div class="code-sol">
+        <details><summary>Syntaxe SPSS</summary><div class="code-box"><pre><code>DATA LIST FREE / dummy.
+BEGIN DATA
+1
+END DATA.
+* Cinq facteurs : 2**5 - 1 = 31 tests.
+COMPUTE m = 2**5 - 1.
+COMPUTE fwer = 1 - (1 - 0.05)**m.
+COMPUTE faux_pos = m * 0.05.
+FORMATS m (F4.0) fwer faux_pos (F8.3).
+LIST m fwer faux_pos.</code></pre></div></details>
+        <details><summary>Code R</summary><div class="code-box"><pre><code># Cinq facteurs : 2^5 - 1 = 31 tests
+m &lt;- 2^5 - 1
+c(m = m,
+  fwer = 1 - (1 - 0.05)^m,    # 0.80
+  faux_positifs = m * 0.05)   # 1.55 en moyenne par expérience</code></pre></div></details>
+      </div></li>
   </ol>
 </div>
 
@@ -581,17 +624,81 @@
   <li><b>Graphiques &gt; Générateur de graphiques</b> : choisissez un graphique en lignes multiples, placez <code>semaines</code> en abscisse, <code>effet_traitement</code> en ordonnée (statistique : moyenne) et <code>traitement</code> comme variable de couleur.</li>
   <li>Pour chaque effet principal, faites un graphique à barres simple de la moyenne de <code>effet_traitement</code> selon <code>traitement</code>, puis selon <code>semaines</code>, en ajoutant les barres d’erreur (IC à 95 %).</li>
 </ul>
+<div class="code-sol">
+  <details><summary>Syntaxe SPSS</summary><div class="code-box"><pre><code>* Ouvrir le fichier de l’atelier (adapter le nom et le chemin).
+GET FILE='atelier_cours06.sav'.
+* Interaction : moyennes selon semaines, une ligne par traitement.
+GRAPH /LINE(MULTIPLE)=MEAN(effet_traitement) BY semaines BY traitement.
+* Effets principaux : moyennes avec barres d’erreur (IC à 95 %).
+GRAPH /BAR(SIMPLE)=MEAN(effet_traitement) BY traitement
+  /INTERVAL CI(95.0).
+GRAPH /BAR(SIMPLE)=MEAN(effet_traitement) BY semaines
+  /INTERVAL CI(95.0).</code></pre></div></details>
+  <details><summary>Code R</summary><div class="code-box"><pre><code>library(haven)
+library(car)
+library(emmeans)
+options(contrasts = c("contr.sum", "contr.poly"))
+d &lt;- read_sav("atelier_cours06.sav")   # adapter le nom et le chemin
+d$traitement &lt;- factor(d$traitement)
+d$semaines_f &lt;- factor(d$semaines, levels = c(4, 8, 12))
+# Interaction : une ligne par traitement
+interaction.plot(d$semaines_f, d$traitement, d$effet_traitement, type = "b",
+                 xlab = "semaines", ylab = "Moyenne de effet_traitement",
+                 trace.label = "traitement")
+# Effets principaux : moyennes avec IC à 95 %
+barres_ic &lt;- function(y, g, xlab) {
+  moy &lt;- tapply(y, g, mean)
+  demi &lt;- tapply(y, g, function(v) qt(0.975, length(v) - 1) * sd(v) / sqrt(length(v)))
+  x &lt;- barplot(moy, ylim = c(0, max(moy + demi) * 1.1), xlab = xlab,
+               ylab = "Moyenne de effet_traitement")
+  arrows(x, moy - demi, x, moy + demi, angle = 90, code = 3, length = 0.05)
+}
+barres_ic(d$effet_traitement, d$traitement, "traitement")
+barres_ic(d$effet_traitement, d$semaines_f, "semaines")</code></pre></div></details>
+</div>
 <p>Supposez maintenant que les données de chacun des facteurs ont été recueillies dans des expériences différentes, et analysez chaque facteur séparément.</p>
 <p><b>1.1</b> Mettez à l’épreuve ces hypothèses à l’aide de l’analyse appropriée :</p>
 <ul>
   <li>l’entraînement cognitif est plus efficace que l’intervention contrôle : <b>Analyse &gt; Comparer les moyennes &gt; Test T pour échantillons indépendants</b>, avec <code>traitement_num</code> comme variable de regroupement (définir les groupes 0 et 1). L’hypothèse étant directionnelle, on peut utiliser la valeur <i>p</i> unilatérale si le test a été planifié ainsi;</li>
   <li>le nombre de semaines a un effet linéaire, puis un effet quadratique, sur l’amélioration de la performance : <b>Analyse &gt; Comparer les moyennes &gt; ANOVA à 1 facteur</b>, avec <code>semaines</code> comme facteur; sous <b>Contrastes</b>, cochez <b>Polynomial</b> et choisissez le degré <b>Quadratique</b>. La sortie présente un test pour la composante linéaire et un pour la composante quadratique.</li>
 </ul>
+<div class="code-sol">
+  <details><summary>Syntaxe SPSS</summary><div class="code-box"><pre><code>* Fichier de l’atelier ouvert (question 1.0).
+* Test t : vérifier quel code (0 ou 1) correspond à l’entraînement cognitif.
+T-TEST GROUPS=traitement_num(0 1)
+  /VARIABLES=effet_traitement.
+* SPSS 27 et plus affiche aussi la valeur p unilatérale (si la différence va dans le sens prédit).
+ONEWAY effet_traitement BY semaines
+  /STATISTICS DESCRIPTIVES
+  /POLYNOMIAL=2.
+* Tableau ANOVA : Terme linéaire et Terme quadratique, ligne Contraste.</code></pre></div></details>
+  <details><summary>Code R</summary><div class="code-box"><pre><code># Suite du code de la question 1.0 (objet d)
+# Test t (vérifier quel code, 0 ou 1, correspond à l'entraînement)
+# p unilatérale = p / 2 si la différence va dans le sens prédit
+t.test(effet_traitement ~ traitement_num, data = d, var.equal = TRUE)
+# Contrastes polynomiaux pour semaines (t^2 = F de SPSS)
+m_sem &lt;- lm(effet_traitement ~ semaines_f, data = d)
+emm_sem &lt;- emmeans(m_sem, ~ semaines_f)
+contrast(emm_sem, "poly")</code></pre></div></details>
+</div>
 <p><b>1.2</b> Effectuez ces analyses :</p>
 <ul>
   <li>toutes les comparaisons par paires possibles pour le facteur <i>Nombre de semaines</i>, avec une correction de Bonferroni : <b>ANOVA à 1 facteur &gt; Post hoc &gt; Bonferroni</b>;</li>
   <li>le contraste planifié selon lequel un traitement de 12 semaines est plus efficace que la combinaison des traitements de 4 et 8 semaines : sous <b>Contrastes</b>, entrez les coefficients −1, −1 et 2 (dans l’ordre des codes 4, 8 et 12). Lisez le tableau « Tests de contraste » (ligne « Postulat d’égalité des variances »).</li>
 </ul>
+<div class="code-sol">
+  <details><summary>Syntaxe SPSS</summary><div class="code-box"><pre><code>* Fichier de l’atelier ouvert (question 1.0).
+* Coefficients dans l’ordre des codes 4, 8 et 12.
+ONEWAY effet_traitement BY semaines
+  /CONTRAST=-1 -1 2
+  /POSTHOC=BONFERRONI ALPHA(0.05).
+* Tests de contraste : ligne Supposer l’égalité des variances; Comparaisons multiples : p corrigées.</code></pre></div></details>
+  <details><summary>Code R</summary><div class="code-box"><pre><code># Suite du code des questions 1.0 et 1.1 (objets d et emm_sem)
+# Toutes les paires, correction de Bonferroni
+pairs(emm_sem, adjust = "bonferroni")
+# Contraste planifié : 12 semaines contre 4 et 8 semaines
+contrast(emm_sem, list("12 vs 4 et 8" = c(-1, -1, 2)))</code></pre></div></details>
+</div>
 
 <h3 id="atelier2">Exercice 2 : plan factoriel</h3>
 <p><b>2.1</b> Utilisez une ANOVA à deux facteurs pour tester les effets principaux de chacun des facteurs et leur interaction : <b>Analyse &gt; Modèle linéaire général &gt; Univarié</b>. Placez <code>effet_traitement</code> dans <b>Variable dépendante</b>, et <code>traitement</code> et <code>semaines</code> dans <b>Facteurs fixes</b>. Par défaut, SPSS estime le modèle complet (effets principaux et interaction) avec des sommes des carrés de type III, identiques aux types I et II dans un plan équilibré.</p>
@@ -608,19 +715,100 @@
   <tr><td>Total corrigé</td><td>\(SCT\), \(N - 1\) dl (la ligne « Total » inclut en plus la constante)</td></tr>
 </table>
 </div>
+<div class="code-sol">
+  <details><summary>Syntaxe SPSS</summary><div class="code-box"><pre><code>* Fichier de l’atelier ouvert (question 1.0).
+UNIANOVA effet_traitement BY traitement semaines
+  /METHOD=SSTYPE(3)
+  /INTERCEPT=INCLUDE
+  /DESIGN=traitement semaines traitement*semaines.
+* Tableau Tests des effets inter-sujets : lignes traitement, semaines, traitement * semaines et Erreur.</code></pre></div></details>
+  <details><summary>Code R</summary><div class="code-box"><pre><code># Suite du code de la question 1.0 (objet d)
+# Sommes des carrés de type III (contrastes contr.sum déclarés plus haut)
+m &lt;- lm(effet_traitement ~ traitement * semaines_f, data = d)
+Anova(m, type = 3)</code></pre></div></details>
+</div>
 <div class="exo">
   <span class="tag">Question</span>
   <p>Les résultats de l’ANOVA à deux facteurs sont-ils identiques à ceux obtenus à la question 1.1? Pourquoi?</p>
   <details class="sol"><summary>solution</summary><div><p>Les sommes des carrés de chaque facteur sont identiques, puisque le plan est équilibré : les moyennes marginales sont les mêmes que les moyennes des groupes de l’analyse à un facteur. Les valeurs <i>F</i> et <i>p</i> diffèrent toutefois, parce que le terme d’erreur n’est pas le même. Dans l’analyse à un facteur, la variation due à l’autre facteur et à l’interaction reste dans la somme des carrés résiduelle. Dans l’analyse factorielle, elle en est retirée, ce qui réduit le CMR lorsque ces effets existent, et les degrés de liberté résiduels passent à \(N - pq\). Le plan factoriel offre ainsi généralement des tests plus puissants.</p></div></details>
+  <div class="code-sol">
+    <details><summary>Syntaxe SPSS</summary><div class="code-box"><pre><code>* Fichier de l’atelier ouvert (question 1.0).
+* Analyses à un facteur (question 1.1) : SC inter-groupes, CM et dl de l’erreur.
+ONEWAY effet_traitement BY semaines.
+ONEWAY effet_traitement BY traitement_num.
+* Analyse factorielle : comparer les SC des facteurs, puis le CM et les dl de l’erreur.
+UNIANOVA effet_traitement BY traitement semaines
+  /METHOD=SSTYPE(3)
+  /INTERCEPT=INCLUDE
+  /DESIGN=traitement semaines traitement*semaines.</code></pre></div></details>
+    <details><summary>Code R</summary><div class="code-box"><pre><code># Suite du code de la question 1.0 (objet d)
+# Analyses à un facteur
+anova(lm(effet_traitement ~ semaines_f, data = d))
+anova(lm(effet_traitement ~ traitement, data = d))
+# Analyse factorielle : mêmes SC pour les facteurs, mais erreur différente
+Anova(lm(effet_traitement ~ traitement * semaines_f, data = d), type = 3)</code></pre></div></details>
+  </div>
 </div>
 <p><b>2.2</b> Visualisez les moyennes et interprétez les résultats de l’ANOVA : <b>Univarié &gt; Tracés</b>, placez <code>semaines</code> dans <b>Axe horizontal</b> et <code>traitement</code> dans <b>Courbes distinctes</b>, puis cliquez sur <b>Ajouter</b>. Vous pouvez demander des barres d’erreur (IC à 95 %). Examinez si les lignes sont parallèles et si l’interaction, le cas échéant, est ordinale ou croisée.</p>
+<div class="code-sol">
+  <details><summary>Syntaxe SPSS</summary><div class="code-box"><pre><code>* Fichier de l’atelier ouvert (question 1.0).
+UNIANOVA effet_traitement BY traitement semaines
+  /METHOD=SSTYPE(3)
+  /INTERCEPT=INCLUDE
+  /PLOT=PROFILE(semaines*traitement) TYPE=LINE ERRORBAR=CI MEANREFERENCE=NO
+  /EMMEANS=TABLES(traitement*semaines)
+  /DESIGN=traitement semaines traitement*semaines.</code></pre></div></details>
+  <details><summary>Code R</summary><div class="code-box"><pre><code># Suite du code des questions 1.0 et 2.1 (objets d et m)
+# Moyennes des cellules avec IC à 95 %
+emmeans(m, ~ traitement * semaines_f)
+interaction.plot(d$semaines_f, d$traitement, d$effet_traitement, type = "b",
+                 xlab = "semaines", ylab = "Moyenne de effet_traitement",
+                 trace.label = "traitement")</code></pre></div></details>
+</div>
 <p><b>2.3</b> Utilisez les valeurs résiduelles et les statistiques descriptives pour évaluer les postulats de l’analyse de la variance :</p>
 <ul>
   <li><b>Univarié &gt; Enregistrer</b> : cochez <b>Résidus non standardisés</b>. Une nouvelle variable (<code>RES_1</code>) est ajoutée au fichier de données;</li>
   <li>normalité : <b>Analyse &gt; Statistiques descriptives &gt; Explorer</b>, avec <code>RES_1</code> comme variable dépendante; sous <b>Diagrammes</b>, cochez <b>Graphiques de répartition gaussiens avec tests</b> pour obtenir la figure Q-Q et les tests de normalité;</li>
   <li>homogénéité des variances : <b>Univarié &gt; Options</b>, cochez <b>Tests d’homogénéité</b> (test de Levene) et <b>Statistiques descriptives</b> pour comparer les écarts-types des six cellules.</li>
 </ul>
+<div class="code-sol">
+  <details><summary>Syntaxe SPSS</summary><div class="code-box"><pre><code>* Fichier de l’atelier ouvert (question 1.0).
+UNIANOVA effet_traitement BY traitement semaines
+  /METHOD=SSTYPE(3)
+  /INTERCEPT=INCLUDE
+  /SAVE=RESID
+  /PRINT=DESCRIPTIVE HOMOGENEITY
+  /DESIGN=traitement semaines traitement*semaines.
+* Normalité des résidus (RES_1) : figure Q-Q et tests de normalité.
+EXAMINE VARIABLES=RES_1
+  /PLOT NPPLOT
+  /STATISTICS DESCRIPTIVES.</code></pre></div></details>
+  <details><summary>Code R</summary><div class="code-box"><pre><code># Suite du code des questions 1.0 et 2.1 (objets d et m)
+# Résidus du modèle factoriel
+d$RES_1 &lt;- residuals(m)
+qqnorm(d$RES_1); qqline(d$RES_1)
+shapiro.test(d$RES_1)
+# Levene centré sur la moyenne, comme SPSS
+leveneTest(effet_traitement ~ traitement * semaines_f, data = d, center = mean)
+# Écarts-types des six cellules
+aggregate(effet_traitement ~ traitement + semaines_f, data = d, FUN = sd)</code></pre></div></details>
+</div>
 <p><b>2.4</b> Quel effet (facteur ou interaction) a le plus grand effet sur la variable dépendante? <b>Univarié &gt; Options</b> : cochez <b>Estimations de la taille de l’effet</b>. SPSS ajoute une colonne « Êta carré partiel » au tableau des effets inter-sujets, calculée selon la formule de la section 11.</p>
+<div class="code-sol">
+  <details><summary>Syntaxe SPSS</summary><div class="code-box"><pre><code>* Fichier de l’atelier ouvert (question 1.0).
+UNIANOVA effet_traitement BY traitement semaines
+  /METHOD=SSTYPE(3)
+  /INTERCEPT=INCLUDE
+  /PRINT=ETASQ
+  /DESIGN=traitement semaines traitement*semaines.
+* Colonne Êta carré partiel du tableau Tests des effets inter-sujets.</code></pre></div></details>
+  <details><summary>Code R</summary><div class="code-box"><pre><code># Suite du code des questions 1.0 et 2.1 (objets d et m)
+# Êta carré partiel = SC effet / (SC effet + SC erreur)
+tab &lt;- Anova(m, type = 3)
+eff &lt;- c("traitement", "semaines_f", "traitement:semaines_f")
+sc_err &lt;- tab["Residuals", "Sum Sq"]
+round(tab[eff, "Sum Sq"] / (tab[eff, "Sum Sq"] + sc_err), 3)</code></pre></div></details>
+</div>
 
 <hr>
 <h2 id="suite" data-toc="Pour le prochain cours" style="margin-top:0">Pour le prochain cours</h2>

@@ -386,7 +386,32 @@
   <span class="tag">Exercice</span>
   <ol>
     <li>Réglez un faible effet de la méthode (par exemple 10, 11 et 12 mots) et un effet du bloc nul. Comparez les valeurs <i>F</i> et les puissances estimées avec et sans blocage. Quel test est le plus puissant? Pourquoi?
-      <details class="sol"><summary>solution</summary><div><p>Sans effet du bloc, les deux valeurs <i>F</i> sont en moyenne semblables, puisque l’erreur estimée a la même espérance (σ²) dans les deux analyses; d’une expérience à l’autre, l’une ou l’autre peut être plus élevée. L’analyse <b>sans</b> blocage est toutefois légèrement plus puissante : le blocage retire 9 degrés de liberté à l’erreur (18 au lieu de 27) sans la réduire, ce qui augmente la valeur critique (\(F_{0.95;\,2,18} = 3.55\) contre \(F_{0.95;\,2,27} = 3.35\)) et rend l’estimation de l’erreur moins précise. La différence de puissance est ici modeste.</p></div></details></li>
+      <details class="sol"><summary>solution</summary><div><p>Sans effet du bloc, les deux valeurs <i>F</i> sont en moyenne semblables, puisque l’erreur estimée a la même espérance (σ²) dans les deux analyses; d’une expérience à l’autre, l’une ou l’autre peut être plus élevée. L’analyse <b>sans</b> blocage est toutefois légèrement plus puissante : le blocage retire 9 degrés de liberté à l’erreur (18 au lieu de 27) sans la réduire, ce qui augmente la valeur critique (\(F_{0.95;\,2,18} = 3.55\) contre \(F_{0.95;\,2,27} = 3.35\)) et rend l’estimation de l’erreur moins précise. La différence de puissance est ici modeste.</p></div></details>
+      <div class="code-sol">
+        <details><summary>Syntaxe SPSS</summary><div class="code-box"><pre><code>* Valeurs critiques de F et puissance théorique (k = 3, b = 10, sigma = 2 par défaut).
+DATA LIST FREE / dummy.
+BEGIN DATA
+1
+END DATA.
+COMPUTE crit_bloc = IDF.F(0.95, 2, 18).
+COMPUTE crit_sans = IDF.F(0.95, 2, 27).
+* Non-centralité : b x somme des (mu - moyenne)**2 / sigma**2.
+COMPUTE lambda = 10 * ((10 - 11)**2 + (11 - 11)**2 + (12 - 11)**2) / 2**2.
+COMPUTE puiss_bloc = 1 - NCDF.F(crit_bloc, 2, 18, lambda).
+COMPUTE puiss_sans = 1 - NCDF.F(crit_sans, 2, 27, lambda).
+FORMATS crit_bloc crit_sans lambda puiss_bloc puiss_sans (F8.4).
+LIST crit_bloc crit_sans lambda puiss_bloc puiss_sans.</code></pre></div></details>
+        <details><summary>Code R</summary><div class="code-box"><pre><code># Valeurs critiques de F (α = 0.05) avec et sans blocage (k = 3, b = 10)
+qf(0.95, 2, 18)   # avec blocage : dl erreur = (k - 1)(b - 1) = 18
+qf(0.95, 2, 27)   # sans blocage : dl erreur = N - k = 27
+
+# Puissance théorique sans effet du bloc : moyennes 10, 11, 12 et σ = 2 (valeur par défaut)
+mu &lt;- c(10, 11, 12); b &lt;- 10; sigma &lt;- 2
+lambda &lt;- b * sum((mu - mean(mu))^2) / sigma^2   # non-centralité, identique dans les deux analyses
+c(sans_blocage = 1 - pf(qf(0.95, 2, 27), 2, 27, ncp = lambda),
+  avec_blocage = 1 - pf(qf(0.95, 2, 18), 2, 18, ncp = lambda))</code></pre></div></details>
+      </div>
+    </li>
     <li>Gardez le même effet de la méthode, mais réglez un effet du bloc important (par exemple 8). Quel test est le plus puissant? Pourquoi?
       <details class="sol"><summary>solution</summary><div><p>L’analyse <b>avec</b> blocage est nettement plus puissante, et sa valeur <i>F</i> est presque toujours plus élevée. Sans blocage, la variation due au QI reste dans l’erreur et gonfle la <i>MCR</i>; avec le blocage, elle est retirée de l’erreur (comparez les résidus des deux analyses au panneau B). Cette réduction de l’erreur compense largement la perte de degrés de liberté.</p></div></details></li>
     <li>Quelle est la relation entre la somme des carrés de l’erreur de l’analyse avec blocage et celle de l’analyse sans blocage? Vérifiez-la dans les tableaux.
@@ -421,7 +446,45 @@
   <span class="tag">Exercice</span>
   <ol>
     <li>Avec \(k = 3\) et \(b = 10\), à partir de quelle part de variance due aux blocs le plan en blocs devient-il plus puissant? Que se passe-t-il avec seulement 4 blocs?
-      <details class="sol"><summary>solution</summary><div><p>Avec 10 blocs, le seuil de rentabilité se situe autour de 5 à 6 % de la variance : au-delà, le gain de précision l’emporte sur la perte de 9 degrés de liberté. Avec 4 blocs, l’erreur n’a plus que 6 degrés de liberté, au lieu de 9 sans blocage; la perte relative est plus coûteuse et le seuil monte à environ 14 %. Le seuil dépend donc de <i>k</i> et de <i>b</i>, ainsi que, plus légèrement, de la taille de l’effet.</p></div></details></li>
+      <details class="sol"><summary>solution</summary><div><p>Avec 10 blocs, le seuil de rentabilité se situe autour de 5 à 6 % de la variance : au-delà, le gain de précision l’emporte sur la perte de 9 degrés de liberté. Avec 4 blocs, l’erreur n’a plus que 6 degrés de liberté, au lieu de 9 sans blocage; la perte relative est plus coûteuse et le seuil monte à environ 14 %. Le seuil dépend donc de <i>k</i> et de <i>b</i>, ainsi que, plus légèrement, de la taille de l’effet.</p></div></details>
+      <div class="code-sol">
+        <details><summary>Syntaxe SPSS</summary><div class="code-box"><pre><code>* Puissance avec et sans blocage selon rho (k = 3, b = 10, f = 0.4).
+INPUT PROGRAM.
+LOOP #i = 0 TO 60.
+COMPUTE rho = #i / 200.
+END CASE.
+END LOOP.
+END FILE.
+END INPUT PROGRAM.
+COMPUTE k = 3.
+COMPUTE b = 10.
+COMPUTE f = 0.4.
+COMPUTE d1 = k - 1.
+COMPUTE d_bloc = (k - 1) * (b - 1).
+COMPUTE d_sans = k * b - k.
+COMPUTE p_bloc = 1 - NCDF.F(IDF.F(0.95, d1, d_bloc), d1, d_bloc, k * b * f**2 / (1 - rho)).
+COMPUTE p_sans = 1 - NCDF.F(IDF.F(0.95, d1, d_sans), d1, d_sans, k * b * f**2).
+COMPUTE bloc_mieux = (p_bloc GE p_sans).
+FORMATS rho (F5.3) p_bloc p_sans (F8.4) bloc_mieux (F1.0).
+LIST rho p_bloc p_sans bloc_mieux.
+* Lire la première valeur de rho où bloc_mieux vaut 1 (0.055 ici).
+* Refaire avec COMPUTE b = 4 : le seuil monte à environ 0.145.</code></pre></div></details>
+        <details><summary>Code R</summary><div class="code-box"><pre><code># Puissance du test du facteur selon la part de variance due aux blocs (ρ)
+# k niveaux, b blocs, taille d’effet f; variance totale dans une condition = 1
+puiss &lt;- function(rho, k, b, f, bloc = TRUE) {
+  N &lt;- k * b; d1 &lt;- k - 1
+  d2 &lt;- if (bloc) (k - 1) * (b - 1) else N - k
+  lambda &lt;- if (bloc) N * f^2 / (1 - rho) else N * f^2
+  1 - pf(qf(0.95, d1, d2), d1, d2, ncp = lambda)
+}
+# Seuil de rentabilité : ρ pour lequel les deux puissances sont égales
+seuil &lt;- function(k, b, f) {
+  uniroot(function(r) puiss(r, k, b, f) - puiss(0, k, b, f, bloc = FALSE), c(0, 0.6))$root
+}
+seuil(k = 3, b = 10, f = 0.4)   # environ 0.055
+seuil(k = 3, b = 4, f = 0.4)    # environ 0.14</code></pre></div></details>
+      </div>
+    </li>
     <li>Avec beaucoup de blocs (par exemple 30), le blocage peut-il nuire beaucoup lorsque la variable de blocage n’explique rien?
       <details class="sol"><summary>solution</summary><div><p>Très peu : lorsque l’erreur conserve beaucoup de degrés de liberté, la perte de puissance due aux degrés de liberté retirés est minime, alors que le gain est important dès que la variable de blocage explique une part appréciable de la variance. Le blocage est surtout risqué lorsque le nombre total d’observations est petit.</p></div></details></li>
   </ol>
@@ -689,10 +752,93 @@
 </table>
 </div>
 <ol>
-  <li>Reproduisez les résultats ci-dessous.</li>
-  <li>Utilisez une correction de Bonferroni pour faire toutes les comparaisons par paires post hoc possibles entre les niveaux du facteur <code>pression</code>.</li>
-  <li>Vérifiez les postulats de l’analyse de la variance pour ce plan (sauf le postulat de sphéricité). Pour l’additivité, faites un graphique qui permet d’évaluer l’interaction bloc × facteur.</li>
-  <li>Refaites l’analyse comme s’il s’agissait d’un plan complètement aléatoire. Que remarquez-vous?</li>
+  <li>Reproduisez les résultats ci-dessous.
+    <div class="code-sol">
+      <details><summary>Syntaxe SPSS</summary><div class="code-box"><pre><code>* Saisie en format long : pression, lot, taux de succès.
+DATA LIST FREE / pression lot taux_succes.
+BEGIN DATA
+8500 1 90.3  8500 2 89.2  8500 3 98.2  8500 4 93.9  8500 5 87.4  8500 6 97.9
+8700 1 92.5  8700 2 89.5  8700 3 90.6  8700 4 94.7  8700 5 87.0  8700 6 95.8
+8900 1 85.5  8900 2 90.8  8900 3 89.6  8900 4 86.2  8900 5 88.0  8900 6 93.4
+9100 1 82.5  9100 2 89.5  9100 3 85.6  9100 4 87.4  9100 5 78.9  9100 6 90.7
+END DATA.
+* PBCC : effets principaux seulement, sans interaction pression x lot.
+UNIANOVA taux_succes BY pression lot
+  /METHOD=SSTYPE(3)
+  /PRINT=DESCRIPTIVE
+  /DESIGN=pression lot.
+* Lire la ligne pression : F(3, 15) = 8.11, p = .002.</code></pre></div></details>
+      <details><summary>Code R</summary><div class="code-box"><pre><code>library(car)
+options(contrasts = c("contr.sum", "contr.poly"))
+# Données en format long : une rangée par observation
+d &lt;- data.frame(
+  pression = factor(rep(c(8500, 8700, 8900, 9100), each = 6)),
+  lot = factor(rep(1:6, times = 4)),
+  taux_succes = c(90.3, 89.2, 98.2, 93.9, 87.4, 97.9,
+                  92.5, 89.5, 90.6, 94.7, 87.0, 95.8,
+                  85.5, 90.8, 89.6, 86.2, 88.0, 93.4,
+                  82.5, 89.5, 85.6, 87.4, 78.9, 90.7))
+# PBCC : effets principaux seulement, sans interaction pression × lot
+m &lt;- lm(taux_succes ~ pression + lot, data = d)
+Anova(m, type = 3)   # ligne pression : F(3, 15) = 8.11, p = 0.002
+tapply(d$taux_succes, d$pression, mean)</code></pre></div></details>
+    </div>
+  </li>
+  <li>Utilisez une correction de Bonferroni pour faire toutes les comparaisons par paires post hoc possibles entre les niveaux du facteur <code>pression</code>.
+    <div class="code-sol">
+      <details><summary>Syntaxe SPSS</summary><div class="code-box"><pre><code>* Données saisies comme à la question 1.
+* Comparaisons deux à deux de Bonferroni, avec la MCR du modèle.
+UNIANOVA taux_succes BY pression lot
+  /POSTHOC=pression(BONFERRONI)
+  /DESIGN=pression lot.
+* Tableau Comparaisons multiples : seules 8500 vs 9100 et 8700 vs 9100 sont significatives.</code></pre></div></details>
+      <details><summary>Code R</summary><div class="code-box"><pre><code>library(emmeans)
+# Suppose d et m créés à la question 1
+# Comparaisons deux à deux avec la MCR du modèle, correction de Bonferroni (6 comparaisons)
+pairs(emmeans(m, ~ pression), adjust = "bonferroni")</code></pre></div></details>
+    </div>
+  </li>
+  <li>Vérifiez les postulats de l’analyse de la variance pour ce plan (sauf le postulat de sphéricité). Pour l’additivité, faites un graphique qui permet d’évaluer l’interaction bloc × facteur.
+    <div class="code-sol">
+      <details><summary>Syntaxe SPSS</summary><div class="code-box"><pre><code>* Données saisies comme à la question 1.
+* Profils des pressions selon le lot (additivité); résidus et valeurs prévues enregistrés.
+UNIANOVA taux_succes BY pression lot
+  /PLOT=PROFILE(lot*pression)
+  /SAVE=RESID PRED
+  /DESIGN=pression lot.
+* Normalité des résidus : diagramme Q-Q et test de Shapiro-Wilk.
+EXAMINE VARIABLES=RES_1
+  /PLOT=NPPLOT
+  /STATISTICS=DESCRIPTIVES.
+* Homogénéité : résidus selon les valeurs prévues.
+GRAPH /SCATTERPLOT(BIVAR)=PRE_1 WITH RES_1.</code></pre></div></details>
+      <details><summary>Code R</summary><div class="code-box"><pre><code># Suppose d et m créés à la question 1
+# Additivité : profils des pressions à travers les lots (lignes à peu près parallèles?)
+interaction.plot(d$lot, d$pression, d$taux_succes,
+                 xlab = "Lot", ylab = "Taux de succès", trace.label = "Pression")
+# Normalité des résidus
+res &lt;- residuals(m)
+qqnorm(res); qqline(res)
+shapiro.test(res)   # W = 0.956, p = 0.37
+# Homogénéité : résidus selon les valeurs prévues
+plot(fitted(m), res, xlab = "Valeurs prévues", ylab = "Résidus"); abline(h = 0, lty = 2)</code></pre></div></details>
+    </div>
+  </li>
+  <li>Refaites l’analyse comme s’il s’agissait d’un plan complètement aléatoire. Que remarquez-vous?
+    <div class="code-sol">
+      <details><summary>Syntaxe SPSS</summary><div class="code-box"><pre><code>* Données saisies comme à la question 1.
+* Analyse comme un plan complètement aléatoire : le lot est retiré du modèle.
+UNIANOVA taux_succes BY pression
+  /METHOD=SSTYPE(3)
+  /DESIGN=pression.
+* Lire la ligne pression : F(3, 20) = 3.93, p = .023.</code></pre></div></details>
+      <details><summary>Code R</summary><div class="code-box"><pre><code>library(car)
+# Suppose d créé à la question 1
+# Même données analysées comme un plan complètement aléatoire (sans le lot)
+m0 &lt;- lm(taux_succes ~ pression, data = d)
+Anova(m0, type = 3)   # F(3, 20) = 3.93, p = 0.023; la SC des lots passe dans l’erreur</code></pre></div></details>
+    </div>
+  </li>
 </ol>
 <div class="scroll-x">
 <table class="t sm num">
@@ -733,10 +879,86 @@
 </table>
 </div>
 <ol>
-  <li>Reproduisez les résultats ci-dessous.</li>
-  <li>Utilisez la procédure de Tukey pour faire toutes les comparaisons par paires post hoc possibles entre les niveaux du facteur <code>formules</code>.</li>
-  <li>Essayez de faire cette analyse avec un plan factoriel complet (toutes les interactions). Que remarquez-vous?</li>
-  <li>Refaites l’analyse comme s’il s’agissait d’un plan complètement aléatoire. Que remarquez-vous?</li>
+  <li>Reproduisez les résultats ci-dessous.
+    <div class="code-sol">
+      <details><summary>Syntaxe SPSS</summary><div class="code-box"><pre><code>* Formules codées 1 à 5 (A à E); une rangée par cellule du carré latin.
+DATA LIST FREE / lot chimiste formules combustion.
+BEGIN DATA
+1 1 1 24  1 2 2 20  1 3 3 19  1 4 4 24  1 5 5 24
+2 1 2 17  2 2 3 24  2 3 4 30  2 4 5 27  2 5 1 36
+3 1 3 18  3 2 4 38  3 3 5 26  3 4 1 27  3 5 2 21
+4 1 4 26  4 2 5 31  4 3 1 26  4 4 2 23  4 5 3 22
+5 1 5 22  5 2 1 30  5 3 2 20  5 4 3 29  5 5 4 31
+END DATA.
+VALUE LABELS formules 1 'A' 2 'B' 3 'C' 4 'D' 5 'E'.
+* Facteur et deux variables de blocage, sans interaction.
+UNIANOVA combustion BY formules lot chimiste
+  /METHOD=SSTYPE(3)
+  /DESIGN=formules lot chimiste.
+* Lire la ligne formules : F(4, 12) = 7.73, p = .003.</code></pre></div></details>
+      <details><summary>Code R</summary><div class="code-box"><pre><code>library(car)
+options(contrasts = c("contr.sum", "contr.poly"))
+# Carré latin 5 × 5 : une rangée par lot, une colonne par chimiste
+d &lt;- data.frame(
+  lot = factor(rep(1:5, each = 5)),
+  chimiste = factor(rep(1:5, times = 5)),
+  formules = factor(c("A", "B", "C", "D", "E",
+                      "B", "C", "D", "E", "A",
+                      "C", "D", "E", "A", "B",
+                      "D", "E", "A", "B", "C",
+                      "E", "A", "B", "C", "D")),
+  combustion = c(24, 20, 19, 24, 24,
+                 17, 24, 30, 27, 36,
+                 18, 38, 26, 27, 21,
+                 26, 31, 26, 23, 22,
+                 22, 30, 20, 29, 31))
+# Facteur + deux variables de blocage, sans interaction
+m &lt;- lm(combustion ~ formules + lot + chimiste, data = d)
+Anova(m, type = 3)   # ligne formules : F(4, 12) = 7.73, p = 0.003</code></pre></div></details>
+    </div>
+  </li>
+  <li>Utilisez la procédure de Tukey pour faire toutes les comparaisons par paires post hoc possibles entre les niveaux du facteur <code>formules</code>.
+    <div class="code-sol">
+      <details><summary>Syntaxe SPSS</summary><div class="code-box"><pre><code>* Données saisies comme à la question 1.
+UNIANOVA combustion BY formules lot chimiste
+  /POSTHOC=formules(TUKEY)
+  /DESIGN=formules lot chimiste.
+* Tableau Comparaisons multiples : A-B, D-B et D-C sont significatives.</code></pre></div></details>
+      <details><summary>Code R</summary><div class="code-box"><pre><code># Suppose d créé à la question 1
+# Tukey avec la MCR du carré latin (12 dl)
+TukeyHSD(aov(combustion ~ formules + lot + chimiste, data = d), "formules")
+tapply(d$combustion, d$formules, mean)
+qtukey(0.95, 5, 12) * sqrt(10.67 / 5)   # différence minimale significative : 6.58</code></pre></div></details>
+    </div>
+  </li>
+  <li>Essayez de faire cette analyse avec un plan factoriel complet (toutes les interactions). Que remarquez-vous?
+    <div class="code-sol">
+      <details><summary>Syntaxe SPSS</summary><div class="code-box"><pre><code>* Données saisies comme à la question 1.
+* Modèle factoriel complet : aucun degré de liberté ne reste pour l’erreur.
+UNIANOVA combustion BY formules lot chimiste
+  /DESIGN=formules lot chimiste formules*lot formules*chimiste lot*chimiste formules*lot*chimiste.</code></pre></div></details>
+      <details><summary>Code R</summary><div class="code-box"><pre><code># Suppose d créé à la question 1
+# Modèle factoriel complet : 25 observations pour 125 cellules possibles
+mc &lt;- lm(combustion ~ formules * lot * chimiste, data = d)
+anova(mc)          # 0 dl pour les résidus : aucun test F possible
+sum(is.na(coef(mc)))   # coefficients non estimables (effets confondus)</code></pre></div></details>
+    </div>
+  </li>
+  <li>Refaites l’analyse comme s’il s’agissait d’un plan complètement aléatoire. Que remarquez-vous?
+    <div class="code-sol">
+      <details><summary>Syntaxe SPSS</summary><div class="code-box"><pre><code>* Données saisies comme à la question 1.
+* Sans les variables de blocage (plan complètement aléatoire).
+UNIANOVA combustion BY formules
+  /METHOD=SSTYPE(3)
+  /DESIGN=formules.
+* Lire la ligne formules : F(4, 20) = 4.77, p = .007.</code></pre></div></details>
+      <details><summary>Code R</summary><div class="code-box"><pre><code>library(car)
+# Suppose d créé à la question 1
+# Sans les variables de blocage (plan complètement aléatoire)
+m0 &lt;- lm(combustion ~ formules, data = d)
+Anova(m0, type = 3)   # F(4, 20) = 4.77, p = 0.007</code></pre></div></details>
+    </div>
+  </li>
 </ol>
 <div class="scroll-x">
 <table class="t sm num">
@@ -766,9 +988,61 @@
 <p class="small">Fichier de données du cours : <code>PSY-7000_cours7_atelier_pbg.sav</code></p>
 <p>Nous voulons tester l’effet de trois méthodes de mémorisation (variable <code>methode</code>) d’une liste de mots sur le nombre de mots retenus (variable <code>nb_mots</code>). Nous savons que le niveau d’éducation (variable <code>education</code>) influence les capacités de mémorisation. Nous recrutons 240 personnes dans chacun des trois niveaux d’éducation et assignons aléatoirement les méthodes de mémorisation au sein de chacun de ces groupes.</p>
 <ol>
-  <li>Reproduisez les résultats ci-dessous (<b>Analyse &gt; Modèle linéaire général &gt; Univarié</b>, <code>nb_mots</code> en variable dépendante, <code>methode</code> et <code>education</code> en facteurs fixes, modèle <i>Factoriel complet</i>).</li>
-  <li>Refaites l’analyse en retirant le terme d’interaction (bouton <b>Modèle</b>, <i>Construire des termes</i>, effets principaux seulement). Que remarquez-vous?</li>
-  <li>La personne qui a saisi les données a fait plusieurs erreurs. Êtes-vous capable de les repérer en explorant les données?</li>
+  <li>Reproduisez les résultats ci-dessous (<b>Analyse &gt; Modèle linéaire général &gt; Univarié</b>, <code>nb_mots</code> en variable dépendante, <code>methode</code> et <code>education</code> en facteurs fixes, modèle <i>Factoriel complet</i>).
+    <div class="code-sol">
+      <details><summary>Syntaxe SPSS</summary><div class="code-box"><pre><code>* Ouvrir le fichier du cours (adapter le chemin).
+GET FILE='PSY-7000_cours7_atelier_pbg.sav'.
+* PBG avec interaction méthode x éducation (modèle factoriel complet).
+UNIANOVA nb_mots BY education methode
+  /METHOD=SSTYPE(3)
+  /DESIGN=education methode education*methode.</code></pre></div></details>
+      <details><summary>Code R</summary><div class="code-box"><pre><code>library(haven); library(car)
+options(contrasts = c("contr.sum", "contr.poly"))
+# Fichier du cours (adapter le chemin)
+d &lt;- as.data.frame(zap_labels(read_sav("PSY-7000_cours7_atelier_pbg.sav")))
+d$methode &lt;- factor(d$methode)
+d$education &lt;- factor(d$education)
+# PBG avec interaction méthode × éducation (modèle factoriel complet)
+m &lt;- lm(nb_mots ~ education * methode, data = d)
+Anova(m, type = 3)   # comparer au tableau : erreur avec 711 dl</code></pre></div></details>
+    </div>
+  </li>
+  <li>Refaites l’analyse en retirant le terme d’interaction (bouton <b>Modèle</b>, <i>Construire des termes</i>, effets principaux seulement). Que remarquez-vous?
+    <div class="code-sol">
+      <details><summary>Syntaxe SPSS</summary><div class="code-box"><pre><code>* Fichier ouvert à la question 1.
+* PBG sans interaction : sa SC et ses dl passent dans l’erreur (715 dl).
+UNIANOVA nb_mots BY education methode
+  /METHOD=SSTYPE(3)
+  /DESIGN=education methode.</code></pre></div></details>
+      <details><summary>Code R</summary><div class="code-box"><pre><code>library(car)
+# Suppose d créé à la question 1
+# PBG sans interaction : la SC et les dl de l’interaction passent dans l’erreur
+m2 &lt;- lm(nb_mots ~ education + methode, data = d)
+Anova(m2, type = 3)   # erreur avec 715 dl; F méthode et éducation presque inchangés</code></pre></div></details>
+    </div>
+  </li>
+  <li>La personne qui a saisi les données a fait plusieurs erreurs. Êtes-vous capable de les repérer en explorant les données?
+    <div class="code-sol">
+      <details><summary>Syntaxe SPSS</summary><div class="code-box"><pre><code>* Fichier ouvert à la question 1.
+* Codes des facteurs et effectifs des cellules (80 attendus par cellule).
+FREQUENCIES VARIABLES=methode education.
+CROSSTABS /TABLES=methode BY education.
+* Valeurs minimales, maximales et extrêmes de la variable dépendante.
+DESCRIPTIVES VARIABLES=nb_mots /STATISTICS=MEAN STDDEV MIN MAX.
+EXAMINE VARIABLES=nb_mots BY methode
+  /PLOT=BOXPLOT HISTOGRAM
+  /STATISTICS=EXTREME.</code></pre></div></details>
+      <details><summary>Code R</summary><div class="code-box"><pre><code># Suppose d créé à la question 1
+# Codes des facteurs et effectifs des cellules (80 attendus par cellule)
+table(d$methode, d$education, useNA = "ifany")
+# Valeurs extrêmes ou impossibles de la variable dépendante
+summary(d$nb_mots)
+boxplot(nb_mots ~ methode, data = d, xlab = "Méthode", ylab = "Mots retenus")
+hist(d$nb_mots, breaks = 40, main = "", xlab = "Mots retenus")
+# Repérer les rangées suspectes (adapter les bornes plausibles)
+d[d$nb_mots &lt; 0 | d$nb_mots &gt; 100, ]</code></pre></div></details>
+    </div>
+  </li>
 </ol>
 <div class="scroll-x">
 <table class="t sm num">

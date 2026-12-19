@@ -278,12 +278,61 @@ $$\varepsilon_i = y_i - \hat{y}_i = y_i - \left(\beta_0 + \beta_1 X_{1i} + \beta
   <span class="tag">Exercice</span>
   <ol>
     <li>Trouvez les valeurs de \(\hat{\beta}_0\) et \(\hat{\beta}_1\) qui minimisent la moyenne des carrés des erreurs. À quoi correspondent-elles?
-      <details class="sol"><summary>solution</summary><div><p>\(\hat{\beta}_0 = 78\) et \(\hat{\beta}_1 = -8\). \(\hat{\beta}_0\) est la moyenne du groupe Matin (le groupe de référence) et \(\hat{\beta}_1\), la différence entre la moyenne du groupe Soir et celle du groupe Matin (\(70 - 78 = -8\)). La somme des carrés des erreurs vaut alors 930 (MCE = 93), et la somme des erreurs est nulle dans chaque groupe. Pour une variable catégorielle, le meilleur modèle prédit la moyenne de son groupe pour chaque observation.</p></div></details></li>
+      <details class="sol"><summary>solution</summary><div><p>\(\hat{\beta}_0 = 78\) et \(\hat{\beta}_1 = -8\). \(\hat{\beta}_0\) est la moyenne du groupe Matin (le groupe de référence) et \(\hat{\beta}_1\), la différence entre la moyenne du groupe Soir et celle du groupe Matin (\(70 - 78 = -8\)). La somme des carrés des erreurs vaut alors 930 (MCE = 93), et la somme des erreurs est nulle dans chaque groupe. Pour une variable catégorielle, le meilleur modèle prédit la moyenne de son groupe pour chaque observation.</p></div></details>
+<div class="code-sol">
+  <details><summary>Syntaxe SPSS</summary><div class="code-box"><pre><code>* Données Matin-Soir (X1 = 0 : Matin; X1 = 1 : Soir).
+DATA LIST FREE / X1 resultat.
+BEGIN DATA
+0 80  0 70  0 60  0 90  0 90
+1 65  1 60  1 75  1 70  1 80
+END DATA.
+VALUE LABELS X1 0 'Matin' 1 'Soir'.
+* Tableau Coefficients : (Constante) = 78, X1 = -8.
+* Tableau ANOVA : ligne Résidu, somme des carrés = 930.
+REGRESSION
+  /STATISTICS COEFF R ANOVA
+  /DEPENDENT resultat
+  /METHOD=ENTER X1
+  /SAVE RESID(erreur).
+* MCE = SCE / n = 930 / 10 = 93 (moyenne de erreur au carré).
+COMPUTE erreur2 = erreur**2.
+DESCRIPTIVES VARIABLES=erreur2 /STATISTICS=MEAN SUM.
+* Somme des erreurs par groupe (doit valoir 0).
+MEANS TABLES=erreur BY X1 /CELLS=SUM.</code></pre></div></details>
+  <details><summary>Code R</summary><div class="code-box"><pre><code># Données Matin-Soir (X1 = 0 : Matin; X1 = 1 : Soir)
+d &lt;- data.frame(X1 = rep(c(0, 1), each = 5),
+                resultat = c(80, 70, 60, 90, 90, 65, 60, 75, 70, 80))
+m &lt;- lm(resultat ~ X1, data = d)
+coef(m)                         # (Intercept) = 78, X1 = -8
+sum(resid(m)^2)                 # somme des carrés des erreurs = 930
+mean(resid(m)^2)                # MCE = 93
+tapply(resid(m), d$X1, sum)     # somme des erreurs par groupe : 0</code></pre></div></details>
+</div></li>
     <li>Si on répétait cette expérience avec d’autres participantes et participants, obtiendrait-on les mêmes valeurs de \(\hat{\beta}_0\) et \(\hat{\beta}_1\)?
       <details class="sol"><summary>solution</summary><div><p>Non. Puisque \(\beta_0\) et \(\beta_1\) sont estimés à partir des échantillons, le caractère aléatoire de l’échantillonnage produit de nouvelles valeurs à chaque expérience. C’est le point de départ de l’inférence (section 7).</p></div></details></li>
     <li>Quelles sont les valeurs de \(\hat{\beta}_0\) et \(\hat{\beta}_1\), et les valeurs prédites, pour les données suivantes? (Matin : \(X_1 = 0\); Soir : \(X_1 = 1\).)
       <div class="scroll-x"><table class="t num" style="max-width:420px"><tr><th>Groupe</th><th class="r">\(X_1\)</th><th class="r">Résultats</th></tr><tr><td>Matin</td><td class="r">0</td><td class="r">5, 10, 15</td></tr><tr class="g2"><td>Soir</td><td class="r">1</td><td class="r">10, 20, 30</td></tr></table></div>
-      <details class="sol"><summary>solution</summary><div><p>\(\hat{\beta}_0 = 10\) (moyenne du groupe Matin) et \(\hat{\beta}_1 = 20 - 10 = 10\). Les valeurs prédites sont 10 pour les trois observations du groupe Matin et \(10 + 10 = 20\) pour les trois observations du groupe Soir.</p></div></details></li>
+      <details class="sol"><summary>solution</summary><div><p>\(\hat{\beta}_0 = 10\) (moyenne du groupe Matin) et \(\hat{\beta}_1 = 20 - 10 = 10\). Les valeurs prédites sont 10 pour les trois observations du groupe Matin et \(10 + 10 = 20\) pour les trois observations du groupe Soir.</p></div></details>
+<div class="code-sol">
+  <details><summary>Syntaxe SPSS</summary><div class="code-box"><pre><code>DATA LIST FREE / X1 resultat.
+BEGIN DATA
+0 5  0 10  0 15
+1 10  1 20  1 30
+END DATA.
+VALUE LABELS X1 0 'Matin' 1 'Soir'.
+* Coefficients : (Constante) = 10, X1 = 10.
+* PRE_1 contient les valeurs prédites (10 ou 20).
+REGRESSION
+  /DEPENDENT resultat
+  /METHOD=ENTER X1
+  /SAVE PRED(PRE_1).
+LIST.</code></pre></div></details>
+  <details><summary>Code R</summary><div class="code-box"><pre><code>d &lt;- data.frame(X1 = rep(c(0, 1), each = 3),
+                resultat = c(5, 10, 15, 10, 20, 30))
+m &lt;- lm(resultat ~ X1, data = d)
+coef(m)      # (Intercept) = 10, X1 = 10
+fitted(m)    # valeurs prédites : 10, 10, 10, 20, 20, 20</code></pre></div></details>
+</div></li>
   </ol>
 </div>
 
@@ -298,7 +347,33 @@ $$\varepsilon_i = y_i - \hat{y}_i = y_i - \left(\beta_0 + \beta_1 X_{1i} + \beta
         <div class="scroll-x"><table class="t num" style="margin:0"><tr><th>Groupe</th><th class="r">\(X_0\)</th><th class="r">\(X_1\) (Soir)</th><th class="r">\(X_2\) (Midi)</th></tr><tr><td>Matin</td><td class="r">1</td><td class="r">0</td><td class="r">0</td></tr><tr><td>Soir</td><td class="r">1</td><td class="r">1</td><td class="r">0</td></tr><tr><td>Midi</td><td class="r">1</td><td class="r">0</td><td class="r">1</td></tr></table></div>
         <p style="margin-top:12px">Une observation ne peut appartenir qu’à un seul groupe : jamais plus d’une variable muette ne vaut 1 sur une même ligne. Le groupe de référence est celui pour lequel toutes les variables muettes valent 0.</p></div></details></li>
     <li>À quoi correspond \(\hat{\beta}_2\) dans le modèle \(y = \beta_0 + \beta_1 X_1 + \beta_2 X_2 + \varepsilon\)? Calculez-la.
-      <details class="sol"><summary>solution</summary><div><p>À la différence entre la moyenne du groupe Midi et celle du groupe de référence (Matin). La moyenne du groupe Midi est \((80 + 70 + 50 + 30 + 100)/5 = 66\), donc \(\hat{\beta}_2 = 66 - 78 = -12\). Les autres paramètres ne changent pas : \(\hat{\beta}_0 = 78\) et \(\hat{\beta}_1 = -8\).</p></div></details></li>
+      <details class="sol"><summary>solution</summary><div><p>À la différence entre la moyenne du groupe Midi et celle du groupe de référence (Matin). La moyenne du groupe Midi est \((80 + 70 + 50 + 30 + 100)/5 = 66\), donc \(\hat{\beta}_2 = 66 - 78 = -12\). Les autres paramètres ne changent pas : \(\hat{\beta}_0 = 78\) et \(\hat{\beta}_1 = -8\).</p></div></details>
+<div class="code-sol">
+  <details><summary>Syntaxe SPSS</summary><div class="code-box"><pre><code>* Groupe : 1 = Matin (référence), 2 = Soir, 3 = Midi.
+DATA LIST FREE / groupe resultat.
+BEGIN DATA
+1 80  1 70  1 60  1 90  1 90
+2 65  2 60  2 75  2 70  2 80
+3 80  3 70  3 50  3 30  3 100
+END DATA.
+VALUE LABELS groupe 1 'Matin' 2 'Soir' 3 'Midi'.
+* Deux variables muettes; Matin a 0 sur les deux.
+COMPUTE X1 = (groupe = 2).
+COMPUTE X2 = (groupe = 3).
+EXECUTE.
+* Coefficients : (Constante) = 78, X1 = -8, X2 = -12.
+REGRESSION
+  /DEPENDENT resultat
+  /METHOD=ENTER X1 X2.</code></pre></div></details>
+  <details><summary>Code R</summary><div class="code-box"><pre><code>d &lt;- data.frame(
+  groupe = factor(rep(c("Matin", "Soir", "Midi"), each = 5),
+                  levels = c("Matin", "Soir", "Midi")),   # Matin = référence
+  resultat = c(80, 70, 60, 90, 90, 65, 60, 75, 70, 80,
+               80, 70, 50, 30, 100))
+# R crée lui-même les variables muettes (codage par groupe de référence)
+coef(lm(resultat ~ groupe, data = d))
+# (Intercept) = 78, groupeSoir = -8 (beta1), groupeMidi = -12 (beta2)</code></pre></div></details>
+</div></li>
   </ol>
 </div>
 
@@ -323,9 +398,53 @@ $$\varepsilon_i = y_i - \hat{y}_i = y_i - \left(\beta_0 + \beta_1 X_{1i} + \beta
   <span class="tag">Exercice</span>
   <ol>
     <li>Sans effet de la manipulation (effet = 0) et avec 100 personnes par groupe (\(n = 100\)), calculez un intervalle de confiance à 95 % autour de l’effet nul en utilisant \(t \approx 2\).
-      <details class="sol"><summary>solution</summary><div><p>L’erreur standard est l’écart-type de la distribution d’échantillonnage (panneau D) : environ \(10 \times \sqrt{2/100} = 1.41\). L’intervalle est \(0 \pm 2 \times 1.41\), soit de −2.8 à 2.8. (La valeur exacte de <i>t</i> à 198 dl est 1.97.)</p></div></details></li>
+      <details class="sol"><summary>solution</summary><div><p>L’erreur standard est l’écart-type de la distribution d’échantillonnage (panneau D) : environ \(10 \times \sqrt{2/100} = 1.41\). L’intervalle est \(0 \pm 2 \times 1.41\), soit de −2.8 à 2.8. (La valeur exacte de <i>t</i> à 198 dl est 1.97.)</p></div></details>
+<div class="code-sol">
+  <details><summary>Syntaxe SPSS</summary><div class="code-box"><pre><code>* Calcul théorique : effet nul, sigma = 10, n = 100 par groupe.
+DATA LIST FREE / dummy.
+BEGIN DATA
+1
+END DATA.
+COMPUTE n = 100.
+COMPUTE sigma = 10.
+COMPUTE es = sigma * SQRT(2 / n).
+COMPUTE borne_inf = 0 - 2 * es.
+COMPUTE borne_sup = 0 + 2 * es.
+* Valeur exacte de t et intervalle exact.
+COMPUTE t_crit = IDF.T(0.975, 2 * n - 2).
+COMPUTE inf_exact = 0 - t_crit * es.
+COMPUTE sup_exact = 0 + t_crit * es.
+FORMATS es TO sup_exact (F8.4).
+* es = 1.41; intervalle de -2.83 à 2.83 (t = 2); t exact = 1.97.
+LIST es borne_inf borne_sup t_crit inf_exact sup_exact.</code></pre></div></details>
+  <details><summary>Code R</summary><div class="code-box"><pre><code>n &lt;- 100; sigma &lt;- 10
+es &lt;- sigma * sqrt(2 / n)          # erreur standard : 1.41
+0 + c(-2, 2) * es                  # IC avec t = 2 : -2.83 à 2.83
+t_crit &lt;- qt(0.975, df = 2 * n - 2)
+t_crit                             # valeur exacte : 1.97
+0 + c(-1, 1) * t_crit * es         # IC exact : -2.79 à 2.79</code></pre></div></details>
+</div></li>
     <li>Avec cet intervalle, si vous obteniez une différence de 3 entre les groupes, rejetteriez-vous l’hypothèse nulle au seuil α = 0.05?
-      <details class="sol"><summary>solution</summary><div><p>Oui : une différence de 3 se situe à l’extérieur de l’intervalle des valeurs fréquentes sous l’hypothèse nulle (de −2.8 à 2.8). On aurait \(t(198) = 3 / 1.41 = 2.12\), \(p \approx 0.035\).</p></div></details></li>
+      <details class="sol"><summary>solution</summary><div><p>Oui : une différence de 3 se situe à l’extérieur de l’intervalle des valeurs fréquentes sous l’hypothèse nulle (de −2.8 à 2.8). On aurait \(t(198) = 3 / 1.41 = 2.12\), \(p \approx 0.035\).</p></div></details>
+<div class="code-sol">
+  <details><summary>Syntaxe SPSS</summary><div class="code-box"><pre><code>DATA LIST FREE / dummy.
+BEGIN DATA
+1
+END DATA.
+COMPUTE n = 100.
+COMPUTE es = 10 * SQRT(2 / n).
+COMPUTE t = 3 / es.
+* Valeur p bilatérale : 2 x aire au-delà de |t|.
+COMPUTE p = 2 * (1 - CDF.T(ABS(t), 2 * n - 2)).
+FORMATS es t p (F8.4).
+* t = 2.12, p = 0.035.
+LIST es t p.</code></pre></div></details>
+  <details><summary>Code R</summary><div class="code-box"><pre><code>n &lt;- 100
+es &lt;- 10 * sqrt(2 / n)
+t &lt;- 3 / es
+t                                   # 2.12
+2 * pt(-abs(t), df = 2 * n - 2)     # p bilatérale = 0.035</code></pre></div></details>
+</div></li>
     <li>À quelle distribution théorique correspond la distribution d’échantillonnage de \(\hat{\beta}_1\) dans la simulation? Et celle de \(\hat{\beta}_1 / ES\)?
       <details class="sol"><summary>solution</summary><div><p>Dans la simulation, σ est connu et fixe : \(\hat{\beta}_1\) suit une distribution normale de moyenne égale à l’effet réel et d’écart-type \(\sigma\sqrt{2/n}\) (la courbe noire du panneau D). En pratique, σ est inconnu et on l’estime par \(S_{\text{combiné}}\) : le rapport \(\hat{\beta}_1 / ES\) suit alors une distribution <i>t</i> à \(2n - 2\) degrés de liberté sous l’hypothèse nulle.</p></div></details></li>
   </ol>
@@ -439,6 +558,35 @@ $$\varepsilon_i = y_i - \hat{y}_i = y_i - \left(\beta_0 + \beta_1 X_{1i} + \beta
     <li>Dans le tableau <b>ANOVA</b> de la régression, \(F = t^2\), et la valeur <i>p</i> est la même. Le tableau <b>Récapitulatif des modèles</b> donne \(R^2\), la proportion de la variance expliquée par la condition.</li>
   </ul>
 </div>
+<div class="code-sol">
+  <details><summary>Syntaxe SPSS</summary><div class="code-box"><pre><code>* Ouvrir le fichier Stata (adapter le chemin au besoin).
+GET STATA FILE='data_Ranehill_et_al_2014.dta'.
+DATASET NAME ranehill.
+* hp_condition est codée 0/1 (1 = pose de pouvoir élevé).
+* La variable muette est donc identique à hp_condition.
+COMPUTE muette = (hp_condition = 1).
+EXECUTE.
+* Exemple avec powerful (remplacer par la variable choisie).
+* Test t : lire la ligne « Hypothèse de variances égales ».
+T-TEST GROUPS=hp_condition(0 1)
+  /VARIABLES=powerful.
+* Régression : (Constante) = moyenne du groupe 0;
+* muette = différence entre les moyennes (même t, même p).
+* Tableau ANOVA : F = t au carré. Récapitulatif : R-deux.
+REGRESSION
+  /STATISTICS COEFF R ANOVA
+  /DEPENDENT powerful
+  /METHOD=ENTER muette.</code></pre></div></details>
+  <details><summary>Code R</summary><div class="code-box"><pre><code>library(haven)
+d &lt;- read_dta("data_Ranehill_et_al_2014.dta")
+# hp_condition est codée 0/1 (1 = pose de pouvoir élevé)
+d$muette &lt;- as.numeric(d$hp_condition == 1)
+# Exemple avec powerful (remplacer par la variable choisie)
+t.test(powerful ~ muette, data = d, var.equal = TRUE)   # t de Student
+m1 &lt;- lm(powerful ~ muette, data = d)
+summary(m1)   # (Intercept) = moyenne du groupe 0; muette = différence
+anova(m1)     # F = t^2, même valeur p; R-deux dans summary()</code></pre><p>Avec <code>powerful</code> : β₀ = 1.98, β₁ = 0.25, <i>t</i>(193) = 2.40, <i>p</i> = 0.017, <i>F</i> = 5.76, <i>R</i>² = 0.029.</p></div></details>
+</div>
 
 <h3 id="atelier2">Exercice 2 · Vérifier les postulats à partir des valeurs résiduelles</h3>
 <p>Pour <b>une</b> des quatre variables dépendantes (au choix) :</p>
@@ -453,6 +601,33 @@ $$\varepsilon_i = y_i - \hat{y}_i = y_i - \left(\beta_0 + \beta_1 X_{1i} + \beta
     <li><b>Homogénéité des variances</b> : comparez les écarts-types des résidus des deux groupes (tableau « Descriptives ») et la dispersion des boîtes à moustaches.</li>
     <li><b>Indépendance</b> : elle ne se vérifie pas dans la sortie, mais dans le plan d’expérience. Chaque personne a-t-elle été assignée à une seule condition et mesurée indépendamment des autres?</li>
   </ul>
+</div>
+<div class="code-sol">
+  <details><summary>Syntaxe SPSS</summary><div class="code-box"><pre><code>GET STATA FILE='data_Ranehill_et_al_2014.dta'.
+DATASET NAME ranehill.
+* Régression et sauvegarde des résidus non standardisés.
+REGRESSION
+  /DEPENDENT powerful
+  /METHOD=ENTER hp_condition
+  /SAVE RESID(RES_1).
+* Histogrammes, Q-Q (avec tests) et boîtes à moustaches par groupe.
+* Comparer les écarts-types des résidus dans le tableau Descriptives.
+EXAMINE VARIABLES=RES_1 BY hp_condition
+  /PLOT BOXPLOT HISTOGRAM NPPLOT
+  /STATISTICS DESCRIPTIVES.</code></pre></div></details>
+  <details><summary>Code R</summary><div class="code-box"><pre><code>library(haven)
+d &lt;- read_dta("data_Ranehill_et_al_2014.dta")
+m1 &lt;- lm(powerful ~ hp_condition, data = d, na.action = na.exclude)
+d$RES_1 &lt;- resid(m1)                          # résidus non standardisés
+tapply(d$RES_1, d$hp_condition, sd, na.rm = TRUE)   # homogénéité
+par(mfrow = c(2, 3))
+for (g in c(0, 1)) {
+  r &lt;- na.omit(d$RES_1[d$hp_condition == g])
+  hist(r, main = paste("Groupe", g), xlab = "Résidus")
+  qqnorm(r, main = paste("Q-Q, groupe", g)); qqline(r)
+}
+boxplot(RES_1 ~ hp_condition, data = d, xlab = "hp_condition")
+by(d$RES_1, d$hp_condition, shapiro.test)     # à interpréter avec prudence</code></pre></div></details>
 </div>
 
 <h3 id="atelier3">Exercice 3 · Un modèle avec une variable catégorielle et une variable continue</h3>
@@ -469,6 +644,30 @@ $$\varepsilon_i = y_i - \hat{y}_i = y_i - \left(\beta_0 + \beta_1 X_{1i} + \beta
     <li>\(\hat{\beta}_1\) est maintenant la différence entre les groupes <em>à niveau de testostérone initial égal</em>, et \(\hat{\beta}_2\), le changement prédit de la variable dépendante pour une augmentation d’une unité de testostérone initiale, à condition égale.</li>
     <li>Comparez l’erreur standard de \(\hat{\beta}_1\) dans les deux modèles. Si la covariable explique une partie de la variation de la variable dépendante, elle réduit l’erreur du modèle, donc le dénominateur de <i>t</i> (section 8). Si elle n’explique presque rien, on perd un degré de liberté sans réduire l’erreur. Comme l’assignation était aléatoire, la covariable ne devrait pas être liée à la condition, et \(\hat{\beta}_1\) devrait peu changer. Nous reviendrons sur cette logique au cours 11 (analyse de covariance).</li>
   </ul>
+</div>
+<div class="code-sol">
+  <details><summary>Syntaxe SPSS</summary><div class="code-box"><pre><code>GET STATA FILE='data_Ranehill_et_al_2014.dta'.
+DATASET NAME ranehill.
+* Modèle 1 : condition seulement.
+REGRESSION
+  /STATISTICS COEFF R ANOVA
+  /DEPENDENT powerful
+  /METHOD=ENTER hp_condition.
+* Modèle 2 : condition + testostérone initiale.
+* Comparer B, erreur standard, t et Sig. de hp_condition.
+REGRESSION
+  /STATISTICS COEFF R ANOVA
+  /DEPENDENT powerful
+  /METHOD=ENTER hp_condition testosterone1.
+* Répéter avec une deuxième variable dépendante.</code></pre></div></details>
+  <details><summary>Code R</summary><div class="code-box"><pre><code>library(haven)
+d &lt;- read_dta("data_Ranehill_et_al_2014.dta")
+m1 &lt;- lm(powerful ~ hp_condition, data = d)
+m2 &lt;- lm(powerful ~ hp_condition + testosterone1, data = d)
+summary(m1)$coefficients   # sans covariable
+summary(m2)$coefficients   # beta0, beta1 (condition), beta2 (testostérone)
+# Répéter avec une deuxième variable, par exemple testosterone_diff
+summary(lm(testosterone_diff ~ hp_condition + testosterone1, data = d))$coefficients</code></pre><p>Avec <code>powerful</code>, β₁ passe de 0.25 (<i>ES</i> = 0.102) à 0.26 (<i>ES</i> = 0.102) : la covariable explique peu de variation.</p></div></details>
 </div>
 
 <hr>

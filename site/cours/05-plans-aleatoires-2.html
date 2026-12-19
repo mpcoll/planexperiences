@@ -267,6 +267,29 @@
     </div>
     <p>Les trois sommes sont nulles : les trois contrastes sont orthogonaux deux à deux. Comme \(k - 1 = 3\), ils forment un ensemble orthogonal complet.</p>
   </div></details>
+  <div class="code-sol">
+    <details><summary>Syntaxe SPSS</summary><div class="code-box"><pre><code>* Produits des coefficients terme à terme et leur somme (0 = orthogonaux).
+* g1 = γ′, g2 = γ″, g3 = γ‴.
+MATRIX.
+COMPUTE g1 = {1, -1, 0, 0}.
+COMPUTE g2 = {0, 0, 1, -1}.
+COMPUTE g3 = {0.5, 0.5, -0.5, -0.5}.
+COMPUTE p12 = g1 &amp;* g2.
+COMPUTE p13 = g1 &amp;* g3.
+COMPUTE p23 = g2 &amp;* g3.
+PRINT {p12, RSUM(p12)} /TITLE="g1 x g2 : produits puis somme".
+PRINT {p13, RSUM(p13)} /TITLE="g1 x g3 : produits puis somme".
+PRINT {p23, RSUM(p23)} /TITLE="g2 x g3 : produits puis somme".
+END MATRIX.</code></pre></div></details>
+    <details><summary>Code R</summary><div class="code-box"><pre><code># Coefficients des trois contrastes (g1 = γ′, g2 = γ″, g3 = γ‴)
+g1 &lt;- c(1, -1, 0, 0)
+g2 &lt;- c(0, 0, 1, -1)
+g3 &lt;- c(0.5, 0.5, -0.5, -0.5)
+# Produits terme à terme (lignes du tableau)
+rbind(g1xg2 = g1 * g2, g1xg3 = g1 * g3, g2xg3 = g2 * g3)
+# Sommes des produits : 0 = orthogonaux
+c(g1xg2 = sum(g1 * g2), g1xg3 = sum(g1 * g3), g2xg3 = sum(g2 * g3))</code></pre></div></details>
+  </div>
 </div>
 
 <p>Les contrastes non orthogonaux sont des combinaisons linéaires de contrastes orthogonaux. Avec les contrastes de l’exercice :</p>
@@ -391,9 +414,39 @@
   <span class="tag">À explorer</span>
   <ol>
     <li>Pour un plan à quatre groupes, on peut effectuer \(m = 6\) comparaisons pairées. Avec α = 0.05 et sans correction, quelle est la probabilité de faire au moins une erreur de type I si les tests étaient indépendants?
-      <details class="sol"><summary>solution</summary><div><p>\(1 - 0.95^6 = 0.265\), soit environ 26.5 %, plus de cinq fois le seuil nominal. Avec 10 groupes (45 paires), elle atteint 90 %.</p></div></details></li>
+      <details class="sol"><summary>solution</summary><div><p>\(1 - 0.95^6 = 0.265\), soit environ 26.5 %, plus de cinq fois le seuil nominal. Avec 10 groupes (45 paires), elle atteint 90 %.</p></div></details>
+      <div class="code-sol">
+        <details><summary>Syntaxe SPSS</summary><div class="code-box"><pre><code>DATA LIST FREE / dummy.
+BEGIN DATA
+1
+END DATA.
+* Probabilité d’au moins une erreur de type I, m tests indépendants.
+COMPUTE fwer_m6 = 1 - (1 - 0.05)**6.
+COMPUTE fwer_m45 = 1 - (1 - 0.05)**45.
+FORMATS fwer_m6 fwer_m45 (F8.4).
+LIST fwer_m6 fwer_m45.</code></pre></div></details>
+        <details><summary>Code R</summary><div class="code-box"><pre><code># Probabilité d’au moins une erreur de type I, m tests indépendants
+alpha &lt;- 0.05
+1 - (1 - alpha)^6   # m = 6 (4 groupes) : 0.265
+1 - (1 - alpha)^45  # m = 45 (10 groupes) : 0.90</code></pre></div></details>
+      </div></li>
     <li>Comparez les seuils corrigés de Bonferroni et de Šidák. Sont-ils très différents?
-      <details class="sol"><summary>solution</summary><div><p>Non : pour \(m = 6\), 0.0083 (Bonferroni) contre 0.0085 (Šidák). Šidák ramène exactement la probabilité à α pour des tests indépendants; Bonferroni est toujours un peu plus conservateur, mais il garantit un taux ≤ α quelle que soit la dépendance entre les tests.</p></div></details></li>
+      <details class="sol"><summary>solution</summary><div><p>Non : pour \(m = 6\), 0.0083 (Bonferroni) contre 0.0085 (Šidák). Šidák ramène exactement la probabilité à α pour des tests indépendants; Bonferroni est toujours un peu plus conservateur, mais il garantit un taux ≤ α quelle que soit la dépendance entre les tests.</p></div></details>
+      <div class="code-sol">
+        <details><summary>Syntaxe SPSS</summary><div class="code-box"><pre><code>DATA LIST FREE / dummy.
+BEGIN DATA
+1
+END DATA.
+* Seuils corrigés pour m = 6 comparaisons.
+COMPUTE a_bonf = 0.05 / 6.
+COMPUTE a_sidak = 1 - (1 - 0.05)**(1/6).
+FORMATS a_bonf a_sidak (F8.4).
+LIST a_bonf a_sidak.</code></pre></div></details>
+        <details><summary>Code R</summary><div class="code-box"><pre><code># Seuils corrigés pour m = 6 comparaisons
+alpha &lt;- 0.05; m &lt;- 6
+c(bonferroni = alpha / m,             # 0.0083
+  sidak = 1 - (1 - alpha)^(1 / m))   # 0.0085</code></pre></div></details>
+      </div></li>
   </ol>
 </div>
 
@@ -470,7 +523,33 @@
   <span class="tag">Exercice</span>
   <ol>
     <li>Avec les mêmes données, calculez le contraste \(c = (1, -1, 0, 0)\), sa statistique <i>t</i> et sa statistique <i>F</i>. Est-il significatif à α = 0.05?
-      <details class="sol"><summary>solution</summary><div><p>\(\hat{\gamma} = 10 - 20 = -10\); \(ES = \sqrt{200\,(1/5 + 1/5)} = \sqrt{80} = 8.94\); \(t(16) = -10/8.94 = -1.12\), \(p = 0.28\). \(F(1, 16) = 5\,(-10)^2/2/200 = 1.25 = t^2\). Le contraste n’est pas significatif : \(|t| = 1.12 < t_{crit} = 2.12\).</p></div></details></li>
+      <details class="sol"><summary>solution</summary><div><p>\(\hat{\gamma} = 10 - 20 = -10\); \(ES = \sqrt{200\,(1/5 + 1/5)} = \sqrt{80} = 8.94\); \(t(16) = -10/8.94 = -1.12\), \(p = 0.28\). \(F(1, 16) = 5\,(-10)^2/2/200 = 1.25 = t^2\). Le contraste n’est pas significatif : \(|t| = 1.12 < t_{crit} = 2.12\).</p></div></details>
+      <div class="code-sol">
+        <details><summary>Syntaxe SPSS</summary><div class="code-box"><pre><code>DATA LIST FREE / dummy.
+BEGIN DATA
+1
+END DATA.
+* Contraste c = (1, -1, 0, 0) : moyennes 10, 20, 30, 40, n = 5, MCR = 200.
+COMPUTE gamma = 1*10 + (-1)*20 + 0*30 + 0*40.
+COMPUTE es = SQRT(200 * (1**2/5 + (-1)**2/5 + 0/5 + 0/5)).
+COMPUTE dl = 20 - 4.
+COMPUTE t_c = gamma / es.
+COMPUTE p = 2 * (1 - CDF.T(ABS(t_c), dl)).
+COMPUTE f_c = (5 * gamma**2 / 2) / 200.
+COMPUTE t_crit = IDF.T(0.975, dl).
+FORMATS gamma es t_c p f_c t_crit (F8.3) dl (F4.0).
+LIST gamma es dl t_c p f_c t_crit.</code></pre></div></details>
+        <details><summary>Code R</summary><div class="code-box"><pre><code># Contraste c = (1, -1, 0, 0) à partir des statistiques résumées
+moy &lt;- c(10, 20, 30, 40); n &lt;- 5; mcr &lt;- 200; k &lt;- 4; N &lt;- n * k
+cc &lt;- c(1, -1, 0, 0)
+gamma &lt;- sum(cc * moy)                 # -10
+es &lt;- sqrt(mcr * sum(cc^2 / n))        # 8.94
+dl &lt;- N - k                            # 16
+t_c &lt;- gamma / es                      # -1.12
+p &lt;- 2 * pt(-abs(t_c), dl)             # 0.28
+F_c &lt;- (n * gamma^2 / sum(cc^2)) / mcr # 1.25 = t^2
+c(gamma = gamma, es = es, t = t_c, p = p, F = F_c, t_crit = qt(0.975, dl))</code></pre></div></details>
+      </div></li>
   </ol>
 </div>
 
@@ -549,9 +628,38 @@
   <span class="tag">Exercice</span>
   <ol>
     <li>Comparez la distribution de l’étendue studentisée pour un plan à 4 niveaux à celle d’un plan à 15 niveaux. Comment expliquez-vous la différence?
-      <details class="sol"><summary>solution</summary><div><p>Avec plus de moyennes, il est plus probable d’obtenir par hasard une grande différence entre les deux moyennes les plus éloignées, même si l’hypothèse nulle est vraie : la distribution se déplace vers la droite et la valeur <i>q</i> critique augmente (environ 3.8 pour <i>k</i> = 4 et 4.9 pour <i>k</i> = 15, avec \(n = 10\)). Sans correction, presque toutes les expériences à 15 groupes produiraient au moins une paire « significative ».</p></div></details></li>
+      <details class="sol"><summary>solution</summary><div><p>Avec plus de moyennes, il est plus probable d’obtenir par hasard une grande différence entre les deux moyennes les plus éloignées, même si l’hypothèse nulle est vraie : la distribution se déplace vers la droite et la valeur <i>q</i> critique augmente (environ 3.8 pour <i>k</i> = 4 et 4.9 pour <i>k</i> = 15, avec \(n = 10\)). Sans correction, presque toutes les expériences à 15 groupes produiraient au moins une paire « significative ».</p></div></details>
+      <div class="code-sol">
+        <details><summary>Syntaxe SPSS</summary><div class="code-box"><pre><code>DATA LIST FREE / dummy.
+BEGIN DATA
+1
+END DATA.
+* Valeur q critique (α = 0.05) avec n = 10 par groupe : dl = N - k.
+COMPUTE q_k4 = IDF.SRANGE(0.95, 4, 4*10 - 4).
+COMPUTE q_k15 = IDF.SRANGE(0.95, 15, 15*10 - 15).
+FORMATS q_k4 q_k15 (F8.3).
+LIST q_k4 q_k15.</code></pre></div></details>
+        <details><summary>Code R</summary><div class="code-box"><pre><code># Valeur q critique (alpha = 0.05) avec n = 10 par groupe : dl = N - k
+qtukey(0.95, nmeans = 4,  df = 4 * 10 - 4)    # 3.81
+qtukey(0.95, nmeans = 15, df = 15 * 10 - 15)  # 4.89</code></pre></div></details>
+      </div></li>
     <li>À quelle autre distribution ressemble la distribution de l’étendue studentisée pour un plan à 2 niveaux?
-      <details class="sol"><summary>solution</summary><div><p>Avec deux moyennes, l’étendue est simplement la valeur absolue de leur différence : \(q = \sqrt{2}\,|t|\). La distribution de <i>q</i> est donc celle de la valeur absolue d’une variable <i>t</i> à \(N - 2\) dl, multipliée par \(\sqrt{2}\) (une distribution <i>t</i> « repliée » sur sa partie positive). La valeur <i>q</i> critique est alors exactement \(\sqrt{2}\) fois la valeur <i>t</i> critique bilatérale : les deux lignes verticales se confondent.</p></div></details></li>
+      <details class="sol"><summary>solution</summary><div><p>Avec deux moyennes, l’étendue est simplement la valeur absolue de leur différence : \(q = \sqrt{2}\,|t|\). La distribution de <i>q</i> est donc celle de la valeur absolue d’une variable <i>t</i> à \(N - 2\) dl, multipliée par \(\sqrt{2}\) (une distribution <i>t</i> « repliée » sur sa partie positive). La valeur <i>q</i> critique est alors exactement \(\sqrt{2}\) fois la valeur <i>t</i> critique bilatérale : les deux lignes verticales se confondent.</p></div></details>
+      <div class="code-sol">
+        <details><summary>Syntaxe SPSS</summary><div class="code-box"><pre><code>DATA LIST FREE / dummy.
+BEGIN DATA
+1
+END DATA.
+* k = 2 et n = 10 par groupe (dl = 18) : q critique = racine de 2 fois t critique.
+COMPUTE q_crit = IDF.SRANGE(0.95, 2, 18).
+COMPUTE rac2_t = SQRT(2) * IDF.T(0.975, 18).
+FORMATS q_crit rac2_t (F8.4).
+LIST q_crit rac2_t.</code></pre></div></details>
+        <details><summary>Code R</summary><div class="code-box"><pre><code># k = 2 et n = 10 par groupe (dl = 18) : les deux valeurs sont identiques
+dl &lt;- 2 * 10 - 2
+c(q_crit = qtukey(0.95, nmeans = 2, df = dl),
+  rac2_t = sqrt(2) * qt(0.975, dl))   # 2.971 et 2.971</code></pre></div></details>
+      </div></li>
     <li>Pourquoi les valeurs de la distribution de l’étendue studentisée sont-elles seulement positives? Faites un lien avec le calcul de la statistique <i>q</i>.
       <details class="sol"><summary>solution</summary><div><p>Parce qu’on soustrait toujours la plus petite moyenne de la plus grande : le numérateur, et donc <i>q</i>, est toujours positif.</p></div></details></li>
   </ol>
@@ -692,9 +800,58 @@
 <ol>
   <li>Testez ces hypothèses à l’aide de contrastes <i>a priori</i> :
     <div class="math-block">$$\begin{aligned} H_0 &: \mu_{info+empathie} = \frac{\mu_{contrôle} + \mu_{info}}{2} & H_1 &: \mu_{info+empathie} > \frac{\mu_{contrôle} + \mu_{info}}{2}\\ H'_0 &: \mu_{contrôle} = \mu_{info} & H'_1 &: \mu_{contrôle} < \mu_{info}\\ H''_0 &: \mu_{info+empathie} = \mu_{info} & H''_1 &: \mu_{info+empathie} \neq \mu_{info}\end{aligned}$$</div></li>
-  <li>Quelle est la valeur <i>p</i> de chacun de ces tests?</li>
-  <li>Ces contrastes sont-ils orthogonaux?</li>
-  <li>Le résultat du dernier contraste reproduit-il les résultats rapportés dans l’article? Pourquoi?</li>
+  <li>Quelle est la valeur <i>p</i> de chacun de ces tests?
+    <div class="code-sol">
+      <details><summary>Syntaxe SPSS</summary><div class="code-box"><pre><code>* Ouvrir le fichier (adapter le chemin).
+GET FILE='Study3_cours5.sav'.
+* VD : sdR (adapter le nom au besoin); facteur : bed_trend (0 = contrôle, 1 = info, 2 = info + empathie).
+ONEWAY sdR BY bed_trend
+  /STATISTICS DESCRIPTIVES
+  /CONTRAST=-0.5 -0.5 1
+  /CONTRAST=-1 1 0
+  /CONTRAST=0 -1 1.
+* Tableau Tests de contraste, ligne Supposer l’égalité des variances.
+* Signification bilatérale : diviser par 2 pour H1 et H’1 si l’effet va dans le sens prédit.</code></pre></div></details>
+      <details><summary>Code R</summary><div class="code-box"><pre><code>library(haven)
+library(emmeans)
+d &lt;- read_sav("Study3_cours5.sav")   # adapter le chemin
+# VD : sdR (adapter le nom au besoin); facteur : bed_trend (0, 1, 2)
+d$condition &lt;- factor(as.numeric(d$bed_trend), levels = 0:2,
+                      labels = c("controle", "info", "info_empathie"))
+m &lt;- lm(sdR ~ condition, data = d)
+emm &lt;- emmeans(m, ~ condition)
+# estimate = valeur du contraste; p.value bilatérale
+# (diviser par 2 pour H1 et H'1 si l'effet va dans le sens prédit)
+contrast(emm, list("H0"   = c(-0.5, -0.5, 1),
+                   "H0'"  = c(-1, 1, 0),
+                   "H0''" = c(0, -1, 1)))</code></pre></div></details>
+    </div></li>
+  <li>Ces contrastes sont-ils orthogonaux?
+    <div class="code-sol">
+      <details><summary>Syntaxe SPSS</summary><div class="code-box"><pre><code>* Sommes des produits des coefficients (hors diagonale : 0 = orthogonaux).
+MATRIX.
+COMPUTE c = {-0.5, -0.5, 1; -1, 1, 0; 0, -1, 1}.
+COMPUTE sp = c * T(c).
+PRINT sp /TITLE="Sommes des produits des coefficients".
+END MATRIX.</code></pre></div></details>
+      <details><summary>Code R</summary><div class="code-box"><pre><code># Une ligne par contraste (H0, H0', H0'')
+C &lt;- rbind("H0" = c(-0.5, -0.5, 1), "H0'" = c(-1, 1, 0), "H0''" = c(0, -1, 1))
+# Hors diagonale : sommes des produits des coefficients (0 = orthogonaux)
+C %*% t(C)</code></pre></div></details>
+    </div></li>
+  <li>Le résultat du dernier contraste reproduit-il les résultats rapportés dans l’article? Pourquoi?
+    <div class="code-sol">
+      <details><summary>Syntaxe SPSS</summary><div class="code-box"><pre><code>* Fichier Study3_cours5.sav ouvert (exercice 1, question 2).
+* Test t limité aux conditions info (1) et info + empathie (2) : l’erreur n’est estimée qu’avec ces deux groupes.
+T-TEST GROUPS=bed_trend(1 2)
+  /VARIABLES=sdR.
+* Comparer t, dl et p avec le troisième contraste (MCR des trois groupes, N - 3 dl).</code></pre></div></details>
+      <details><summary>Code R</summary><div class="code-box"><pre><code># Suite du code de l’exercice 1, question 2 (objets d et emm)
+# Test t limité aux conditions info et info + empathie
+d2 &lt;- droplevels(subset(d, condition != "controle"))
+t.test(sdR ~ condition, data = d2, var.equal = TRUE)
+# Comparer t, dl et p avec le troisième contraste (MCR des trois groupes, N - 3 dl)</code></pre></div></details>
+    </div></li>
 </ol>
 <div class="box">
   <span class="tag">Dans SPSS</span>
@@ -708,7 +865,19 @@
 
 <h3 id="atelier2">Exercice 2 : contrastes <i>post hoc</i></h3>
 <ol>
-  <li>Testez toutes les comparaisons pairées de moyennes en utilisant les procédures suivantes pour corriger l’inflation de la probabilité de faire une erreur de type I : a) LSD; b) Bonferroni; c) Šidák; d) Tukey.</li>
+  <li>Testez toutes les comparaisons pairées de moyennes en utilisant les procédures suivantes pour corriger l’inflation de la probabilité de faire une erreur de type I : a) LSD; b) Bonferroni; c) Šidák; d) Tukey.
+    <div class="code-sol">
+      <details><summary>Syntaxe SPSS</summary><div class="code-box"><pre><code>* Fichier Study3_cours5.sav ouvert (exercice 1, question 2).
+ONEWAY sdR BY bed_trend
+  /POSTHOC=LSD BONFERRONI SIDAK TUKEY ALPHA(0.05).
+* Tableau Comparaisons multiples : colonne Signification (p déjà corrigée).</code></pre></div></details>
+      <details><summary>Code R</summary><div class="code-box"><pre><code># Suite du code de l’exercice 1, question 2 (objets d et emm)
+# Une table par procédure : p.value déjà corrigée, à comparer à 0.05
+pairs(emm, adjust = "none", infer = TRUE)        # LSD (sans correction)
+pairs(emm, adjust = "bonferroni", infer = TRUE)
+pairs(emm, adjust = "sidak", infer = TRUE)
+pairs(emm, adjust = "tukey", infer = TRUE)</code></pre></div></details>
+    </div></li>
   <li>L’interprétation des résultats pour les hypothèses \(H'_0\) et \(H''_0\) de l’exercice 1 aurait-elle été la même si ces hypothèses n’avaient pas été formulées <i>a priori</i>?</li>
   <li>Quel type de correction est le plus sévère?</li>
 </ol>
@@ -721,10 +890,55 @@
 <h3 id="atelier3">Exercice 3 : analyse de tendance</h3>
 <p>Supposons que l’intervention puisse être interprétée de façon quantitative (variable <code>bed_trend</code>) : contrôle = aucune intervention = 0; information seulement = un peu d’intervention = 1; information + empathie = beaucoup d’intervention = 2.</p>
 <ol>
-  <li>Produisez une figure des moyennes. Quel type de tendance semble présent dans les données?</li>
-  <li>Effectuez et interprétez des contrastes pour tester la tendance linéaire et la tendance quadratique dans les données.</li>
-  <li>Faites la même chose en utilisant les contrastes polynomiaux proposés par SPSS. Obtenez-vous les mêmes résultats?</li>
-  <li>Testez les tendances quadratique et cubique dans ces données. Que remarquez-vous?</li>
+  <li>Produisez une figure des moyennes. Quel type de tendance semble présent dans les données?
+    <div class="code-sol">
+      <details><summary>Syntaxe SPSS</summary><div class="code-box"><pre><code>* Fichier Study3_cours5.sav ouvert (exercice 1, question 2).
+ONEWAY sdR BY bed_trend
+  /STATISTICS DESCRIPTIVES
+  /PLOT MEANS.</code></pre></div></details>
+      <details><summary>Code R</summary><div class="code-box"><pre><code># Suite du code de l’exercice 1, question 2 (objets d et emm)
+moy &lt;- tapply(d$sdR, d$condition, mean)
+plot(0:2, moy, type = "b", pch = 19, xaxt = "n",
+     xlab = "bed_trend", ylab = "Moyenne de sdR")
+axis(1, at = 0:2, labels = levels(d$condition))</code></pre></div></details>
+    </div></li>
+  <li>Effectuez et interprétez des contrastes pour tester la tendance linéaire et la tendance quadratique dans les données.
+    <div class="code-sol">
+      <details><summary>Syntaxe SPSS</summary><div class="code-box"><pre><code>* Fichier Study3_cours5.sav ouvert (exercice 1, question 2).
+* Coefficients polynomiaux pour k = 3 : linéaire (-1, 0, 1), quadratique (1, -2, 1).
+ONEWAY sdR BY bed_trend
+  /CONTRAST=-1 0 1
+  /CONTRAST=1 -2 1.
+* Tableau Tests de contraste, ligne Supposer l’égalité des variances.</code></pre></div></details>
+      <details><summary>Code R</summary><div class="code-box"><pre><code># Suite du code de l’exercice 1, question 2 (objets d et emm)
+# Coefficients polynomiaux pour k = 3
+contrast(emm, list(lineaire = c(-1, 0, 1), quadratique = c(1, -2, 1)))</code></pre></div></details>
+    </div></li>
+  <li>Faites la même chose en utilisant les contrastes polynomiaux proposés par SPSS. Obtenez-vous les mêmes résultats?
+    <div class="code-sol">
+      <details><summary>Syntaxe SPSS</summary><div class="code-box"><pre><code>* Fichier Study3_cours5.sav ouvert (exercice 1, question 2).
+ONEWAY sdR BY bed_trend
+  /POLYNOMIAL=2.
+* Tableau ANOVA : Terme linéaire et Terme quadratique, ligne Contraste.
+* Groupes de tailles inégales : lire la ligne Non pondéré (F = t² du contraste entré à la main).</code></pre></div></details>
+      <details><summary>Code R</summary><div class="code-box"><pre><code># Suite du code de l’exercice 1, question 2 (objets d et emm)
+# Contrastes polynomiaux : mêmes t et p qu'avec les coefficients entrés à la main
+# (t^2 = F de la ligne Contraste de SPSS, non pondéré)
+contrast(emm, "poly")</code></pre></div></details>
+    </div></li>
+  <li>Testez les tendances quadratique et cubique dans ces données. Que remarquez-vous?
+    <div class="code-sol">
+      <details><summary>Syntaxe SPSS</summary><div class="code-box"><pre><code>* Fichier Study3_cours5.sav ouvert (exercice 1, question 2).
+* Demander le degré cubique : avec k = 3 groupes, au plus k - 1 = 2 tendances.
+ONEWAY sdR BY bed_trend
+  /POLYNOMIAL=3.
+* Examiner la sortie et les avertissements : aucune tendance cubique ne peut être estimée.</code></pre></div></details>
+      <details><summary>Code R</summary><div class="code-box"><pre><code># Suite du code de l’exercice 1, question 2 (objets d et emm)
+# Avec k = 3 groupes, il n'existe que k - 1 = 2 contrastes polynomiaux
+contr.poly(3)
+# Un polynôme de degré 3 est impossible avec 3 valeurs distinctes (erreur attendue)
+try(lm(sdR ~ poly(as.numeric(bed_trend), 3), data = d))</code></pre></div></details>
+    </div></li>
 </ol>
 <div class="box">
   <span class="tag">Dans SPSS</span>

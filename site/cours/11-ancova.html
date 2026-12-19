@@ -558,10 +558,154 @@
   <span class="tag">Exercice · SPSS</span>
   <p>À l’aide du fichier de l’atelier :</p>
   <ol>
-    <li>Vérifiez les postulats d’homogénéité des droites de régression et de relation linéaire entre la VD et la covariable. Ces postulats semblent-ils respectés?</li>
-    <li>Testez l’effet de la méthode d’apprentissage en ajustant pour le QI. La covariable est-elle significativement liée à la VD? L’effet de la méthode sur le score ajusté pour le QI est-il significatif?</li>
-    <li>Faites une figure illustrant les moyennes ajustées et les moyennes brutes. Les moyennes ajustées diffèrent-elles beaucoup des moyennes brutes? Pourquoi?</li>
-    <li>Comparez les moyennes ajustées entre elles à l’aide de comparaisons par paires corrigées par la procédure de Bonferroni. Interprétez les résultats de l’expérience.</li>
+    <li>Vérifiez les postulats d’homogénéité des droites de régression et de relation linéaire entre la VD et la covariable. Ces postulats semblent-ils respectés?
+      <div class="code-sol">
+        <details><summary>Syntaxe SPSS</summary><div class="code-box"><pre><code>* Ouvrir le fichier de l'atelier (adapter le chemin).
+GET FILE='PSY-7000_Cours11_donnesAtelier_1.sav'.
+
+* Linéarité et parallélisme : nuage de points et droite de chaque groupe.
+GGRAPH
+  /GRAPHDATASET NAME="graphdataset" VARIABLES=QI Score Groupe
+  /GRAPHSPEC SOURCE=INLINE.
+BEGIN GPL
+SOURCE: s=userSource(id("graphdataset"))
+DATA: QI=col(source(s), name("QI"))
+DATA: Score=col(source(s), name("Score"))
+DATA: Groupe=col(source(s), name("Groupe"), unit.category())
+GUIDE: axis(dim(1), label("QI"))
+GUIDE: axis(dim(2), label("Score"))
+ELEMENT: point(position(QI*Score), color(Groupe))
+ELEMENT: line(position(smooth.linear(QI*Score)), color(Groupe))
+END GPL.
+
+* Homogénéité des pentes : lire seulement la ligne Groupe * QI.
+UNIANOVA Score BY Groupe WITH QI
+  /METHOD=SSTYPE(3)
+  /DESIGN=Groupe QI Groupe*QI.
+
+* Linéarité (test formel) : lire la ligne QI * QI.
+UNIANOVA Score BY Groupe WITH QI
+  /METHOD=SSTYPE(3)
+  /DESIGN=Groupe QI QI*QI.</code></pre></div></details>
+        <details><summary>Code R</summary><div class="code-box"><pre><code># Placer le fichier .sav dans le dossier de travail
+# Lire les données de l'atelier (facteur Groupe, covariable QI, VD Score)
+library(haven)
+library(car)
+d &lt;- read_sav("PSY-7000_Cours11_donnesAtelier_1.sav")
+d$Groupe &lt;- as_factor(d$Groupe)
+options(contrasts = c("contr.sum", "contr.poly"))
+
+# Linéarité et parallélisme : nuage de points et droite de chaque groupe
+couleurs &lt;- c("tomato", "steelblue", "darkgreen")
+plot(Score ~ QI, data = d, col = couleurs[d$Groupe], pch = 19)
+for (j in 1:3) {
+  dj <- d[as.integer(d$Groupe) == j, ]
+  abline(lm(Score ~ QI, data = dj), col = couleurs[j], lwd = 2)
+}
+legend("topleft", legend = levels(d$Groupe), col = couleurs, pch = 19)
+
+# Homogénéité des pentes : lire seulement la ligne Groupe:QI
+Anova(lm(Score ~ Groupe * QI, data = d), type = 3)
+
+# Linéarité (test formel) : lire la ligne I(QI^2)
+Anova(lm(Score ~ Groupe + QI + I(QI^2), data = d), type = 3)</code></pre></div></details>
+      </div>
+    </li>
+    <li>Testez l’effet de la méthode d’apprentissage en ajustant pour le QI. La covariable est-elle significativement liée à la VD? L’effet de la méthode sur le score ajusté pour le QI est-il significatif?
+      <div class="code-sol">
+        <details><summary>Syntaxe SPSS</summary><div class="code-box"><pre><code>* ANCOVA : lire les lignes QI (covariable) et Groupe (effet ajusté, dl = 2 et 146).
+* Êta carré partiel dans la dernière colonne; test de Levene dans un tableau distinct.
+UNIANOVA Score BY Groupe WITH QI
+  /METHOD=SSTYPE(3)
+  /PRINT=ETASQ HOMOGENEITY DESCRIPTIVE
+  /CRITERIA=ALPHA(.05)
+  /DESIGN=QI Groupe.</code></pre></div></details>
+        <details><summary>Code R</summary><div class="code-box"><pre><code>library(haven)
+library(car)
+d &lt;- read_sav("PSY-7000_Cours11_donnesAtelier_1.sav")
+d$Groupe &lt;- as_factor(d$Groupe)
+options(contrasts = c("contr.sum", "contr.poly"))
+
+# ANCOVA : lire les lignes QI (covariable) et Groupe (effet ajusté), dl = 2 et 146
+m &lt;- lm(Score ~ QI + Groupe, data = d)
+tab &lt;- Anova(m, type = 3)
+tab
+
+# Êta carré partiel : SC de l'effet / (SC de l'effet + SC résiduelle)
+sc &lt;- tab[c("QI", "Groupe"), "Sum Sq"]
+sc / (sc + tab["Residuals", "Sum Sq"])
+
+# Homogénéité des variances (Levene sur les résidus de l'ANCOVA)
+leveneTest(residuals(m) ~ d$Groupe, center = mean)</code></pre></div></details>
+      </div>
+    </li>
+    <li>Faites une figure illustrant les moyennes ajustées et les moyennes brutes. Les moyennes ajustées diffèrent-elles beaucoup des moyennes brutes? Pourquoi?
+      <div class="code-sol">
+        <details><summary>Syntaxe SPSS</summary><div class="code-box"><pre><code>* Moyennes ajustées (évaluées au QI moyen), IC à 95 % et graphique.
+UNIANOVA Score BY Groupe WITH QI
+  /METHOD=SSTYPE(3)
+  /EMMEANS=TABLES(Groupe)
+  /PLOT=PROFILE(Groupe) TYPE=BAR ERRORBAR=CI MEANREFERENCE=NO
+  /DESIGN=QI Groupe.
+
+* Moyennes brutes : même analyse, sans la covariable.
+UNIANOVA Score BY Groupe
+  /METHOD=SSTYPE(3)
+  /EMMEANS=TABLES(Groupe)
+  /PLOT=PROFILE(Groupe) TYPE=BAR ERRORBAR=CI MEANREFERENCE=NO
+  /DESIGN=Groupe.
+
+* QI moyen de chaque groupe : explique l'écart entre moyennes brutes et ajustées.
+MEANS TABLES=QI Score BY Groupe
+  /CELLS=MEAN STDDEV COUNT.</code></pre><p>SPSS produit deux graphiques distincts (moyennes ajustées, puis brutes); le code R les réunit dans une seule figure.</p></div></details>
+        <details><summary>Code R</summary><div class="code-box"><pre><code>library(haven)
+library(emmeans)
+d &lt;- read_sav("PSY-7000_Cours11_donnesAtelier_1.sav")
+d$Groupe &lt;- as_factor(d$Groupe)
+options(contrasts = c("contr.sum", "contr.poly"))
+
+# Moyennes brutes (ANOVA sans covariable) et moyennes ajustées au QI moyen
+brutes &lt;- summary(emmeans(lm(Score ~ Groupe, data = d), ~ Groupe))
+ajustees &lt;- summary(emmeans(lm(Score ~ QI + Groupe, data = d), ~ Groupe))
+brutes
+ajustees
+tapply(d$QI, d$Groupe, mean)   # QI moyen de chaque groupe
+
+# Figure : moyennes brutes (gris) et ajustées (noir), IC à 95 %
+x &lt;- 1:3
+plot(x - 0.1, brutes$emmean, pch = 19, col = "grey50", xlim = c(0.5, 3.5),
+     ylim = range(brutes$lower.CL, brutes$upper.CL, ajustees$lower.CL, ajustees$upper.CL),
+     xaxt = "n", xlab = "Groupe", ylab = "Score moyen")
+arrows(x - 0.1, brutes$lower.CL, x - 0.1, brutes$upper.CL, angle = 90, code = 3, length = 0.05, col = "grey50")
+points(x + 0.1, ajustees$emmean, pch = 19)
+arrows(x + 0.1, ajustees$lower.CL, x + 0.1, ajustees$upper.CL, angle = 90, code = 3, length = 0.05)
+axis(1, at = x, labels = levels(d$Groupe))
+legend("topright", legend = c("Brutes", "Ajustées"), pch = 19, col = c("grey50", "black"))</code></pre></div></details>
+      </div>
+    </li>
+    <li>Comparez les moyennes ajustées entre elles à l’aide de comparaisons par paires corrigées par la procédure de Bonferroni. Interprétez les résultats de l’expérience.
+      <div class="code-sol">
+        <details><summary>Syntaxe SPSS</summary><div class="code-box"><pre><code>* Comparaisons par paires des moyennes ajustées, correction de Bonferroni.
+* Lire le tableau Comparaisons par paires : différence, erreur std., sig. et IC.
+UNIANOVA Score BY Groupe WITH QI
+  /METHOD=SSTYPE(3)
+  /EMMEANS=TABLES(Groupe) COMPARE ADJ(BONFERRONI)
+  /DESIGN=QI Groupe.</code></pre></div></details>
+        <details><summary>Code R</summary><div class="code-box"><pre><code>library(haven)
+library(emmeans)
+d &lt;- read_sav("PSY-7000_Cours11_donnesAtelier_1.sav")
+d$Groupe &lt;- as_factor(d$Groupe)
+options(contrasts = c("contr.sum", "contr.poly"))
+
+# Comparaisons par paires des moyennes ajustées, correction de Bonferroni
+m &lt;- lm(Score ~ QI + Groupe, data = d)
+emm &lt;- emmeans(m, ~ Groupe)
+emm                                        # moyennes ajustées (QI moyen)
+paires &lt;- pairs(emm, adjust = "bonferroni")
+paires                                     # lire estimate, SE et p.value
+confint(paires)                            # IC des différences (Bonferroni)</code></pre></div></details>
+      </div>
+    </li>
   </ol>
 </div>
 
@@ -569,9 +713,129 @@
   <span class="tag">Exercice · SPSS et discussion</span>
   <p><b>Exercice 2.</b> Nous voulons tester l’effet de trois méthodes de mémorisation (facteur <b>methode</b> : A, B, C) d’une liste de mots sur le nombre de mots retenus (variable <b>Score</b>). On pose l’hypothèse que la méthode A sera plus efficace que les méthodes B et C, particulièrement avec les mots concrets (par exemple, <i>table</i>, <i>pomme</i>) comparativement aux mots abstraits (par exemple, <i>amour</i>, <i>imaginaire</i>) (facteur <b>type_mots</b> : abstrait, concret). Nous recrutons 120 personnes et les assignons aléatoirement à chacune des combinaisons des facteurs <i>methode</i> × <i>type_mots</i>. On mesure aussi l’âge (en années) et le niveau de scolarité (en années) pour les utiliser comme covariables potentielles.</p>
   <ol>
-    <li>Analysez les résultats de ce plan d’expérience en incluant l’âge et le niveau de scolarité comme covariables. Vérifiez tous les postulats de cette analyse.</li>
-    <li>L’âge et le niveau de scolarité sont-ils de bonnes covariables ici?</li>
-    <li>L’assignation aléatoire n’a pas été faite correctement dans cette étude. Essayez d’identifier le problème en explorant les statistiques descriptives des covariables.</li>
+    <li>Analysez les résultats de ce plan d’expérience en incluant l’âge et le niveau de scolarité comme covariables. Vérifiez tous les postulats de cette analyse.
+      <div class="code-sol">
+        <details><summary>Syntaxe SPSS</summary><div class="code-box"><pre><code>* Ouvrir le fichier (adapter le nom du fichier et des variables).
+GET FILE='PSY-7000_Cours11_donnesAtelier_2.sav'.
+
+* Linéarité : Score selon chaque covariable, par méthode.
+* (Ajouter les droites par sous-groupe dans l'éditeur de graphique.)
+GRAPH /SCATTERPLOT(BIVAR)=age WITH Score BY methode.
+GRAPH /SCATTERPLOT(BIVAR)=scolarite WITH Score BY methode.
+
+* Homogénéité des pentes : lire les lignes covariable * facteur.
+UNIANOVA Score BY methode type_mots WITH age scolarite
+  /METHOD=SSTYPE(3)
+  /DESIGN=methode type_mots methode*type_mots age scolarite
+    age*methode age*type_mots age*methode*type_mots
+    scolarite*methode scolarite*type_mots scolarite*methode*type_mots.
+
+* ANCOVA factorielle : Levene, êta carré partiel, résidus sauvegardés (RES_1).
+* Effets simples de la méthode pour chaque type de mots (moyennes ajustées).
+UNIANOVA Score BY methode type_mots WITH age scolarite
+  /METHOD=SSTYPE(3)
+  /SAVE=RESID
+  /EMMEANS=TABLES(methode*type_mots) COMPARE(methode) ADJ(BONFERRONI)
+  /PLOT=PROFILE(type_mots*methode) TYPE=LINE ERRORBAR=CI MEANREFERENCE=NO
+  /PRINT=ETASQ HOMOGENEITY DESCRIPTIVE
+  /DESIGN=age scolarite methode type_mots methode*type_mots.
+
+* Normalité des résidus : diagramme Q-Q et tests de normalité.
+EXAMINE VARIABLES=RES_1
+  /PLOT=NPPLOT HISTOGRAM
+  /STATISTICS=DESCRIPTIVES.</code></pre></div></details>
+        <details><summary>Code R</summary><div class="code-box"><pre><code># Adapter le nom du fichier et des variables à votre fichier
+library(haven)
+library(car)
+library(emmeans)
+d &lt;- read_sav("PSY-7000_Cours11_donnesAtelier_2.sav")
+d$methode &lt;- as_factor(d$methode)
+d$type_mots &lt;- as_factor(d$type_mots)
+options(contrasts = c("contr.sum", "contr.poly"))
+
+# Linéarité : Score selon chaque covariable, une droite par méthode
+par(mfrow = c(1, 2))
+for (cov in c("age", "scolarite")) {
+  plot(d[[cov]], d$Score, col = d$methode, pch = 19, xlab = cov, ylab = "Score")
+  for (j in 1:3) {
+    s &lt;- as.integer(d$methode) == j
+    abline(lm(d$Score[s] ~ d[[cov]][s]), col = j, lwd = 2)
+  }
+}
+par(mfrow = c(1, 1))
+
+# Homogénéité des pentes : lire les lignes où une covariable interagit avec un facteur
+Anova(lm(Score ~ methode * type_mots * age + methode * type_mots * scolarite, data = d), type = 3)
+
+# ANCOVA factorielle : lire age, scolarite, methode, type_mots et methode:type_mots
+m &lt;- lm(Score ~ age + scolarite + methode * type_mots, data = d)
+tab &lt;- Anova(m, type = 3)
+tab
+sc &lt;- tab[-c(1, nrow(tab)), "Sum Sq"]
+round(sc / (sc + tab["Residuals", "Sum Sq"]), 3)   # êta carré partiel
+
+# Normalité des résidus et homogénéité des variances (Levene sur les résidus)
+qqnorm(residuals(m)); qqline(residuals(m))
+shapiro.test(residuals(m))
+leveneTest(residuals(m) ~ methode * type_mots, data = d, center = mean)
+
+# Moyennes ajustées et effets simples de la méthode pour chaque type de mots
+emm &lt;- emmeans(m, ~ methode | type_mots)
+emm
+pairs(emm, adjust = "bonferroni")</code></pre></div></details>
+      </div>
+    </li>
+    <li>L’âge et le niveau de scolarité sont-ils de bonnes covariables ici?
+      <div class="code-sol">
+        <details><summary>Syntaxe SPSS</summary><div class="code-box"><pre><code>* Corrélations entre la VD et les covariables, et entre les covariables.
+* Voir aussi les lignes age et scolarite de l'ANCOVA (question 1).
+CORRELATIONS /VARIABLES=Score age scolarite.</code></pre></div></details>
+        <details><summary>Code R</summary><div class="code-box"><pre><code># Adapter le nom du fichier et des variables à votre fichier
+library(haven)
+d &lt;- read_sav("PSY-7000_Cours11_donnesAtelier_2.sav")
+
+# Corrélations entre la VD et les covariables, et entre les covariables
+cor(d[, c("Score", "age", "scolarite")])
+cor.test(d$Score, d$age)
+cor.test(d$Score, d$scolarite)
+# Voir aussi les lignes age et scolarite de l'ANCOVA (question 1)</code></pre></div></details>
+      </div>
+    </li>
+    <li>L’assignation aléatoire n’a pas été faite correctement dans cette étude. Essayez d’identifier le problème en explorant les statistiques descriptives des covariables.
+      <div class="code-sol">
+        <details><summary>Syntaxe SPSS</summary><div class="code-box"><pre><code>* Moyenne et écart-type des covariables dans chaque condition.
+MEANS TABLES=age scolarite BY methode BY type_mots
+  /CELLS=MEAN STDDEV COUNT MIN MAX.
+EXAMINE VARIABLES=age scolarite BY methode BY type_mots
+  /PLOT=BOXPLOT
+  /STATISTICS=NONE
+  /NOTOTAL.
+
+* Les covariables diffèrent-elles entre les conditions? (elles ne devraient pas)
+UNIANOVA age BY methode type_mots
+  /METHOD=SSTYPE(3)
+  /DESIGN=methode type_mots methode*type_mots.
+UNIANOVA scolarite BY methode type_mots
+  /METHOD=SSTYPE(3)
+  /DESIGN=methode type_mots methode*type_mots.</code></pre></div></details>
+        <details><summary>Code R</summary><div class="code-box"><pre><code># Adapter le nom du fichier et des variables à votre fichier
+library(haven)
+library(car)
+d &lt;- read_sav("PSY-7000_Cours11_donnesAtelier_2.sav")
+d$methode &lt;- as_factor(d$methode)
+d$type_mots &lt;- as_factor(d$type_mots)
+options(contrasts = c("contr.sum", "contr.poly"))
+
+# Moyenne et écart-type des covariables dans chaque condition
+aggregate(cbind(age, scolarite) ~ methode + type_mots, data = d,
+          FUN = function(x) round(c(moy = mean(x), et = sd(x)), 2))
+boxplot(age ~ methode * type_mots, data = d)
+
+# Les covariables diffèrent-elles entre les conditions? (elles ne devraient pas)
+Anova(lm(age ~ methode * type_mots, data = d), type = 3)
+Anova(lm(scolarite ~ methode * type_mots, data = d), type = 3)</code></pre></div></details>
+      </div>
+    </li>
   </ol>
 </div>
 

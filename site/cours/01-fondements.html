@@ -401,9 +401,39 @@
   <span class="tag">Exercice</span>
   <ol>
     <li>Pour un petit échantillon (\(n = 5\)), si vous calculiez un intervalle de confiance à 95 % avec la valeur <i>t</i> et un autre avec la valeur Z, lequel serait le plus large? Pourquoi?
-      <details class="sol"><summary>solution</summary><div><p>L’intervalle calculé avec <i>t</i>. Avec peu de degrés de liberté, la distribution <i>t</i> a des queues plus lourdes que la distribution normale : pour englober 95 % de la distribution, il faut aller plus loin du centre. Pour \(n = 5\) (4 dl), \(t_{0.025} = 2.776\), contre \(Z_{0.025} = 1.96\). L’intervalle plus large reflète l’incertitude supplémentaire due à l’estimation de σ.</p></div></details></li>
+      <details class="sol"><summary>solution</summary><div><p>L’intervalle calculé avec <i>t</i>. Avec peu de degrés de liberté, la distribution <i>t</i> a des queues plus lourdes que la distribution normale : pour englober 95 % de la distribution, il faut aller plus loin du centre. Pour \(n = 5\) (4 dl), \(t_{0.025} = 2.776\), contre \(Z_{0.025} = 1.96\). L’intervalle plus large reflète l’incertitude supplémentaire due à l’estimation de σ.</p></div></details>
+      <div class="code-sol">
+        <details><summary>Syntaxe SPSS</summary><div class="code-box"><pre><code>* Valeurs critiques bilatérales à 95 % : t à 4 dl et Z.
+DATA LIST FREE / dl.
+BEGIN DATA
+4
+END DATA.
+COMPUTE t_crit = IDF.T(0.975, dl).
+COMPUTE z_crit = IDF.NORMAL(0.975, 0, 1).
+FORMATS t_crit z_crit (F8.3).
+* Lire t_crit (2.776) et z_crit (1.960).
+LIST.</code></pre></div></details>
+        <details><summary>Code R</summary><div class="code-box"><pre><code># Valeurs critiques bilatérales à 95 %
+qt(0.975, df = 4)   # t à 4 dl : 2.776
+qnorm(0.975)        # Z : 1.960</code></pre></div></details>
+      </div></li>
     <li>Que faudrait-il faire pour que les valeurs <i>t</i> et Z soient presque identiques?
-      <details class="sol"><summary>solution</summary><div><p>Augmenter la taille de l’échantillon. À mesure que les degrés de liberté augmentent, la distribution <i>t</i> converge vers la distribution normale standard : à 30 dl, la valeur critique est déjà de 2.04, et à 200 dl, de 1.97.</p></div></details></li>
+      <details class="sol"><summary>solution</summary><div><p>Augmenter la taille de l’échantillon. À mesure que les degrés de liberté augmentent, la distribution <i>t</i> converge vers la distribution normale standard : à 30 dl, la valeur critique est déjà de 2.04, et à 200 dl, de 1.97.</p></div></details>
+      <div class="code-sol">
+        <details><summary>Syntaxe SPSS</summary><div class="code-box"><pre><code>* Valeur critique t (95 %, bilatéral) selon les degrés de liberté.
+DATA LIST FREE / dl.
+BEGIN DATA
+4 30 200 1000
+END DATA.
+COMPUTE t_crit = IDF.T(0.975, dl).
+COMPUTE z_crit = IDF.NORMAL(0.975, 0, 1).
+FORMATS dl (F5.0) t_crit z_crit (F8.3).
+* t_crit se rapproche de z_crit (1.960) quand dl augmente.
+LIST.</code></pre></div></details>
+        <details><summary>Code R</summary><div class="code-box"><pre><code># Valeur critique t selon les dl, comparée à Z = 1.96
+dl &lt;- c(4, 30, 200, 1000)
+round(data.frame(dl, t_crit = qt(0.975, dl), z_crit = qnorm(0.975)), 3)</code></pre></div></details>
+      </div></li>
   </ol>
 </div>
 
@@ -474,7 +504,30 @@
     <li>Et lorsque l’hypothèse nulle est fausse (effet réel ≠ 0)?
       <details class="sol"><summary>solution</summary><div><p>Oui. Lorsque l’hypothèse nulle est fausse, on la rejette plus souvent avec de grands échantillons : la puissance statistique augmente, ce qui réduit la probabilité d’une erreur de type II (ne pas rejeter une hypothèse nulle fausse).</p></div></details></li>
     <li>Avec un effet réel de 10 cm, comparez les différences observées dans les expériences où l’hypothèse nulle est rejetée, pour \(n = 20\) puis pour \(n = 500\).
-      <details class="sol"><summary>solution</summary><div><p>Avec \(n = 20\), les intervalles sont larges, et seules les expériences qui ont observé une grande différence (environ 13 cm ou plus) excluent 0 : parmi les résultats « significatifs », l’effet est systématiquement surestimé. Avec \(n = 500\), presque toutes les expériences excluent 0 et les différences observées se situent près de 10 cm, typiquement entre 7 et 13. Les grands échantillons donnent des estimations beaucoup plus précises de l’effet.</p></div></details></li>
+      <details class="sol"><summary>solution</summary><div><p>Avec \(n = 20\), les intervalles sont larges, et seules les expériences qui ont observé une grande différence (environ 13 cm ou plus) excluent 0 : parmi les résultats « significatifs », l’effet est systématiquement surestimé. Avec \(n = 500\), presque toutes les expériences excluent 0 et les différences observées se situent près de 10 cm, typiquement entre 7 et 13. Les grands échantillons donnent des estimations beaucoup plus précises de l’effet.</p></div></details>
+      <div class="code-sol">
+        <details><summary>Syntaxe SPSS</summary><div class="code-box"><pre><code>* Différence minimale pour que l’IC à 95 % exclue 0 (sigma = 20 cm).
+DATA LIST FREE / n.
+BEGIN DATA
+20 500
+END DATA.
+COMPUTE es = 20 * SQRT(2 / n).
+COMPUTE d_crit = IDF.T(0.975, 2*n - 2) * es.
+* Zone où tombent 95 % des différences observées si l’effet réel vaut 10 cm.
+COMPUTE bas = 10 - 1.96 * es.
+COMPUTE haut = 10 + 1.96 * es.
+FORMATS n (F5.0) es d_crit bas haut (F8.2).
+* Lire d_crit : 12.80 cm pour n = 20 et 2.48 cm pour n = 500.
+LIST.</code></pre></div></details>
+        <details><summary>Code R</summary><div class="code-box"><pre><code># Différence minimale pour que l’IC exclue 0 : t critique × erreur standard
+sigma &lt;- 20                  # écart-type de la population (cm)
+n &lt;- c(20, 500)              # n par groupe
+es &lt;- sigma * sqrt(2 / n)
+d_crit &lt;- qt(0.975, df = 2 * n - 2) * es
+round(data.frame(n, es, d_crit), 2)   # n = 20 : 12.8 cm
+# n = 500 : 95 % des différences observées tombent dans 10 ± 1.96 × ES
+round(10 + c(-1, 1) * qnorm(0.975) * es[2], 1)</code></pre></div></details>
+      </div></li>
   </ol>
 </div>
 
@@ -554,9 +607,84 @@
     <li>Si l’hypothèse nulle est vraie (effet = 0), est-il possible de commettre une erreur de type M ou de type S?
       <details class="sol"><summary>solution</summary><div><p>Non. Ces erreurs concernent la magnitude ou le signe d’un effet réel. S’il n’y a pas d’effet réel, il n’y a rien à surestimer ni à inverser. Seule l’erreur de type I est possible.</p></div></details></li>
     <li>Avec un petit échantillon (\(n = 5\)), un petit effet réel (1 cm) et α = 0.05, rejette-t-on souvent l’hypothèse nulle? Lorsqu’on ne la rejette pas, quel type d’erreur commet-on?
-      <details class="sol"><summary>solution</summary><div><p>On la rejette rarement, à peine plus souvent que si l’effet était nul : l’estimation est beaucoup trop imprécise pour détecter un si petit effet. Ne pas la rejeter est une erreur de type II, puisque l’hypothèse nulle est fausse (il y a un effet de 1 cm).</p></div></details></li>
+      <details class="sol"><summary>solution</summary><div><p>On la rejette rarement, à peine plus souvent que si l’effet était nul : l’estimation est beaucoup trop imprécise pour détecter un si petit effet. Ne pas la rejeter est une erreur de type II, puisque l’hypothèse nulle est fausse (il y a un effet de 1 cm).</p></div></details>
+      <div class="code-sol">
+        <details><summary>Syntaxe SPSS</summary><div class="code-box"><pre><code>* Puissance du test t bilatéral : n = 5 par groupe, effet = 1 cm, sigma = 20 cm.
+DATA LIST FREE / n effet.
+BEGIN DATA
+5 1
+END DATA.
+COMPUTE dl = 2*n - 2.
+COMPUTE ncp = effet / (20 * SQRT(2 / n)).
+COMPUTE tc = IDF.T(0.975, dl).
+COMPUTE puissance = 1 - NCDF.T(tc, dl, ncp) + NCDF.T(-tc, dl, ncp).
+FORMATS puissance (F8.3).
+* Lire puissance : environ 0.051, à peine plus que alpha.
+LIST puissance.</code></pre></div></details>
+        <details><summary>Code R</summary><div class="code-box"><pre><code># Puissance : n = 5 par groupe, effet = 1 cm, sigma = 20 cm (d = 1/20)
+library(pwr)
+pwr.t.test(n = 5, d = 1 / 20, sig.level = 0.05)$power   # environ 0.051</code></pre></div></details>
+      </div></li>
     <li>Avec \(n = 20\), un effet réel modeste (1.5 cm) et α = 0.05, observez les expériences où l’hypothèse nulle est rejetée. Que conclure sur la fiabilité de l’effet observé dans ces cas?
-      <details class="sol"><summary>solution</summary><div><p>Il faut être très prudent. Pour être significative, la différence observée doit dépasser environ 13 cm, soit près de neuf fois l’effet réel : tous les rejets sont des erreurs de type M, et une proportion importante d’entre eux ont le mauvais signe (type S). Rejeter l’hypothèse nulle ne garantit pas une estimation juste de l’effet, surtout lorsque la puissance est faible.</p></div></details></li>
+      <details class="sol"><summary>solution</summary><div><p>Il faut être très prudent. Pour être significative, la différence observée doit dépasser environ 13 cm, soit près de neuf fois l’effet réel : tous les rejets sont des erreurs de type M, et une proportion importante d’entre eux ont le mauvais signe (type S). Rejeter l’hypothèse nulle ne garantit pas une estimation juste de l’effet, surtout lorsque la puissance est faible.</p></div></details>
+      <div class="code-sol">
+        <details><summary>Syntaxe SPSS</summary><div class="code-box"><pre><code>* 1) Seuil de signification, puissance et part des rejets de mauvais signe.
+* n = 20 par groupe, effet réel = 1.5 cm, sigma = 20 cm, alpha = 0.05.
+DATA LIST FREE / n effet.
+BEGIN DATA
+20 1.5
+END DATA.
+COMPUTE dl = 2*n - 2.
+COMPUTE es = 20 * SQRT(2 / n).
+COMPUTE tc = IDF.T(0.975, dl).
+COMPUTE d_crit = tc * es.
+COMPUTE rapport = d_crit / effet.
+COMPUTE p_haut = 1 - NCDF.T(tc, dl, effet / es).
+COMPUTE p_bas = NCDF.T(-tc, dl, effet / es).
+COMPUTE puissance = p_haut + p_bas.
+COMPUTE type_s = p_bas / puissance.
+FORMATS d_crit rapport puissance type_s (F8.3).
+* d_crit : environ 12.8 cm (8.5 fois l’effet); type_s : environ 25 % des rejets.
+LIST d_crit rapport puissance type_s.
+
+* 2) Effet moyen observé parmi les rejets : 10000 expériences simulées.
+* On tire directement la différence des moyennes et l’écart-type combiné.
+SET SEED=1.
+INPUT PROGRAM.
+LOOP essai = 1 TO 10000.
+END CASE.
+END LOOP.
+END FILE.
+END INPUT PROGRAM.
+COMPUTE es = 20 * SQRT(2 / 20).
+COMPUTE diff = 1.5 + es * RV.NORMAL(0, 1).
+COMPUTE s_comb = 20 * SQRT(RV.CHISQ(38) / 38).
+COMPUTE t = diff / (s_comb * SQRT(2 / 20)).
+COMPUTE rejet = (ABS(t) &gt; IDF.T(0.975, 38)).
+COMPUTE abs_diff = ABS(diff).
+* Lire la moyenne de abs_diff pour rejet = 1 (environ 14 cm, contre 1.5 réel).
+MEANS TABLES=abs_diff BY rejet /CELLS=MEAN COUNT.</code></pre></div></details>
+        <details><summary>Code R</summary><div class="code-box"><pre><code># Puissance et erreurs de type S et M (sigma = 20 cm, alpha = 0.05)
+n &lt;- 20; effet &lt;- 1.5; sigma &lt;- 20
+dl &lt;- 2 * n - 2
+es &lt;- sigma * sqrt(2 / n)
+tc &lt;- qt(0.975, dl)
+tc * es                                  # différence minimale significative : 12.8 cm
+tc * es / effet                          # environ 8.5 fois l’effet réel
+p_haut &lt;- 1 - pt(tc, dl, ncp = effet / es)
+p_bas  &lt;- pt(-tc, dl, ncp = effet / es)
+p_haut + p_bas                           # puissance : environ 0.056
+p_bas / (p_haut + p_bas)                 # part des rejets de mauvais signe (type S) : environ 25 %
+
+# Effet moyen observé lorsque significatif (10000 expériences simulées)
+set.seed(1)
+d &lt;- replicate(10000, {
+  y1 &lt;- rnorm(n, 170, sigma); y2 &lt;- rnorm(n, 170 + effet, sigma)
+  r &lt;- t.test(y2, y1, var.equal = TRUE)
+  if (r$p.value &lt; 0.05) mean(y2) - mean(y1) else NA
+})
+mean(abs(d), na.rm = TRUE)               # environ 14 cm, près de 10 fois l’effet réel</code></pre></div></details>
+      </div></li>
   </ol>
 </div>
 

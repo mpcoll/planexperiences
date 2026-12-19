@@ -130,7 +130,26 @@
   <span class="tag">Exercice</span>
   <ol>
     <li>Avec α = 0.05, augmentez progressivement <i>k</i>. Combien de niveaux faut-il pour que la probabilité de commettre au moins une erreur de type I dépasse 50 %?
-      <details class="sol"><summary>solution</summary><div><p>Selon la formule, à partir de six niveaux (15 comparaisons, 0.54). Dans la simulation, le taux réel est un peu plus faible que la formule, parce que les comparaisons partagent des groupes et ne sont donc pas indépendantes; il franchit 50 % vers huit niveaux (28 comparaisons). Dans les deux cas, la probabilité de conclure à tort à au moins un effet devient rapidement inacceptable.</p></div></details></li>
+      <details class="sol"><summary>solution</summary><div><p>Selon la formule, à partir de six niveaux (15 comparaisons, 0.54). Dans la simulation, le taux réel est un peu plus faible que la formule, parce que les comparaisons partagent des groupes et ne sont donc pas indépendantes; il franchit 50 % vers huit niveaux (28 comparaisons). Dans les deux cas, la probabilité de conclure à tort à au moins un effet devient rapidement inacceptable.</p></div></details>
+<div class="code-sol">
+  <details><summary>Syntaxe SPSS</summary><div class="code-box"><pre><code>* Taux d'erreur par famille selon la formule (tests indépendants).
+DATA LIST FREE / k.
+BEGIN DATA
+2 3 4 5 6 7 8 9 10
+END DATA.
+COMPUTE m = k * (k - 1) / 2.
+COMPUTE fwer = 1 - (1 - 0.05)**m.
+COMPUTE alpha_bonf = 0.05 / m.
+FORMATS k m (F4.0) fwer alpha_bonf (F8.4).
+* Première ligne où fwer dépasse 0.50 : k = 6 (m = 15, fwer = 0.537).
+LIST.</code></pre></div></details>
+  <details><summary>Code R</summary><div class="code-box"><pre><code>alpha &lt;- 0.05
+k &lt;- 2:10
+m &lt;- k * (k - 1) / 2                     # nombre de comparaisons par paires
+fwer &lt;- 1 - (1 - alpha)^m                # taux d'erreur par famille (formule)
+data.frame(k, m, fwer = round(fwer, 3), alpha_bonf = round(alpha / m, 4))
+min(k[fwer &gt; 0.5])                       # 6 niveaux (15 comparaisons, 0.537)</code></pre></div></details>
+</div></li>
     <li>Que devient le taux d’erreur par famille lorsqu’on applique la correction de Bonferroni?
       <details class="sol"><summary>solution</summary><div><p>Il reste inférieur ou égal à α, quel que soit <i>k</i>. Il est même un peu inférieur à α lorsque <i>k</i> augmente : la correction est <em>conservatrice</em>, puisqu’elle suppose le pire cas de dépendance entre les tests.</p></div></details></li>
     <li>Si vous utilisez une correction de Bonferroni, quel impact cela aura-t-il sur la puissance statistique de votre plan lorsqu’il comporte plus de deux niveaux?
@@ -297,7 +316,19 @@
     <li>Tentez de trouver un plan qui vous permettrait de rejeter l’hypothèse nulle avec <i>F</i> = 1 au seuil de 0.05. Est-ce possible?
       <details class="sol"><summary>solution</summary><div><p>Non. <i>F</i> = 1 signifie que la variation attribuée au modèle est du même ordre que la variation due à l’erreur, exactement ce qu’on attend lorsque l’hypothèse nulle est vraie. La valeur critique à 95 % est toujours supérieure à 1, même avec de très grands échantillons (elle s’en approche lorsque les deux nombres de degrés de liberté sont très grands).</p></div></details></li>
     <li>Avec 2 degrés de liberté au numérateur et 27 au dénominateur, quelle est approximativement la valeur critique de <i>F</i> au seuil α = 0.01?
-      <details class="sol"><summary>solution</summary><div><p>Environ 5.49. Le numérateur vaut \(k - 1 = 2\), donc \(k = 3\); le dénominateur vaut \(N - k = 27\), donc \(N = 30\) et \(n = 10\) par groupe. Avec α = 0.01, on colore 99 % de l’aire sous la courbe.</p></div></details></li>
+      <details class="sol"><summary>solution</summary><div><p>Environ 5.49. Le numérateur vaut \(k - 1 = 2\), donc \(k = 3\); le dénominateur vaut \(N - k = 27\), donc \(N = 30\) et \(n = 10\) par groupe. Avec α = 0.01, on colore 99 % de l’aire sous la courbe.</p></div></details>
+<div class="code-sol">
+  <details><summary>Syntaxe SPSS</summary><div class="code-box"><pre><code>DATA LIST FREE / dummy.
+BEGIN DATA
+1
+END DATA.
+* Valeur critique : quantile 0.99 de F(2, 27).
+COMPUTE f_crit = IDF.F(0.99, 2, 27).
+FORMATS f_crit (F8.4).
+* f_crit = 5.49.
+LIST f_crit.</code></pre></div></details>
+  <details><summary>Code R</summary><div class="code-box"><pre><code>qf(0.99, df1 = 2, df2 = 27)   # 5.49</code></pre></div></details>
+</div></li>
   </ol>
 </div>
 
@@ -464,9 +495,66 @@
   <span class="tag">Exercice</span>
   <ol>
     <li>Avec quatre groupes, α = 0.05 et <i>N</i> = 100, quelle est la puissance pour un effet moyen (<i>f</i> = 0.25)? Pour <i>f</i> = 0.30?
-      <details class="sol"><summary>solution</summary><div><p>Environ 0.52 pour <i>f</i> = 0.25 et 0.69 pour <i>f</i> = 0.30. Même avec 100 unités, on a à peine une chance sur deux de détecter un effet moyen.</p></div></details></li>
+      <details class="sol"><summary>solution</summary><div><p>Environ 0.52 pour <i>f</i> = 0.25 et 0.69 pour <i>f</i> = 0.30. Même avec 100 unités, on a à peine une chance sur deux de détecter un effet moyen.</p></div></details>
+<div class="code-sol">
+  <details><summary>Syntaxe SPSS</summary><div class="code-box"><pre><code>* Puissance par la loi F non centrale (lambda = f au carré x N).
+DATA LIST FREE / f.
+BEGIN DATA
+0.25 0.30
+END DATA.
+COMPUTE k = 4.
+COMPUTE n_tot = 100.
+COMPUTE f_crit = IDF.F(0.95, k - 1, n_tot - k).
+COMPUTE puissance = 1 - NCDF.F(f_crit, k - 1, n_tot - k, f**2 * n_tot).
+FORMATS f puissance (F8.4).
+* puissance = 0.52 (f = 0.25) et 0.69 (f = 0.30).
+LIST f puissance.
+
+* Avec la procédure de puissance (SPSS 27 ou plus) :
+* des moyennes de -f et +f avec un écart-type de 1 donnent l'effet f.
+POWER ONEWAY ANOVA
+  /PARAMETERS TEST=OVERALL N=100 SIGNIFICANCE=0.05
+    GROUP_MEANS=-0.25 -0.25 0.25 0.25 POOLED_STDDEV=1.</code></pre></div></details>
+  <details><summary>Code R</summary><div class="code-box"><pre><code>library(pwr)
+# n = taille de chaque groupe (100 / 4 = 25)
+pwr.anova.test(k = 4, n = 25, f = 0.25, sig.level = 0.05)$power   # 0.52
+pwr.anova.test(k = 4, n = 25, f = 0.30, sig.level = 0.05)$power   # 0.69
+# Même calcul avec la loi F non centrale (lambda = f^2 * N)
+N &lt;- 100; k &lt;- 4
+f_crit &lt;- qf(0.95, k - 1, N - k)
+1 - pf(f_crit, k - 1, N - k, ncp = c(0.25, 0.30)^2 * N)</code></pre><p>La procédure POWER nécessite SPSS 27 ou plus.</p></div></details>
+</div></li>
     <li>Combien d’unités faut-il au total pour atteindre une puissance de 0.80 avec quatre groupes et un effet moyen? Et avec un petit effet (<i>f</i> = 0.10)?
-      <details class="sol"><summary>solution</summary><div><p>Environ 180 unités pour <i>f</i> = 0.25 (45 par groupe), et environ 1100 pour <i>f</i> = 0.10 (274 par groupe).</p></div></details></li>
+      <details class="sol"><summary>solution</summary><div><p>Environ 180 unités pour <i>f</i> = 0.25 (45 par groupe), et environ 1100 pour <i>f</i> = 0.10 (274 par groupe).</p></div></details>
+<div class="code-sol">
+  <details><summary>Syntaxe SPSS</summary><div class="code-box"><pre><code>* Taille d'échantillon (SPSS 27 ou plus) : lire N total dans la sortie.
+* Effet moyen, f = 0.25.
+POWER ONEWAY ANOVA
+  /PARAMETERS TEST=OVERALL POWER=0.80 SIGNIFICANCE=0.05
+    GROUP_MEANS=-0.25 -0.25 0.25 0.25 POOLED_STDDEV=1.
+* Petit effet, f = 0.10.
+POWER ONEWAY ANOVA
+  /PARAMETERS TEST=OVERALL POWER=0.80 SIGNIFICANCE=0.05
+    GROUP_MEANS=-0.10 -0.10 0.10 0.10 POOLED_STDDEV=1.
+
+* Vérification par la loi F non centrale : puissance pour N = 180 et N = 1096.
+DATA LIST FREE / f n_tot.
+BEGIN DATA
+0.25 180
+0.10 1096
+END DATA.
+COMPUTE k = 4.
+COMPUTE puissance = 1 - NCDF.F(IDF.F(0.95, k - 1, n_tot - k), k - 1, n_tot - k, f**2 * n_tot).
+FORMATS puissance (F8.4).
+LIST f n_tot puissance.</code></pre></div></details>
+  <details><summary>Code R</summary><div class="code-box"><pre><code>library(pwr)
+r1 &lt;- pwr.anova.test(k = 4, f = 0.25, sig.level = 0.05, power = 0.80)
+r1$n                 # 44.6, donc 45 par groupe
+4 * ceiling(r1$n)    # 180 au total
+r2 &lt;- pwr.anova.test(k = 4, f = 0.10, sig.level = 0.05, power = 0.80)
+r2$n                 # 273.5, donc 274 par groupe
+4 * ceiling(r2$n)    # 1096 au total (environ 1100)</code></pre><p>La procédure POWER nécessite SPSS 27 ou plus.</p></div></details>
+</div></li>
     <li>À <i>N</i> et <i>f</i> constants, augmentez le nombre de groupes. Qu’arrive-t-il à la puissance?
       <details class="sol"><summary>solution</summary><div><p>Elle diminue : à taille totale égale, chaque groupe compte moins d’unités et le test a plus de degrés de liberté au numérateur. C’est l’un des inconvénients du plan complètement aléatoire lorsque le facteur a plusieurs niveaux.</p></div></details></li>
   </ol>
@@ -546,16 +634,123 @@
 <div class="exo">
   <span class="tag">Exercice 2 · répliquer l’analyse</span>
   <ol start="0">
-    <li><b>Analyse de puissance.</b> Reproduisez l’analyse de puissance rapportée dans l’article pour l’étude 3 : <i>Analyse &gt; Analyse de puissance &gt; Moyennes &gt; ANOVA à 1 facteur</i>. Indiquez le nombre de groupes, la taille d’effet, α et la puissance visée. Remarquez-vous certains problèmes dans la façon dont cette analyse est rapportée?</li>
+    <li><b>Analyse de puissance.</b> Reproduisez l’analyse de puissance rapportée dans l’article pour l’étude 3 : <i>Analyse &gt; Analyse de puissance &gt; Moyennes &gt; ANOVA à 1 facteur</i>. Indiquez le nombre de groupes, la taille d’effet, α et la puissance visée. Remarquez-vous certains problèmes dans la façon dont cette analyse est rapportée?
+<div class="code-sol">
+  <details><summary>Syntaxe SPSS</summary><div class="code-box"><pre><code>* SPSS 27 ou plus. Valeurs d'exemple (3 groupes, f = 0.10, alpha = 0.05,
+* puissance = 0.80) : remplacez-les par celles rapportées dans l'article.
+* Des moyennes de -0.1225, 0 et 0.1225 avec un écart-type de 1
+* correspondent à f = 0.10 (f = écart-type des moyennes / sigma).
+POWER ONEWAY ANOVA
+  /PARAMETERS TEST=OVERALL POWER=0.80 SIGNIFICANCE=0.05
+    GROUP_MEANS=-0.1225 0 0.1225 POOLED_STDDEV=1.
+
+* Vérification par la loi F non centrale pour un N donné.
+DATA LIST FREE / dummy.
+BEGIN DATA
+1
+END DATA.
+COMPUTE k = 3.
+COMPUTE f = 0.10.
+COMPUTE n_tot = 969.
+COMPUTE puissance = 1 - NCDF.F(IDF.F(0.95, k - 1, n_tot - k), k - 1, n_tot - k, f**2 * n_tot).
+FORMATS puissance (F8.4).
+LIST puissance.</code></pre></div></details>
+  <details><summary>Code R</summary><div class="code-box"><pre><code>library(pwr)
+# Valeurs d'exemple : remplacez k, f, alpha et la puissance
+# par celles rapportées dans l'article.
+r &lt;- pwr.anova.test(k = 3, f = 0.10, sig.level = 0.05, power = 0.80)
+r$n                  # taille de chaque groupe
+3 * ceiling(r$n)     # N total (969 avec ces valeurs)</code></pre><p>La procédure POWER nécessite SPSS 27 ou plus.</p></div></details>
+</div></li>
     <li><b>ANOVA à un facteur.</b> Faites la même analyse que celle présentée dans l’article et comparez les résultats (assurez-vous d’avoir tous les chiffres rapportés dans l’article) :
       <ul>
         <li><i>Analyse &gt; Comparer les moyennes &gt; ANOVA à 1 facteur</i>;</li>
         <li>placez <code>sdR</code> dans la liste des variables dépendantes et <code>bed</code> comme facteur;</li>
         <li>cochez <i>Estimer la taille d’effet</i>; sous <i>Options</i>, demandez les statistiques descriptives.</li>
       </ul>
-      Avec seulement cette analyse, pouvez-vous répondre à la question de recherche?</li>
-    <li><b>Lire la sortie.</b> Dans le tableau <i>ANOVA</i> de SPSS, la ligne <i>Intergroupes</i> correspond au modèle (SCM, \(k-1\) dl), la ligne <i>Intragroupes</i> aux résidus (SCR, \(N-k\) dl) et la ligne <i>Total</i> à SCT (\(N-1\) dl). La colonne <i>Carré moyen</i> contient MCM et MCR; la colonne <i>Sig.</i>, la valeur <i>p</i>. Identifiez SCT, SCR, SCM et leurs degrés de liberté, puis calculez manuellement le rapport <i>F</i>, η<sup>2</sup> et ω<sup>2</sup>. Comparez avec le tableau <i>Tailles d’effet ANOVA</i>.</li>
-    <li><b>Figure.</b> Produisez un diagramme à barres qui illustre les résultats et une mesure d’incertitude : <i>Graphiques &gt; Générateur de diagrammes</i>, barres simples, <code>bed</code> en abscisse, <code>sdR</code> en ordonnée; dans les propriétés de l’élément, affichez les barres d’erreur (intervalle de confiance à 95 %). Indiquez dans la légende ce que représentent les barres d’erreur.</li>
+      Avec seulement cette analyse, pouvez-vous répondre à la question de recherche?
+<div class="code-sol">
+  <details><summary>Syntaxe SPSS</summary><div class="code-box"><pre><code>* Ouvrir le fichier (adapter le chemin au besoin).
+GET FILE='Study3.sav'.
+DATASET NAME etude3.
+* ANOVA à un facteur avec statistiques descriptives et tailles d'effet.
+* Lire les tableaux Descriptives, ANOVA et Tailles d'effet ANOVA.
+ONEWAY sdR BY bed
+  /ES=OVERALL
+  /STATISTICS DESCRIPTIVES
+  /MISSING ANALYSIS.</code></pre></div></details>
+  <details><summary>Code R</summary><div class="code-box"><pre><code>library(haven)
+d &lt;- read_sav("Study3.sav")
+d$bed &lt;- as_factor(d$bed)        # utilise les étiquettes de valeurs de SPSS
+d &lt;- d[!is.na(d$sdR) &amp; !is.na(d$bed), ]
+# Statistiques descriptives par condition
+aggregate(sdR ~ bed, data = d,
+          FUN = function(x) c(n = length(x), moyenne = mean(x), et = sd(x)))
+m &lt;- aov(sdR ~ bed, data = d)
+summary(m)                       # F, dl et valeur p</code></pre><p>Nécessite SPSS 27 ou plus pour /ES.</p></div></details>
+</div></li>
+    <li><b>Lire la sortie.</b> Dans le tableau <i>ANOVA</i> de SPSS, la ligne <i>Intergroupes</i> correspond au modèle (SCM, \(k-1\) dl), la ligne <i>Intragroupes</i> aux résidus (SCR, \(N-k\) dl) et la ligne <i>Total</i> à SCT (\(N-1\) dl). La colonne <i>Carré moyen</i> contient MCM et MCR; la colonne <i>Sig.</i>, la valeur <i>p</i>. Identifiez SCT, SCR, SCM et leurs degrés de liberté, puis calculez manuellement le rapport <i>F</i>, η<sup>2</sup> et ω<sup>2</sup>. Comparez avec le tableau <i>Tailles d’effet ANOVA</i>.
+<div class="code-sol">
+  <details><summary>Syntaxe SPSS</summary><div class="code-box"><pre><code>GET FILE='Study3.sav'.
+DATASET NAME etude3.
+* Calcul des sommes des carrés à partir des données.
+SELECT IF NOT MISSING(sdR) AND NOT MISSING(bed).
+AGGREGATE /OUTFILE=* MODE=ADDVARIABLES
+  /BREAK=bed
+  /moy_g=MEAN(sdR).
+AGGREGATE /OUTFILE=* MODE=ADDVARIABLES
+  /moy_tot=MEAN(sdR).
+COMPUTE ec_m = (moy_g - moy_tot)**2.
+COMPUTE ec_r = (sdR - moy_g)**2.
+COMPUTE ec_t = (sdR - moy_tot)**2.
+AGGREGATE /OUTFILE=* MODE=ADDVARIABLES
+  /scm=SUM(ec_m) /scr=SUM(ec_r) /sct=SUM(ec_t) /n_tot=N.
+* k = nombre de conditions (3 dans l'étude 3).
+COMPUTE k = 3.
+COMPUTE mcm = scm / (k - 1).
+COMPUTE mcr = scr / (n_tot - k).
+COMPUTE f = mcm / mcr.
+COMPUTE eta2 = scm / sct.
+COMPUTE omega2 = (scm - (k - 1) * mcr) / (sct + mcr).
+FORMATS scm scr sct mcm mcr f eta2 omega2 (F10.4).
+* Une seule ligne suffit : les valeurs sont identiques pour tous les cas.
+TEMPORARY.
+SELECT IF $CASENUM = 1.
+LIST scm scr sct n_tot mcm mcr f eta2 omega2.</code></pre></div></details>
+  <details><summary>Code R</summary><div class="code-box"><pre><code>library(haven)
+d &lt;- read_sav("Study3.sav")
+d$bed &lt;- as_factor(d$bed)
+tab &lt;- anova(lm(sdR ~ bed, data = d))
+tab                              # lignes bed (modèle) et Residuals
+SCM &lt;- tab$`Sum Sq`[1]; dlM &lt;- tab$Df[1]
+SCR &lt;- tab$`Sum Sq`[2]; dlR &lt;- tab$Df[2]
+SCT &lt;- SCM + SCR
+MCR &lt;- SCR / dlR
+F &lt;- (SCM / dlM) / MCR
+eta2 &lt;- SCM / SCT
+omega2 &lt;- (SCM - dlM * MCR) / (SCT + MCR)
+round(c(SCM = SCM, SCR = SCR, SCT = SCT, F = F, eta2 = eta2, omega2 = omega2), 4)</code></pre></div></details>
+</div></li>
+    <li><b>Figure.</b> Produisez un diagramme à barres qui illustre les résultats et une mesure d’incertitude : <i>Graphiques &gt; Générateur de diagrammes</i>, barres simples, <code>bed</code> en abscisse, <code>sdR</code> en ordonnée; dans les propriétés de l’élément, affichez les barres d’erreur (intervalle de confiance à 95 %). Indiquez dans la légende ce que représentent les barres d’erreur.
+<div class="code-sol">
+  <details><summary>Syntaxe SPSS</summary><div class="code-box"><pre><code>GET FILE='Study3.sav'.
+DATASET NAME etude3.
+* Diagramme à barres des moyennes avec IC à 95 %.
+GRAPH
+  /BAR(SIMPLE)=MEAN(sdR) BY bed
+  /INTERVAL CI(95.0).</code></pre></div></details>
+  <details><summary>Code R</summary><div class="code-box"><pre><code>library(haven)
+d &lt;- read_sav("Study3.sav")
+d$bed &lt;- as_factor(d$bed)
+moy &lt;- tapply(d$sdR, d$bed, mean, na.rm = TRUE)
+et  &lt;- tapply(d$sdR, d$bed, sd, na.rm = TRUE)
+n   &lt;- tapply(!is.na(d$sdR), d$bed, sum)
+demi &lt;- qt(0.975, n - 1) * et / sqrt(n)        # demi-largeur de l'IC à 95 %
+b &lt;- barplot(moy, ylim = c(0, max(moy + demi) * 1.1),
+             xlab = "Condition (bed)", ylab = "sdR")
+arrows(b, moy - demi, b, moy + demi, angle = 90, code = 3, length = 0.05)
+# Légende : barres d'erreur = intervalle de confiance à 95 % de la moyenne</code></pre></div></details>
+</div></li>
   </ol>
 </div>
 
@@ -567,6 +762,41 @@
     <li>Faites la même analyse que celle présentée dans l’article avec le modèle linéaire général : <i>Analyse &gt; Régression &gt; Linéaire</i>, avec <code>sdR</code> comme variable dépendante et \(k-1\) variables muettes comme variables indépendantes (la variable omise définit le groupe de référence). Comparez vos résultats à ceux de l’ANOVA : le tableau <i>ANOVA</i> de la régression (lignes <i>Régression</i>, <i>Résidu</i> et <i>Total</i>) doit être identique à celui de l’ANOVA à un facteur, le <i>R-deux</i> doit être égal à η<sup>2</sup>, et les coefficients <i>B</i> doivent correspondre à la moyenne du groupe de référence (constante) et aux différences entre les moyennes.</li>
     <li>Vérifiez les postulats de l’analyse rapportée dans l’article : dans la boîte de dialogue de la régression, sous <i>Enregistrer</i>, cochez les résidus non standardisés. Examinez ensuite la nouvelle variable avec <i>Analyse &gt; Statistiques descriptives</i> (par exemple, <i>Explorer</i>, avec <code>bed</code> comme facteur, pour obtenir une figure Q-Q et la distribution des valeurs résiduelles dans chaque groupe).</li>
   </ol>
+<div class="code-sol">
+  <details><summary>Syntaxe SPSS</summary><div class="code-box"><pre><code>GET FILE='Study3.sav'.
+DATASET NAME etude3.
+* 1. Variables muettes. Vérifier les codes de bed dans l'onglet
+* Affichage des variables (ici 1, 2, 3; groupe de référence : 1).
+COMPUTE bed_2 = (bed = 2).
+COMPUTE bed_3 = (bed = 3).
+EXECUTE.
+* 2. Régression : tableau ANOVA identique à celui de ONEWAY,
+* R-deux = êta carré, (Constante) = moyenne du groupe 1,
+* B de bed_2 et bed_3 = différences avec le groupe 1.
+* 3. Sauvegarde des résidus non standardisés.
+REGRESSION
+  /STATISTICS COEFF R ANOVA
+  /DEPENDENT sdR
+  /METHOD=ENTER bed_2 bed_3
+  /SAVE RESID(RES_1).
+* Figure Q-Q, histogrammes et boîtes à moustaches des résidus par groupe.
+EXAMINE VARIABLES=RES_1 BY bed
+  /PLOT BOXPLOT HISTOGRAM NPPLOT
+  /STATISTICS DESCRIPTIVES.</code></pre></div></details>
+  <details><summary>Code R</summary><div class="code-box"><pre><code>library(haven)
+d &lt;- read_sav("Study3.sav")
+d$bed &lt;- as_factor(d$bed)     # le premier niveau sert de référence
+# 1-2. R crée les k - 1 variables muettes à partir du facteur
+m &lt;- lm(sdR ~ bed, data = d, na.action = na.exclude)
+summary(m)    # (Intercept) = moyenne de référence; autres B = différences; R-deux = êta carré
+anova(m)      # même tableau que l'ANOVA à un facteur
+# 3. Postulats à partir des résidus
+d$RES_1 &lt;- resid(m)
+tapply(d$RES_1, d$bed, sd, na.rm = TRUE)       # dispersion par groupe
+par(mfrow = c(1, 2))
+qqnorm(d$RES_1); qqline(d$RES_1)
+boxplot(RES_1 ~ bed, data = d, ylab = "Résidus")</code></pre></div></details>
+</div>
 </div>
 
 <h2 id="references" data-toc="Références">Références</h2>

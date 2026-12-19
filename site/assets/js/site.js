@@ -96,4 +96,13 @@
       });
     }
   });
+
+  // Bouton « Copier » sur les blocs de code SPSS et R
+  document.querySelectorAll('.code-sol pre').forEach(pre => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'copy'; b.textContent = 'Copier';
+    b.addEventListener('click', () => {
+      navigator.clipboard.writeText(pre.innerText.replace(/\n$/, '')).then(() => { b.textContent = 'Copié'; setTimeout(() => b.textContent = 'Copier', 1500); });
+    });
+    pre.parentElement.appendChild(b);
+  });
 })();
