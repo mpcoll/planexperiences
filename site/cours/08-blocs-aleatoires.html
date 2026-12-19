@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="fr" data-root="..">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cours 8 · Plans en blocs aléatoires · PSY-7000</title>
+<meta name="description" content="Cours 8 de PSY-7000 : le blocage comme technique de contrôle de l’erreur, plans en blocs complètement aléatoires, plans factoriels en blocs, carrés latins et plans en blocs aléatoires généralisés, avec simulations interactives.">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/site.css">
+<script>try{var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<style>
+  /* Schémas de blocs */
+  .bk { display: flex; flex-wrap: wrap; gap: 12px 14px; justify-content: center; margin: 18px 0 6px; }
+  .bk .b { text-align: center; font-size: 13.5px; }
+  .bk .b h6 { margin: 0 0 4px; font-size: 13px; font-weight: 600; color: var(--ink-2); }
+  .bk .b span { display: block; min-width: 74px; padding: 5px 8px; border: 1px solid var(--axis); margin-top: -1px; background: var(--surface); }
+  .bk .b.wide4 span { display: inline-block; min-width: 0; width: 25%; margin: 0; border-right-width: 0; font-size: 12px; padding: 4px 0; }
+  .bk-cap { text-align: center; font-size: 14px; color: var(--ink-2); margin: 0 0 18px; }
+  .bk-title { text-align: center; font-weight: 650; font-size: 15px; margin: 22px 0 0; }
+  .c1 { background: color-mix(in srgb, var(--s1) 18%, var(--surface)) !important; }
+  .c2 { background: color-mix(in srgb, var(--s2) 18%, var(--surface)) !important; }
+  .c3 { background: color-mix(in srgb, var(--s3) 18%, var(--surface)) !important; }
+  .c4 { background: color-mix(in srgb, var(--s4) 18%, var(--surface)) !important; }
+  table.t.c td, table.t.c th { text-align: center; }
+  table.t.num td { font-variant-numeric: tabular-nums; }
+  table.t.sm { font-size: 15px; } table.t.sm th, table.t.sm td { padding: 8px 10px; }
+  /* Simulations */
+  .iqgrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; padding: 18px 20px 6px; }
+  .iqcol { border: 1px dashed var(--axis); border-radius: 10px; padding: 10px 12px; display: flex; flex-wrap: wrap; gap: 5px; align-content: flex-start; }
+  .iqcol h5 { width: 100%; margin: 0 0 4px; font-size: 14.5px; }
+  .iqcol span { width: 30px; height: 30px; border-radius: 6px; display: grid; place-items: center; font-size: 13px; font-weight: 650; color: var(--ink);
+    background: color-mix(in srgb, var(--s1) calc(var(--a) * 100%), var(--surface)); border: 1px solid var(--axis); }
+  .iqcol p { width: 100%; margin: 6px 0 0; font-size: 13.5px; color: var(--ink-2); }
+  .edgrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; padding: 18px 20px 6px; }
+  .edgrid .grp { border: 1px dashed var(--axis); border-radius: 10px; padding: 10px 12px; }
+  .edgrid h5 { margin: 0 0 8px; font-size: 14.5px; }
+  .edgrid .cells { display: flex; flex-wrap: wrap; gap: 2px; }
+  .edgrid .cells i { width: var(--sz); height: var(--sz); border-radius: 2px; display: block; }
+  .edgrid p { margin: 8px 0 0; font-size: 13px; color: var(--ink-2); }
+  .aovs { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 0 24px; padding: 0 20px; }
+  .aov h5 { margin: 10px 0 0; font-size: 14px; }
+  .aov table.t { margin: 8px 0 14px; font-size: 14px; } .aov table.t th, .aov table.t td { padding: 6px 8px; font-variant-numeric: tabular-nums; } .aov table.t td:not(:first-child) { white-space: nowrap; }
+  .lsq { padding: 14px 20px 0; max-width: 640px; margin: 0 auto; }
+  .lsq-t td { text-align: center; font-size: 20px; font-weight: 600; }
+  .lsq-t th { text-align: center; font-size: 14px; vertical-align: middle; }
+  @media (max-width: 860px) { .iqgrid, .edgrid { grid-template-columns: 1fr; padding: 14px 12px 4px; } .aovs { padding: 0 12px; } .iqcol span { width: 26px; height: 26px; } }
+</style>
+</head>
+<body data-lesson="8">
+<div class="layout">
+<nav class="sidebar" aria-label="Cours"></nav>
+<main>
+<div class="prose">
+
+<p class="eyebrow">Cours 8</p>
+<h1>Plans en blocs aléatoires</h1>
+<p class="lede">Lorsque les unités expérimentales sont hétérogènes, comment regrouper celles qui se ressemblent pour retirer une source de variation connue de l’erreur, et quand ce regroupement augmente-t-il vraiment la puissance d’un test?</p>
+
+<div class="box key">
+  <span class="tag">Objectifs</span>
+  <ul>
+    <li>Comprendre la technique du blocage dans un contexte de contrôle expérimental de l’erreur, ainsi que ses avantages et ses inconvénients.</li>
+    <li>Comprendre l’analyse des plans qui utilisent la technique du blocage et les postulats de ces analyses.</li>
+    <li>Comprendre quand et pourquoi le blocage peut augmenter ou diminuer la puissance statistique d’un test.</li>
+    <li>Pouvoir effectuer une analyse de la variance dans le contexte d’un plan en blocs aléatoires complet ou généralisé.</li>
+  </ul>
+</div>
+
+<details class="box">
+  <summary><b>Concepts clés de ce cours</b></summary>
+  <ul class="chips" style="margin-top:12px">
+    <li>Variable nuisible</li><li>Variance non expliquée</li><li>Fixer une variable</li><li>Bloquer une variable</li><li>Blocage : comment, quand et quoi bloquer</li><li>Plan en blocs complètement aléatoires complet (PBCC)</li><li>Plan en carré latin (PCL)</li><li>Plan factoriel en blocs complètement aléatoires (PFBCC)</li><li>Plan en blocs aléatoires généralisé (PBG)</li><li>Plans à mesures répétées (lien avec le blocage)</li><li>Postulat de sphéricité</li><li>Postulat d’additivité</li><li>Avantages et inconvénients des plans en blocs</li><li>Blocage post hoc</li><li>ANOVA des PBCC, PCL, PFBCC et PBG : hypothèses nulles, postulats, degrés de liberté, contrastes, différences avec le plan complètement aléatoire</li>
+  </ul>
+</details>
+
+<blockquote class="quote">
+  Bloquez ce que vous pouvez, randomisez ce que vous ne pouvez pas bloquer.
+  <footer>George E. P. Box</footer>
+</blockquote>
+
+<!-- =================================================================== 1 -->
+<h2 id="revision" data-toc="1. Contrôle de l’erreur (révision)"><span class="n">1</span>Le contrôle expérimental de l’erreur (révision)</h2>
+
+<h3 id="types">Où se situent les plans en blocs?</h3>
+<p>On classe les plans d’expériences selon le nombre de facteurs manipulés et selon que les unités expérimentales sont homogènes ou regroupées en blocs. Ce cours porte sur la colonne des unités hétérogènes : les plans dans lesquels un ou deux facteurs nuisibles sont <em>bloqués</em>.</p>
+<div class="scroll-x">
+<table class="t sm">
+  <tr><th></th><th>Unités homogènes<br><small>aucun facteur bloqué</small></th><th>Unités hétérogènes<br><small>un facteur bloqué</small></th><th>Unités hétérogènes<br><small>deux facteurs bloqués</small></th></tr>
+  <tr><th>Un seul facteur</th><td>Expérience comparative simple (cours 2)<br>Plans complètement aléatoires (cours 4 et 5)</td><td><b>Plans en blocs aléatoires (cours 8)</b><br>Plans croisés et à mesures répétées (cours 9)</td><td><b>Plans en carrés latins (cours 8)</b></td></tr>
+  <tr><th>Plusieurs facteurs</th><td>Plans factoriels complètement aléatoires (cours 6 et 7)</td><td colspan="2"><b>Plans factoriels en blocs aléatoires (cours 8)</b><br>Plans factoriels à mesures répétées et plans mixtes (cours 10)</td></tr>
+</table>
+</div>
+<p class="small">Lorsque les unités sont hétérogènes sur une variable qu’on ne peut que mesurer, on recourt plutôt au contrôle statistique (analyse de covariance, cours 11). Pour d’autres types de plans, voir Lawson (2014) ou Kirk (2012).</p>
+
+<h3 id="heterogeneite">L’hétérogénéité des unités expérimentales</h3>
+<p>La recherche avec des êtres humains est compliquée par deux faits : les personnes diffèrent entre elles, et le contexte d’une manipulation peut varier considérablement (lieu, moment de l’année ou de la journée, personne qui fait passer l’expérience, etc.). Ces différences sont des <span class="k k-red">variables nuisibles</span> : elles influencent la variable dépendante sans être attribuables à la manipulation.</p>
+
+<figure class="diagram">
+  <svg class="dg" viewBox="0 0 520 300" width="520" role="img" aria-label="Schéma : la variable indépendante X cause Y; une variable confondante U est liée à X et à Y; une variable nuisible N affecte Y">
+    <defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--ink-2)"/></marker></defs>
+    <circle class="node n-u" cx="200" cy="62" r="52"/><text class="big" x="200" y="58">U</text><text class="sm" x="200" y="77">Variable</text><text class="sm" x="200" y="91">confondante</text>
+    <circle class="node n-n" cx="430" cy="62" r="52"/><text class="big" x="430" y="58">N</text><text class="sm" x="430" y="77">Variable</text><text class="sm" x="430" y="91">nuisible</text>
+    <circle class="node n-x" cx="80" cy="232" r="56"/><text class="big" x="80" y="228">X</text><text class="sm" x="80" y="247">Variable</text><text class="sm" x="80" y="261">indépendante</text>
+    <circle class="node n-y" cx="430" cy="232" r="56"/><text class="big" x="430" y="228">Y</text><text class="sm" x="430" y="247">Variable</text><text class="sm" x="430" y="261">dépendante</text>
+    <path class="arrow" d="M144 232H360" marker-end="url(#ah)" style="stroke-width:5"/>
+    <path class="arrow" d="M168 106L118 180" marker-end="url(#ah)" style="stroke:var(--s2)"/>
+    <path class="arrow" d="M243 94L372 190" marker-end="url(#ah)" style="stroke:var(--s2)"/>
+    <path class="arrow" d="M430 118V166" marker-end="url(#ah)" style="stroke:var(--bad)"/>
+  </svg>
+</figure>
+
+<p>Ces différences contribuent à la variance non expliquée par la manipulation. Or, toutes les statistiques de test que nous utilisons comparent la variation expliquée par le modèle à la variation non expliquée :</p>
+<div class="math-block">$$\text{Statistique de test } (F, t, \text{etc.}) = \frac{\text{Variation expliquée par le modèle}}{\text{Variation non expliquée (erreur)}}$$</div>
+<p>Plus le terme d’erreur est grand, plus les effets de la manipulation sont atténués et plus la puissance du plan diminue. Réduire l’erreur due aux variables nuisibles connues est donc un moyen direct d’augmenter la puissance.</p>
+
+<h3 id="techniques">Les techniques de contrôle des variables nuisibles</h3>
+<div class="scroll-x">
+<table class="t">
+  <tr><th>Variable nuisible</th><th>Connue</th><th>Inconnue</th></tr>
+  <tr><th>Contrôlable</th><td>Fixer la variable<br><b>Bloquer la variable</b> <i>(plans en blocs)</i></td><td rowspan="2" style="vertical-align:middle">Randomisation <i>(plans complètement aléatoires)</i><br>Répétition</td></tr>
+  <tr><th>Incontrôlable</th><td>Mesurer la variable<br><i>(contrôle statistique)</i></td></tr>
+</table>
+</div>
+<p>Lorsqu’une variable nuisible est connue et contrôlable, deux stratégies s’offrent à nous :</p>
+<ul>
+  <li><b>fixer la variable</b>, c’est-à-dire la garder constante (par exemple, ne recruter que des personnes d’un même groupe d’âge). Sa contribution à l’erreur disparaît, mais les résultats ne peuvent être généralisés qu’au niveau retenu : la validité externe diminue;</li>
+  <li><b>bloquer la variable</b> : conserver sa variabilité, mais l’organiser de façon à pouvoir la retirer de l’erreur dans l’analyse.</li>
+</ul>
+
+<h4 id="fixer">Fixer une variable peut avoir des conséquences importantes <span class="badge">Hors examen</span></h4>
+<p>Fixer une variable restreint la population à laquelle on peut généraliser, et ce choix n’est pas sans conséquence. Les femmes et les animaux femelles ont longtemps été sous-représentés, voire exclus, dans plusieurs types de recherche, souvent pour réduire la variabilité. Criado Perez (2019) documente les conséquences de ces données manquantes : des médicaments moins efficaces ou mal dosés, des diagnostics moins précis, et même un risque plus élevé de blessures graves dans les accidents automobiles, les mannequins d’essai ayant longtemps été conçus d’après un corps masculin.</p>
+
+<h3 id="blocage">Le blocage : la technique</h3>
+<p>Pour s’assurer que certaines variables nuisibles connues sont distribuées de façon équilibrée entre les conditions, on peut utiliser la technique du <b>blocage</b> :</p>
+<ul>
+  <li>on forme des <b>blocs</b> d’unités expérimentales similaires sur la variable bloquée;</li>
+  <li>on assigne aléatoirement les conditions <em>à l’intérieur de chaque bloc</em>, ce qui garantit une distribution similaire de la variable bloquée dans toutes les conditions;</li>
+  <li>dans l’analyse, la variance expliquée par la variable bloquée est retirée de la variance d’erreur, ce qui augmente la précision et la puissance du test.</li>
+</ul>
+<p>La façon dont le blocage est effectué mène à différents plans d’expériences. Si chaque condition apparaît exactement une fois par bloc, on obtient un <b>plan en blocs complètement aléatoires complet</b>. Si chaque condition apparaît plusieurs fois par bloc, on obtient un <b>plan en blocs aléatoires généralisé</b>.</p>
+
+<p class="bk-title">Plan en blocs complètement aléatoires complet <small>(sans répétition dans les blocs)</small></p>
+<div class="bk" role="img" aria-label="Quatre blocs contenant chacun les conditions 1, 2 et 3 une seule fois, dans un ordre aléatoire">
+  <div class="b"><h6>Bloc 1</h6><span class="c1">Cond. 1</span><span class="c1">Cond. 2</span><span class="c1">Cond. 3</span></div>
+  <div class="b"><h6>Bloc 2</h6><span class="c2">Cond. 2</span><span class="c2">Cond. 1</span><span class="c2">Cond. 3</span></div>
+  <div class="b"><h6>Bloc 3</h6><span class="c3">Cond. 3</span><span class="c3">Cond. 2</span><span class="c3">Cond. 1</span></div>
+  <div class="b"><h6>Bloc 4</h6><span class="c4">Cond. 1</span><span class="c4">Cond. 2</span><span class="c4">Cond. 3</span></div>
+</div>
+<p class="bk-title">Plan en blocs aléatoires généralisé <small>(avec répétition dans les blocs)</small></p>
+<div class="bk" role="img" aria-label="Quatre blocs contenant chacun les conditions 1, 2 et 3 quatre fois, dans un ordre aléatoire">
+  <div class="b wide4" style="width:150px"><h6>Bloc 1</h6><span class="c1">2</span><span class="c1">3</span><span class="c1">1</span><span class="c1" style="border-right-width:1px">2</span><span class="c1">1</span><span class="c1">1</span><span class="c1">3</span><span class="c1" style="border-right-width:1px">3</span><span class="c1">3</span><span class="c1">1</span><span class="c1">2</span><span class="c1" style="border-right-width:1px">2</span></div>
+  <div class="b wide4" style="width:150px"><h6>Bloc 2</h6><span class="c2">1</span><span class="c2">2</span><span class="c2">3</span><span class="c2" style="border-right-width:1px">3</span><span class="c2">1</span><span class="c2">2</span><span class="c2">1</span><span class="c2" style="border-right-width:1px">2</span><span class="c2">3</span><span class="c2">3</span><span class="c2">1</span><span class="c2" style="border-right-width:1px">2</span></div>
+  <div class="b wide4" style="width:150px"><h6>Bloc 3</h6><span class="c3">2</span><span class="c3">1</span><span class="c3">3</span><span class="c3" style="border-right-width:1px">2</span><span class="c3">3</span><span class="c3">3</span><span class="c3">1</span><span class="c3" style="border-right-width:1px">1</span><span class="c3">1</span><span class="c3">2</span><span class="c3">2</span><span class="c3" style="border-right-width:1px">3</span></div>
+  <div class="b wide4" style="width:150px"><h6>Bloc 4</h6><span class="c4">3</span><span class="c4">1</span><span class="c4">1</span><span class="c4" style="border-right-width:1px">3</span><span class="c4">3</span><span class="c4">1</span><span class="c4">2</span><span class="c4" style="border-right-width:1px">2</span><span class="c4">2</span><span class="c4">2</span><span class="c4">1</span><span class="c4" style="border-right-width:1px">3</span></div>
+</div>
+<p class="bk-cap">Dans le plan généralisé, chaque condition (1, 2, 3) apparaît quatre fois dans chaque bloc.</p>
+
+<!-- =================================================================== 2 -->
+<h2 id="pbcc" data-toc="2. Le plan en blocs complet (PBCC)"><span class="n">2</span>Le plan en blocs complètement aléatoires complet</h2>
+
+<h3 id="structure">Structure</h3>
+<p>Un plan en blocs complètement aléatoires complet (PBCC) comprend :</p>
+<ul>
+  <li>un facteur manipulé à <i>k</i> niveaux (\(i = 1, 2, \dots, k\));</li>
+  <li><i>b</i> blocs d’unités expérimentales (\(j = 1, 2, \dots, b\)) qui partagent une caractéristique influençant la variable dépendante, ce qui les rend plus semblables entre elles qu’aux unités des autres blocs;</li>
+  <li>une assignation aléatoire des <i>k</i> niveaux dans chacun des blocs, chaque niveau apparaissant <b>exactement une fois par bloc</b>. Chaque bloc contient donc <i>k</i> unités, et le plan en compte \(N = k \times b\).</li>
+</ul>
+<p>On suppose l’<b>absence d’interaction bloc × facteur</b> : l’effet de la manipulation est le même dans tous les blocs (postulat d’additivité, section 3). Si certains blocs ne contiennent pas tous les <i>k</i> niveaux, le plan est dit <em>incomplet</em> (plan en blocs aléatoires incomplet); nous ne traiterons pas ce cas.</p>
+
+<div class="bk" role="img" aria-label="Quatre blocs de trois unités; dans chaque bloc, les niveaux j = 1, 2, 3 sont assignés aléatoirement aux unités">
+  <div class="b"><h6>Bloc 1</h6><span class="c1">Unité 1 : <i>i</i> = 2</span><span class="c1">Unité 2 : <i>i</i> = 1</span><span class="c1">Unité 3 : <i>i</i> = 3</span></div>
+  <div class="b"><h6>Bloc 2</h6><span class="c2">Unité 4 : <i>i</i> = 1</span><span class="c2">Unité 5 : <i>i</i> = 3</span><span class="c2">Unité 6 : <i>i</i> = 2</span></div>
+  <div class="b"><h6>Bloc 3</h6><span class="c3">Unité 7 : <i>i</i> = 3</span><span class="c3">Unité 8 : <i>i</i> = 1</span><span class="c3">Unité 9 : <i>i</i> = 2</span></div>
+  <div class="b"><h6>Bloc 4</h6><span class="c4">Unité 10 : <i>i</i> = 1</span><span class="c4">Unité 11 : <i>i</i> = 2</span><span class="c4">Unité 12 : <i>i</i> = 3</span></div>
+</div>
+<p class="bk-cap">PBCC avec <i>k</i> = 3 niveaux et <i>b</i> = 4 blocs (<i>N</i> = 12).</p>
+
+<h3 id="ex-tomates">Exemple 1 : les champs de tomates</h3>
+<p>Le plan en blocs complètement aléatoires a été développé en agriculture et il reste très utilisé en agriculture, en écologie et en production industrielle. Dans ce contexte, le bloc est souvent une caractéristique spatiale de l’environnement (différents champs, différentes zones d’une forêt, etc.), et on assigne les niveaux du facteur à l’intérieur de chacune de ces zones.</p>
+<p><i>Nous voulons comparer la productivité de trois variétés de plants de tomates (facteur Variété : A, B, C). Nous disposons de trois champs de taille égale, chacun pouvant être divisé en trois parcelles.</i> Trois façons d’assigner les variétés sont possibles :</p>
+<div class="scroll-x">
+<table class="t sm c">
+  <tr><th>Stratégie</th><th>Champ 1</th><th>Champ 2</th><th>Champ 3</th><th>Problème ou avantage</th></tr>
+  <tr><th>Une variété par champ, assignée aléatoirement</th><td>B · B · B</td><td>A · A · A</td><td>C · C · C</td><td style="text-align:left">La variété est complètement confondue avec le champ.</td></tr>
+  <tr><th>Assignation aléatoire des variétés aux 9 parcelles</th><td>C · C · A</td><td>B · A · C</td><td>A · B · B</td><td style="text-align:left">Valide, mais les variétés peuvent être mal réparties entre les champs, et la variation entre champs reste dans l’erreur.</td></tr>
+  <tr><th>Assignation aléatoire en blocs (bloc = champ)</th><td>A · B · C</td><td>B · A · C</td><td>C · B · A</td><td style="text-align:left">Chaque variété est présente une fois par champ; la variation due au champ peut être retirée de l’erreur.</td></tr>
+</table>
+</div>
+<p>Cette dernière approche retire la variation due à la variable « champ » du terme d’erreur, ce qui augmente la précision de l’estimation de l’effet du facteur.</p>
+
+<h3 id="ex-rats">Exemple 2 : les portées de rats</h3>
+<div class="exo">
+  <span class="tag">Exercice · discussion</span>
+  <p>Nous voulons tester l’effet de quatre médicaments (facteur Médicament : A, B, C, D) sur la fréquence des tremblements chez des rats servant de modèles animaux de la maladie de Parkinson. Nous disposons de 24 rats provenant de 6 portées différentes (4 rats par portée).</p>
+  <ol>
+    <li>Comment organiseriez-vous cette expérience? Quel est le facteur, quelle est la variable de blocage, et que valent <i>k</i> et <i>b</i>?
+      <details class="sol"><summary>solution</summary><div>
+        <p>Les rats d’une même portée partagent leur bagage génétique et leur environnement précoce : la portée est une variable de blocage naturelle. Le facteur Médicament a \(k = 4\) niveaux et il y a \(b = 6\) blocs. Dans chaque portée, on assigne aléatoirement les quatre médicaments aux quatre rats, par exemple :</p>
+        <div class="scroll-x"><table class="t sm c">
+          <tr><th>Portée 1</th><th>Portée 2</th><th>Portée 3</th><th>Portée 4</th><th>Portée 5</th><th>Portée 6</th></tr>
+          <tr><td>A</td><td>C</td><td>D</td><td>D</td><td>A</td><td>C</td></tr>
+          <tr><td>C</td><td>D</td><td>B</td><td>C</td><td>D</td><td>D</td></tr>
+          <tr><td>B</td><td>B</td><td>A</td><td>A</td><td>C</td><td>B</td></tr>
+          <tr><td>D</td><td>A</td><td>C</td><td>B</td><td>B</td><td>A</td></tr>
+        </table></div>
+      </div></details></li>
+  </ol>
+</div>
+
+<h3 id="ex-qi">Exemple 3 : les méthodes de mémorisation</h3>
+<p><i>Nous voulons tester l’effet de trois méthodes de mémorisation (facteur Méthode : A, B, C) d’une liste de mots sur le nombre de mots retenus. Nous recrutons 30 personnes et nous mesurons d’abord leur intelligence (QI). Nous ordonnons ces 30 personnes selon leur QI et assignons aléatoirement les trois méthodes d’abord aux 3 personnes dont le QI est le plus faible, ensuite aux 3 suivantes, et ainsi de suite.</i></p>
+<p>On obtient \(b = 10\) blocs de \(k = 3\) personnes (rang QI de 1 à 10). La simulation compare cette assignation en blocs à une assignation complètement aléatoire des 30 personnes aux trois méthodes.</p>
+</div>
+
+<div class="wide" id="d-assign8" data-num="1" data-title="Assignation des méthodes avec ou sans blocage sur le QI"></div>
+
+<div class="prose">
+<div class="exo">
+  <span class="tag">Exercice</span>
+  <ol>
+    <li>En mode « Sans blocage », réassignez plusieurs fois. Quel pourrait être un désavantage de faire l’expérience sans blocage?
+      <details class="sol"><summary>solution</summary><div><p>La distribution du QI peut différer d’une méthode à l’autre : il est fréquent qu’un groupe ait un rang QI moyen nettement supérieur à celui d’un autre. Comme le QI influence la mémorisation, ce déséquilibre fortuit peut gonfler ou masquer l’effet de la méthode, et, dans tous les cas, la variation due au QI reste dans le terme d’erreur. En mode « En blocs », les trois groupes ont toujours exactement la même distribution de rangs.</p></div></details></li>
+    <li>Quelle difficulté pourrait-on rencontrer lors de la création des blocs dans cet exemple?
+      <details class="sol"><summary>solution</summary><div><p>Le QI est une variable continue : le découpage en blocs de trois personnes est arbitraire, et plusieurs personnes peuvent avoir un QI identique ou très semblable, de sorte que des blocs voisins diffèrent très peu. Il faut aussi mesurer le QI de tout le monde <em>avant</em> l’expérience. On pourrait plutôt former quelques grandes catégories de QI et utiliser un plan en blocs aléatoires généralisé (section 7), ou traiter le QI comme une covariable dans un plan complètement aléatoire (analyse de covariance, cours 11).</p></div></details></li>
+    <li>Quelle est la relation entre le nombre d’unités expérimentales dans chaque condition et le nombre de blocs?
+      <details class="sol"><summary>solution</summary><div><p>Dans un PBCC, chaque condition apparaît une fois par bloc : il y a donc autant d’unités par condition que de blocs (ici, 10), et le nombre total d’unités est \(N = k \times b = 3 \times 10 = 30\). Dans un plan factoriel en blocs, <i>k</i> est remplacé par le nombre de combinaisons de niveaux.</p></div></details></li>
+  </ol>
+</div>
+
+<h3 id="quoi">Exemples de variables de blocage</h3>
+<div class="cols">
+  <div class="box"><h4>Agriculture</h4><ul><li>Type de sol</li><li>Pente ou élévation du terrain</li><li>Proximité des arbres ou des bâtiments</li></ul></div>
+  <div class="box"><h4>Production industrielle</h4><ul><li>Ligne ou machine de production</li><li>Usine</li><li>Lot de matières premières</li></ul></div>
+  <div class="box"><h4>Biomédical</h4><ul><li>Service ou unité hospitalière</li><li>Moment de la journée du traitement</li><li>Groupe d’âge des patientes et patients</li><li>Gravité de la maladie</li><li>Cage ou portée des animaux</li></ul></div>
+  <div class="box"><h4>Éducation</h4><ul><li>Période de cours</li><li>Enseignante ou enseignant</li><li>Niveau scolaire</li><li>Bâtiment ou établissement</li></ul></div>
+  <div class="box"><h4>Psychologie</h4><ul><li>Expérimentatrice ou expérimentateur</li><li>Prise de médicaments</li><li>Salle ou lieu de test</li><li><b>Les personnes elles-mêmes</b></li></ul></div>
+</div>
+
+<h3 id="mr">Le cas des mesures répétées</h3>
+<p>Lorsque le bloc est l’unité expérimentale elle-même, ou un ensemble d’unités appariées, le PBCC devient un plan à mesures répétées :</p>
+<ul>
+  <li>avec des <b>mesures répétées</b>, chaque personne reçoit toutes les conditions, dans un ordre aléatoire : chaque personne est un bloc;</li>
+  <li>avec l’<b>appariement</b>, on forme des paires (ou des triplets, etc.) de personnes très semblables et chaque membre de la paire reçoit une condition différente : chaque paire est un bloc.</li>
+</ul>
+<div class="bk" role="img" aria-label="Mesures répétées : chaque participant reçoit les trois conditions dans un ordre aléatoire aux temps 1, 2 et 3">
+  <div class="b"><h6>Participant·e 1</h6><span class="c1">Temps 1 : Cond. 2</span><span class="c1">Temps 2 : Cond. 3</span><span class="c1">Temps 3 : Cond. 1</span></div>
+  <div class="b"><h6>Participant·e 2</h6><span class="c2">Temps 1 : Cond. 2</span><span class="c2">Temps 2 : Cond. 3</span><span class="c2">Temps 3 : Cond. 1</span></div>
+  <div class="b"><h6>Participant·e 3</h6><span class="c3">Temps 1 : Cond. 1</span><span class="c3">Temps 2 : Cond. 2</span><span class="c3">Temps 3 : Cond. 3</span></div>
+  <div class="b"><h6>Participant·e 4</h6><span class="c4">Temps 1 : Cond. 2</span><span class="c4">Temps 2 : Cond. 1</span><span class="c4">Temps 3 : Cond. 3</span></div>
+</div>
+<p class="bk-cap">Mesures répétées : chaque personne est un bloc.</p>
+<div class="bk" role="img" aria-label="Appariement : dans chaque paire, les deux personnes reçoivent chacune une condition différente">
+  <div class="b"><h6>Paire 1</h6><span class="c1">Personne 1 : Cond. 1</span><span class="c1">Personne 2 : Cond. 2</span></div>
+  <div class="b"><h6>Paire 2</h6><span class="c2">Personne 1 : Cond. 1</span><span class="c2">Personne 2 : Cond. 2</span></div>
+  <div class="b"><h6>Paire 3</h6><span class="c3">Personne 1 : Cond. 2</span><span class="c3">Personne 2 : Cond. 1</span></div>
+  <div class="b"><h6>Paire 4</h6><span class="c4">Personne 1 : Cond. 2</span><span class="c4">Personne 2 : Cond. 1</span></div>
+</div>
+<p class="bk-cap">Appariement : chaque paire d’unités semblables est un bloc.</p>
+<p>Les plans à mesures répétées sont très utilisés en psychologie, parce qu’ils permettent de contrôler les différences entre les personnes. Étant donné leur importance, et les postulats particuliers qu’ils soulèvent, ils seront traités dans un cours distinct (cours 9).</p>
+
+<!-- =================================================================== 3 -->
+<h2 id="anova" data-toc="3. Modèle et ANOVA du PBCC"><span class="n">3</span>Le modèle et l’analyse de la variance du PBCC</h2>
+
+<h3 id="modele">Le modèle des effets</h3>
+<div class="math-block">$$Y_{ij} = \mu_{\cdot\cdot} + \alpha_i + \pi_j + \varepsilon_{ij}$$</div>
+<p>L’observation \(Y_{ij}\), où <i>i</i> représente le niveau du facteur et <i>j</i> le bloc, est prédite par :</p>
+<dl class="terms">
+  <dt>\(\mu_{\cdot\cdot}\) : la grande moyenne</dt><dd>la moyenne de toutes les populations de traitement;</dd>
+  <dt>\(\alpha_i = \mu_{i\cdot} - \mu_{\cdot\cdot}\) : l’effet du facteur</dt><dd>par exemple, l’effet de la méthode de mémorisation;</dd>
+  <dt>\(\pi_j = \mu_{\cdot j} - \mu_{\cdot\cdot}\) : l’effet du bloc</dt><dd>par exemple, l’effet du rang QI;</dd>
+  <dt>\(\varepsilon_{ij}\) : l’erreur</dt><dd>des erreurs indépendantes et normalement distribuées, de moyenne 0 et de variance \(\sigma^2_\varepsilon\) identique dans toutes les populations.</dd>
+</dl>
+<p>Le modèle ne contient <b>pas de terme d’interaction</b> \((\alpha\pi)_{ij}\) : avec une seule observation par combinaison facteur × bloc, l’interaction ne peut pas être séparée de l’erreur.</p>
+
+<h3 id="hypotheses">Les hypothèses nulles</h3>
+<p>Deux effets omnibus peuvent être testés.</p>
+<div class="cols">
+  <div class="box">
+    <h4>Effet du facteur (α)</h4>
+    <p>\(H_0 : \mu_{1\cdot} = \mu_{2\cdot} = \dots = \mu_{k\cdot}\), ou \(\alpha_i = 0\) pour \(i = 1, \dots, k\)</p>
+    <p>\(H_1 : \mu_{i\cdot} \neq \mu_{i'\cdot}\) pour au moins une paire \(i, i'\), ou \(\alpha_i \neq 0\) pour au moins un <i>i</i></p>
+  </div>
+  <div class="box">
+    <h4>Effet du bloc (π)</h4>
+    <p>\(H_0 : \mu_{\cdot 1} = \mu_{\cdot 2} = \dots = \mu_{\cdot b}\), ou \(\pi_j = 0\) pour \(j = 1, \dots, b\)</p>
+    <p>\(H_1 : \mu_{\cdot j} \neq \mu_{\cdot j'}\) pour au moins une paire \(j, j'\), ou \(\pi_j \neq 0\) pour au moins un <i>j</i></p>
+  </div>
+</div>
+
+<h3 id="postulats">Les postulats</h3>
+<p>Les postulats habituels du modèle linéaire général s’appliquent :</p>
+<ul>
+  <li>erreurs normalement distribuées;</li>
+  <li>homogénéité des variances des erreurs;</li>
+  <li>indépendance des erreurs.</li>
+</ul>
+<p>Deux postulats s’ajoutent en raison du blocage :</p>
+<ul>
+  <li>l’<b>additivité</b> des effets (absence d’interaction bloc × facteur);</li>
+  <li>la <b>sphéricité</b>, généralement respectée lorsque les unités sont indépendantes, mais critique pour les mesures répétées.</li>
+</ul>
+
+<h4 id="additivite">L’additivité des effets</h4>
+<p>Le PBCC est équivalent à un plan factoriel facteur × bloc, mais avec une seule unité expérimentale par combinaison. Il n’est donc pas possible de tester l’interaction bloc × facteur avec un test <i>F</i> standard, et cette interaction est omise du modèle. Puisqu’elle n’est pas modélisée, toute interaction réelle se retrouve dans le terme d’erreur, qui est alors gonflé.</p>
+<ul>
+  <li>Pour que le modèle soit valide, il faut s’assurer de l’absence d’interaction bloc × facteur par l’inspection visuelle des données (profils parallèles) ou des résidus. On se base aussi sur la connaissance du phénomène.</li>
+  <li>Une transformation logarithmique peut restaurer l’additivité lorsque l’interaction est <em>multiplicative</em>, c’est-à-dire lorsque les effets sont proportionnels plutôt qu’additifs.</li>
+  <li>Un modèle plus complexe tenant compte de l’interaction peut aussi être utilisé (non abordé ici; voir Kirk, 2012, chapitre 8).</li>
+</ul>
+</div>
+
+<div class="wide" id="d-additif" data-num="2" data-title="Additivité, interaction et transformation logarithmique"></div>
+
+<div class="prose">
+<div class="exo">
+  <span class="tag">À explorer</span>
+  <ol>
+    <li>Comparez les profils (panneau A) dans les cas « Effets additifs » et « Interaction ». À quoi reconnaît-on l’additivité?
+      <details class="sol"><summary>solution</summary><div><p>Lorsque les effets sont additifs, les profils des médicaments sont parallèles : l’écart entre deux médicaments est le même dans toutes les portées, et les écarts au modèle additif (panneau B) sont tous nuls. Avec une interaction, l’ordre ou l’écart entre les médicaments change d’une portée à l’autre (ici, il s’inverse dans les portées 2 et 4), et ces écarts non nuls seraient comptés comme de l’erreur dans un PBCC.</p></div></details></li>
+    <li>Dans le cas « Effets multiplicatifs », l’effet des médicaments est-il le même dans chaque portée? Que se passe-t-il avec log(<i>Y</i>)?
+      <details class="sol"><summary>solution</summary><div><p>Non : l’ordre des médicaments est le même partout, mais les écarts sont proportionnels au niveau de la portée (énormes dans la portée 2, minuscules dans la portée 4). Comme \(\log(a \times b) = \log a + \log b\), la transformation logarithmique rend ces effets parfaitement additifs : les profils deviennent parallèles et l’interaction disparaît. Une transformation ne peut toutefois rien contre une interaction qui inverse l’ordre des conditions.</p></div></details></li>
+  </ol>
+</div>
+
+<h4 id="sphericite">La sphéricité</h4>
+<p>L’analyse de la variance d’un plan en blocs sans répétition suppose que les <b>variances des différences</b> entre toutes les paires de niveaux du facteur sont égales. Si ce postulat n’est pas respecté, le test <i>F</i> est trop libéral : le taux d’erreurs de type I dépasse α.</p>
+<p>On le vérifie en calculant, pour chaque paire de niveaux, la différence entre les deux observations de chaque bloc, puis la variance de ces différences. Dans l’exemple fictif ci-dessous (trois variétés de tomates dans trois champs), les trois variances sont identiques : le postulat est respecté.</p>
+<div class="scroll-x">
+<table class="t sm c num">
+  <tr><th rowspan="2"></th><th colspan="3"><i>Y</i></th><th colspan="3">Différences</th></tr>
+  <tr><th>Var. A</th><th>Var. B</th><th>Var. C</th><th>A − B</th><th>A − C</th><th>B − C</th></tr>
+  <tr><th>Champ 1</th><td>5</td><td>11</td><td>20</td><td>−6</td><td>−15</td><td>−9</td></tr>
+  <tr><th>Champ 2</th><td>8</td><td>12</td><td>21</td><td>−4</td><td>−13</td><td>−9</td></tr>
+  <tr><th>Champ 3</th><td>3</td><td>9</td><td>16</td><td>−6</td><td>−13</td><td>−7</td></tr>
+  <tr><th colspan="4" style="text-align:right">Variance des différences</th><td>1.33</td><td>1.33</td><td>1.33</td></tr>
+</table>
+</div>
+<ul>
+  <li>Lorsque le facteur n’a que deux niveaux, le postulat est toujours respecté : il n’y a qu’une paire, donc une seule variance.</li>
+  <li>Le postulat est généralement respecté lorsque les niveaux du facteur sont <b>assignés aléatoirement à des unités indépendantes</b> dans chaque bloc. On ne le vérifie donc habituellement pas dans ce contexte.</li>
+  <li>Il est souvent violé dans les plans à mesures répétées, particulièrement lorsque les niveaux du facteur ne peuvent pas être assignés aléatoirement (par exemple, un facteur temporel, où les mesures rapprochées dans le temps sont plus corrélées que les mesures éloignées). Nous verrons sa vérification et les corrections possibles au cours 9.</li>
+</ul>
+
+<h3 id="tableau">Le tableau de l’analyse de la variance</h3>
+<div class="scroll-x">
+<table class="t sm">
+  <tr><th>Source</th><th>dl</th><th>Somme des carrés <span class="badge">Formule hors examen</span></th><th>Moyenne des carrés</th><th><i>F</i></th></tr>
+  <tr><td>Facteur</td><td>\(k - 1\)</td><td>\(SCM = b \sum_i (\bar{Y}_{i\cdot} - \bar{Y}_{\cdot\cdot})^2\)</td><td>\(MCM = \frac{SCM}{k-1}\)</td><td>\(\frac{MCM}{MCR}\)</td></tr>
+  <tr><td>Bloc</td><td>\(b - 1\)</td><td>\(SCB = k \sum_j (\bar{Y}_{\cdot j} - \bar{Y}_{\cdot\cdot})^2\)</td><td>\(MCB = \frac{SCB}{b-1}\)</td><td>\(\frac{MCB}{MCR}\)</td></tr>
+  <tr><td>Erreur</td><td>\((k-1)(b-1)\)</td><td>\(SCR = \sum_i \sum_j (Y_{ij} - \bar{Y}_{i\cdot} - \bar{Y}_{\cdot j} + \bar{Y}_{\cdot\cdot})^2\)</td><td>\(MCR = \frac{SCR}{(k-1)(b-1)}\)</td><td></td></tr>
+  <tr><th>Total</th><th>\(kb - 1 = N - 1\)</th><th>\(SCT = \sum_i \sum_j (Y_{ij} - \bar{Y}_{\cdot\cdot})^2\)</th><th></th><th></th></tr>
+</table>
+</div>
+<p>Comme d’habitude, pour un plan complet et équilibré : \(SCT = SCM + SCB + SCR\).</p>
+<p>Le résidu \(Y_{ij} - \bar{Y}_{i\cdot} - \bar{Y}_{\cdot j} + \bar{Y}_{\cdot\cdot}\) est ce qui reste de l’observation une fois retirés l’effet du facteur et celui du bloc. C’est exactement l’écart au modèle additif illustré à la simulation 2.</p>
+
+<h3 id="partition">La partition de la variance et des degrés de liberté</h3>
+<p>Reprenons l’exemple des méthodes de mémorisation : facteur Méthode à \(k = 3\) niveaux, bloc Rang QI avec \(b = 10\) blocs. Le blocage ne touche pas la somme des carrés du facteur : il <b>découpe le terme d’erreur</b> du plan complètement aléatoire en deux parties, la variation due aux blocs et l’erreur résiduelle.</p>
+<figure class="diagram">
+  <svg class="dg" viewBox="0 0 620 300" width="620" role="img" aria-label="Partition : SCT (29 dl) se divise en SCM (2 dl) et SCR (27 dl) dans le plan complètement aléatoire; dans le plan en blocs, la SCR de 27 dl se divise en SCB (9 dl) et SCR (18 dl)">
+    <defs><marker id="ah2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--ink-2)"/></marker></defs>
+    <rect x="230" y="8" width="160" height="52" rx="8" class="n-n" stroke-width="2"/><text x="310" y="30">SCT</text><text class="sm" x="310" y="48">dl = kb − 1 = 29</text>
+    <rect x="70" y="112" width="160" height="52" rx="8" class="n-x" stroke-width="2"/><text x="150" y="134">SCM</text><text class="sm" x="150" y="152">dl = k − 1 = 2</text>
+    <rect x="390" y="112" width="160" height="52" rx="8" class="n-u" stroke-width="2"/><text x="470" y="134">SCR (sans blocage)</text><text class="sm" x="470" y="152">dl = N − k = 27</text>
+    <rect x="70" y="232" width="160" height="52" rx="8" class="n-x" stroke-width="2"/><text x="150" y="254">SCM</text><text class="sm" x="150" y="272">dl = k − 1 = 2</text>
+    <rect x="300" y="232" width="150" height="52" rx="8" class="n-u" stroke-width="2"/><text x="375" y="254">SCB (blocs)</text><text class="sm" x="375" y="272">dl = b − 1 = 9</text>
+    <rect x="462" y="232" width="150" height="52" rx="8" class="n-u" stroke-width="2"/><text x="537" y="254">SCR (avec blocage)</text><text class="sm" x="537" y="272">dl = (k−1)(b−1) = 18</text>
+    <path class="arrow" d="M285 60L175 108" marker-end="url(#ah2)"/><path class="arrow" d="M335 60L445 108" marker-end="url(#ah2)"/>
+    <path class="arrow" d="M150 164V228" marker-end="url(#ah2)"/><path class="arrow" d="M450 164L395 228" marker-end="url(#ah2)"/><path class="arrow" d="M490 164L530 228" marker-end="url(#ah2)"/>
+  </svg>
+  <figcaption>Rangée du milieu : plan complètement aléatoire (sans tenir compte des blocs). Rangée du bas : plan en blocs complètement aléatoires.</figcaption>
+</figure>
+
+<h3 id="testF">Les tests <i>F</i></h3>
+<ul>
+  <li>Le <b>test <i>F</i> du facteur</b> (\(MCM/MCR\)) permet de déterminer s’il existe une différence significative entre au moins deux niveaux du facteur, une fois la variation due à la variable de blocage retirée de l’erreur.</li>
+  <li>On peut aussi faire un <b>test <i>F</i> sur l’effet de la variable de blocage</b> (\(MCB/MCR\)). Ce test est rarement intéressant : si la variable de blocage a été bien choisie, elle est nécessairement liée à la variable dépendante. Il permet toutefois de confirmer que le blocage a été efficace. Dans certains contextes (par exemple, les plans en blocs généralisés), le test du bloc peut être d’intérêt si la variable de blocage représente une caractéristique sur laquelle on souhaite généraliser. Les blocs n’étant pas assignés aléatoirement, ce test n’autorise toutefois pas d’inférence causale.</li>
+</ul>
+<p>La simulation suivante reprend l’exemple des méthodes de mémorisation. Elle analyse les mêmes données de deux façons : en ignorant les blocs (plan complètement aléatoire) et en les incluant (PBCC). Elle estime aussi la <b>puissance</b> de chaque analyse en répétant l’expérience 2000 fois.</p>
+</div>
+
+<div class="wide" id="d-pbcc" data-num="3" data-title="Analyse d’un plan en blocs complet, avec ou sans le bloc"></div>
+
+<div class="prose">
+<div class="exo">
+  <span class="tag">Exercice</span>
+  <ol>
+    <li>Réglez un faible effet de la méthode (par exemple 10, 11 et 12 mots) et un effet du bloc nul. Comparez les valeurs <i>F</i> et les puissances estimées avec et sans blocage. Quel test est le plus puissant? Pourquoi?
+      <details class="sol"><summary>solution</summary><div><p>Sans effet du bloc, les deux valeurs <i>F</i> sont en moyenne semblables, puisque l’erreur estimée a la même espérance (σ²) dans les deux analyses; d’une expérience à l’autre, l’une ou l’autre peut être plus élevée. L’analyse <b>sans</b> blocage est toutefois légèrement plus puissante : le blocage retire 9 degrés de liberté à l’erreur (18 au lieu de 27) sans la réduire, ce qui augmente la valeur critique (\(F_{0.95;\,2,18} = 3.55\) contre \(F_{0.95;\,2,27} = 3.35\)) et rend l’estimation de l’erreur moins précise. La différence de puissance est ici modeste.</p></div></details></li>
+    <li>Gardez le même effet de la méthode, mais réglez un effet du bloc important (par exemple 8). Quel test est le plus puissant? Pourquoi?
+      <details class="sol"><summary>solution</summary><div><p>L’analyse <b>avec</b> blocage est nettement plus puissante, et sa valeur <i>F</i> est presque toujours plus élevée. Sans blocage, la variation due au QI reste dans l’erreur et gonfle la <i>MCR</i>; avec le blocage, elle est retirée de l’erreur (comparez les résidus des deux analyses au panneau B). Cette réduction de l’erreur compense largement la perte de degrés de liberté.</p></div></details></li>
+    <li>Quelle est la relation entre la somme des carrés de l’erreur de l’analyse avec blocage et celle de l’analyse sans blocage? Vérifiez-la dans les tableaux.
+      <details class="sol"><summary>solution</summary><div><p>\(SCR_{\text{sans blocage}} = SCR_{\text{avec blocage}} + SCB\), et de même pour les degrés de liberté : \(27 = 18 + 9\). La somme des carrés du facteur est identique dans les deux analyses.</p></div></details></li>
+  </ol>
+</div>
+
+<h3 id="contrastes">Les contrastes et les comparaisons multiples</h3>
+<p>Les mêmes procédures que dans un plan complètement aléatoire (cours 5) peuvent être utilisées pour tester des contrastes planifiés ou des comparaisons post hoc entre les moyennes du facteur. Si les postulats de l’analyse de la variance sont respectés, on utilise le même terme d’erreur (\(MCR\), avec \((k-1)(b-1)\) degrés de liberté) que pour le test omnibus du facteur : il tient compte de la structure en blocs. Chaque moyenne du facteur repose sur \(n = b\) observations.</p>
+<div class="math-block">$$F_{\text{contraste}} = \frac{n\left(\sum_i c_i \bar{Y}_{i\cdot}\right)^2 / \sum_i c_i^2}{MCR} \qquad\qquad t_{\text{contraste}} = \frac{\sum_i c_i \bar{Y}_{i\cdot}}{\sqrt{MCR \sum_i \frac{c_i^2}{n}}}$$</div>
+<p>Pour la procédure de Tukey, on compare la statistique suivante à la valeur critique de l’étendue studentisée \(q_{\alpha;\,k,\,(k-1)(b-1)}\) :</p>
+<div class="math-block">$$q = \frac{\bar{Y}_{A\cdot} - \bar{Y}_{B\cdot}}{\sqrt{MCR / n}} \qquad (\bar{Y}_{A\cdot} > \bar{Y}_{B\cdot})$$</div>
+<p>Si le postulat de sphéricité n’est pas respecté, il faut plutôt utiliser un terme d’erreur propre aux niveaux comparés (cours 9).</p>
+
+<!-- =================================================================== 4 -->
+<h2 id="quand" data-toc="4. Quand et quoi bloquer?"><span class="n">4</span>Quand et quoi bloquer?</h2>
+<ul>
+  <li>Toute variable corrélée avec la variable dépendante peut servir de variable de blocage.</li>
+  <li>Pour respecter le postulat d’additivité, cette variable ne doit pas interagir avec le ou les facteurs. On se base habituellement sur la connaissance du phénomène pour supposer l’absence d’interaction bloc × facteur.</li>
+  <li>En <span class="k k-green">diminuant la variance résiduelle</span>, le blocage augmente la puissance du test <i>F</i>.</li>
+  <li>Toutefois, le blocage <span class="k k-red">diminue aussi le nombre de degrés de liberté du dénominateur</span>, de \(N - k\) à \((k-1)(b-1)\), ce qui diminue la puissance.</li>
+  <li>Pour que le plan en blocs soit plus efficace que le plan complètement aléatoire, la variable de blocage doit donc expliquer une proportion suffisante de la variance entre les observations.</li>
+  <li>Il est possible d’adapter le plan pour inclure plusieurs variables de blocage (sections 5 et 6).</li>
+</ul>
+<p>La simulation suivante calcule la puissance théorique des deux analyses selon la part de la variance attribuable aux blocs.</p>
+</div>
+
+<div class="wide" id="d-efficacite" data-num="4" data-title="Le blocage est-il rentable?"></div>
+
+<div class="prose">
+<div class="exo">
+  <span class="tag">Exercice</span>
+  <ol>
+    <li>Avec \(k = 3\) et \(b = 10\), à partir de quelle part de variance due aux blocs le plan en blocs devient-il plus puissant? Que se passe-t-il avec seulement 4 blocs?
+      <details class="sol"><summary>solution</summary><div><p>Avec 10 blocs, le seuil de rentabilité se situe autour de 5 à 6 % de la variance : au-delà, le gain de précision l’emporte sur la perte de 9 degrés de liberté. Avec 4 blocs, l’erreur n’a plus que 6 degrés de liberté, au lieu de 9 sans blocage; la perte relative est plus coûteuse et le seuil monte à environ 14 %. Le seuil dépend donc de <i>k</i> et de <i>b</i>, ainsi que, plus légèrement, de la taille de l’effet.</p></div></details></li>
+    <li>Avec beaucoup de blocs (par exemple 30), le blocage peut-il nuire beaucoup lorsque la variable de blocage n’explique rien?
+      <details class="sol"><summary>solution</summary><div><p>Très peu : lorsque l’erreur conserve beaucoup de degrés de liberté, la perte de puissance due aux degrés de liberté retirés est minime, alors que le gain est important dès que la variable de blocage explique une part appréciable de la variance. Le blocage est surtout risqué lorsque le nombre total d’observations est petit.</p></div></details></li>
+  </ol>
+</div>
+
+<!-- =================================================================== 5 -->
+<h2 id="pfbcc" data-toc="5. Plan factoriel en blocs (PFBCC)"><span class="n">5</span>Le plan factoriel en blocs complètement aléatoires</h2>
+
+<h3 id="pfbcc-structure">Structure et modèle</h3>
+<p>Le blocage peut aussi être utilisé dans un plan factoriel. On assigne alors aléatoirement les <b>combinaisons de niveaux</b> des facteurs au sein de chaque bloc, chaque combinaison apparaissant une fois par bloc. L’analyse de la variance est semblable à celle d’un plan factoriel complètement aléatoire, mais on ajoute la variable de blocage et on utilise une variance d’erreur résiduelle qui tient compte de la structure en blocs. Pour deux facteurs A et B :</p>
+<div class="math-block">$$Y_{ijk} = \mu_{\cdot\cdot\cdot} + \alpha_i + \beta_j + (\alpha\beta)_{ij} + \pi_k + \varepsilon_{ijk}$$</div>
+<p>où <i>i</i> indique le niveau du facteur A, <i>j</i> celui du facteur B et <i>k</i> le bloc. Comme dans le PBCC, les interactions entre les blocs et les facteurs sont supposées nulles.</p>
+
+<h3 id="pfbcc-exemple">Exemple</h3>
+<p><i>Nous voulons tester l’effet de trois méthodes de mémorisation (facteur Méthode : a₁, a₂, a₃) sur le nombre de mots retenus. Nous voulons aussi évaluer si l’effet de la méthode interagit avec le moment de la journée où le test est administré (facteur Moment : b₁, b₂). Nous recrutons 60 personnes et nous mesurons d’abord leur QI. Nous ordonnons ces 60 personnes selon leur QI et assignons aléatoirement les six combinaisons des facteurs d’abord aux 6 personnes dont le QI est le plus faible, ensuite aux 6 suivantes, et ainsi de suite.</i></p>
+<div class="bk" role="img" aria-label="Blocs de rang QI 1 à 10 contenant chacun les six combinaisons a1b1 à a3b2 dans un ordre aléatoire">
+  <div class="b"><h6>Rang QI 1</h6><span class="c1">a₁b₁</span><span class="c1">a₃b₂</span><span class="c1">a₂b₂</span><span class="c1">a₃b₁</span><span class="c1">a₁b₂</span><span class="c1">a₂b₁</span></div>
+  <div class="b"><h6>Rang QI 2</h6><span class="c2">a₃b₂</span><span class="c2">a₁b₁</span><span class="c2">a₂b₂</span><span class="c2">a₃b₁</span><span class="c2">a₁b₂</span><span class="c2">a₂b₁</span></div>
+  <div class="b"><h6>Rang QI 3</h6><span class="c3">a₃b₁</span><span class="c3">a₃b₂</span><span class="c3">a₂b₁</span><span class="c3">a₁b₂</span><span class="c3">a₂b₂</span><span class="c3">a₁b₁</span></div>
+  <div class="b"><h6>Rang QI 4</h6><span class="c4">a₂b₁</span><span class="c4">a₃b₁</span><span class="c4">a₂b₂</span><span class="c4">a₁b₂</span><span class="c4">a₃b₂</span><span class="c4">a₁b₁</span></div>
+  <div class="b" style="align-self:center"><h6>&nbsp;</h6><span style="border:0;background:none">…</span></div>
+  <div class="b"><h6>Rang QI 10</h6><span class="c1">a₃b₁</span><span class="c1">a₂b₁</span><span class="c1">a₁b₁</span><span class="c1">a₃b₂</span><span class="c1">a₂b₂</span><span class="c1">a₁b₂</span></div>
+</div>
+<p class="bk-cap">\(p = 3\) méthodes × \(q = 2\) moments = 6 combinaisons, assignées aléatoirement dans chacun des \(b = 10\) blocs (<i>N</i> = 60).</p>
+
+<h3 id="pfbcc-anova">L’analyse de la variance</h3>
+<p>Le facteur A a <i>p</i> niveaux, le facteur B en a <i>q</i>, et il y a <i>b</i> blocs. Comme pour le PBCC, le blocage découpe l’erreur du plan factoriel complètement aléatoire :</p>
+<div class="scroll-x">
+<table class="t sm">
+  <tr><th>Source</th><th>Plan factoriel complètement aléatoire</th><th>Plan factoriel en blocs complètement aléatoires</th></tr>
+  <tr><td>Facteur A (méthode)</td><td>\(p - 1 = 2\)</td><td>\(p - 1 = 2\)</td></tr>
+  <tr><td>Facteur B (moment)</td><td>\(q - 1 = 1\)</td><td>\(q - 1 = 1\)</td></tr>
+  <tr><td>Interaction A × B</td><td>\((p-1)(q-1) = 2\)</td><td>\((p-1)(q-1) = 2\)</td></tr>
+  <tr><td>Bloc (rang QI)</td><td>—</td><td>\(b - 1 = 9\)</td></tr>
+  <tr><td>Erreur</td><td>\(N - pq = 54\)</td><td>\((pq - 1)(b - 1) = 45\)</td></tr>
+  <tr><th>Total</th><th>\(N - 1 = 59\)</th><th>\(N - 1 = 59\)</th></tr>
+</table>
+</div>
+<div class="scroll-x">
+<table class="t sm">
+  <tr><th>Source</th><th>dl</th><th>Somme des carrés <span class="badge">Formule hors examen</span></th><th>Moyenne des carrés</th><th><i>F</i></th></tr>
+  <tr><td>Facteur A</td><td>\(p - 1\)</td><td>\(SCM_A = bq \sum_i (\bar{Y}_{i\cdot\cdot} - \bar{Y}_{\cdot\cdot\cdot})^2\)</td><td>\(SCM_A/(p-1)\)</td><td>\(MCM_A/MCR\)</td></tr>
+  <tr><td>Facteur B</td><td>\(q - 1\)</td><td>\(SCM_B = bp \sum_j (\bar{Y}_{\cdot j\cdot} - \bar{Y}_{\cdot\cdot\cdot})^2\)</td><td>\(SCM_B/(q-1)\)</td><td>\(MCM_B/MCR\)</td></tr>
+  <tr><td>A × B</td><td>\((p-1)(q-1)\)</td><td>\(SCM_{A \times B} = b \sum_i \sum_j (\bar{Y}_{ij\cdot} - \bar{Y}_{i\cdot\cdot} - \bar{Y}_{\cdot j\cdot} + \bar{Y}_{\cdot\cdot\cdot})^2\)</td><td>\(SCM_{A\times B}/[(p-1)(q-1)]\)</td><td>\(MCM_{A \times B}/MCR\)</td></tr>
+  <tr><td>Bloc</td><td>\(b - 1\)</td><td>\(SCB = pq \sum_k (\bar{Y}_{\cdot\cdot k} - \bar{Y}_{\cdot\cdot\cdot})^2\)</td><td>\(SCB/(b-1)\)</td><td>\(MCB/MCR\)</td></tr>
+  <tr><td>Erreur</td><td>\((pq-1)(b-1)\)</td><td>\(SCR = SCT - SCM_A - SCM_B - SCM_{A\times B} - SCB\)</td><td>\(SCR/[(pq-1)(b-1)]\)</td><td></td></tr>
+  <tr><th>Total</th><th>\(bpq - 1 = N - 1\)</th><th>\(SCT = \sum (Y_{ijk} - \bar{Y}_{\cdot\cdot\cdot})^2\)</th><th></th><th></th></tr>
+</table>
+</div>
+
+<!-- =================================================================== 6 -->
+<h2 id="latin" data-toc="6. Le plan en carré latin"><span class="n">6</span>Plusieurs variables de blocage : le plan en carré latin</h2>
+
+<h3 id="latin-structure">Structure</h3>
+<ul>
+  <li>Lorsqu’on souhaite contrôler simultanément deux variables de blocage, un <b>carré latin</b> permet de le faire efficacement tout en distinguant leurs effets respectifs.</li>
+  <li>Le carré latin organise les niveaux du facteur de façon à ce qu’ils soient équilibrés dans les niveaux des deux variables de blocage, l’une associée aux rangées, l’autre aux colonnes.</li>
+  <li>C’est une matrice \(k \times k\) dans laquelle chaque niveau apparaît exactement une fois par rangée et une fois par colonne. Le facteur et les deux variables de blocage doivent donc avoir le même nombre de niveaux, <i>k</i>.</li>
+  <li>Le plan est randomisé en tirant au hasard un carré parmi tous les carrés latins possibles de cette taille (voir <a href="https://mathworld.wolfram.com/LatinSquare.html">MathWorld</a>).</li>
+  <li>Le plan compte \(k^2\) unités expérimentales, une par cellule.</li>
+</ul>
+<div class="cols">
+<div>
+<p class="bk-title" style="margin-top:0">Facteur A (a₁, a₂, a₃), blocs B et C</p>
+<table class="t c" style="max-width:320px;margin:10px auto">
+  <tr><th></th><th>b₁</th><th>b₂</th><th>b₃</th></tr>
+  <tr><th>c₁</th><td>a₁</td><td>a₂</td><td>a₃</td></tr>
+  <tr><th>c₂</th><td>a₂</td><td>a₃</td><td>a₁</td></tr>
+  <tr><th>c₃</th><td>a₃</td><td>a₁</td><td>a₂</td></tr>
+</table>
+</div>
+<div>
+<p class="bk-title" style="margin-top:0">Exemple : quatre médicaments</p>
+<table class="t c" style="max-width:360px;margin:10px auto">
+  <tr><th>Santé / Âge</th><th>18-30</th><th>30-50</th><th>50-70</th><th>&gt; 70</th></tr>
+  <tr><th>1</th><td>A</td><td>B</td><td>C</td><td>D</td></tr>
+  <tr><th>2</th><td>B</td><td>C</td><td>D</td><td>A</td></tr>
+  <tr><th>3</th><td>C</td><td>D</td><td>A</td><td>B</td></tr>
+  <tr><th>4</th><td>D</td><td>A</td><td>B</td><td>C</td></tr>
+</table>
+</div>
+</div>
+<p><i>Nous désirons étudier l’effet de quatre médicaments sur les symptômes d’une maladie (facteur Médicament, 4 niveaux : A, B, C, D). Nous savons que le niveau de santé (bloc Santé, niveaux 1 à 4) et l’âge (bloc Âge : 18-30, 30-50, 50-70, plus de 70 ans) influencent les symptômes. Nous recrutons 16 personnes, une pour chaque combinaison de santé et d’âge, et le carré latin tiré au hasard détermine le médicament que reçoit chacune.</i></p>
+
+<h3 id="latin-anova">L’analyse de la variance</h3>
+<div class="math-block">$$Y_{ijk} = \mu_{\cdot\cdot\cdot} + \alpha_i + \pi_j + \phi_k + \varepsilon_{ijk}$$</div>
+<p>où \(\alpha_i\) est l’effet du facteur, \(\pi_j\) celui du bloc des colonnes et \(\phi_k\) celui du bloc des rangées. Avec \(k = 4\) (<i>N</i> = 16), chaque variable de blocage retire 3 degrés de liberté à l’erreur :</p>
+<div class="scroll-x">
+<table class="t sm">
+  <tr><th>Source</th><th>Plan complètement aléatoire</th><th>Plan en blocs (âge ou santé seulement)</th><th>Plan en carré latin (âge et santé)</th></tr>
+  <tr><td>Facteur (médicament)</td><td>\(k - 1 = 3\)</td><td>\(k - 1 = 3\)</td><td>\(k - 1 = 3\)</td></tr>
+  <tr><td>Bloc santé</td><td>—</td><td rowspan="2" style="vertical-align:middle">\(k - 1 = 3\)</td><td>\(k - 1 = 3\)</td></tr>
+  <tr><td>Bloc âge</td><td>—</td><td>\(k - 1 = 3\)</td></tr>
+  <tr><td>Erreur</td><td>\(N - k = 12\)</td><td>\((k-1)(k-1) = 9\)</td><td>\((k-1)(k-2) = 6\)</td></tr>
+  <tr><th>Total</th><th>\(N - 1 = 15\)</th><th>\(N - 1 = 15\)</th><th>\(N - 1 = 15\)</th></tr>
+</table>
+</div>
+<div class="scroll-x">
+<table class="t sm">
+  <tr><th>Source</th><th>dl</th><th>Somme des carrés <span class="badge">Formule hors examen</span></th><th>Moyenne des carrés</th><th><i>F</i></th></tr>
+  <tr><td>Facteur</td><td>\(k - 1\)</td><td>\(SCM = k \sum_i (\bar{Y}_{i\cdot\cdot} - \bar{Y}_{\cdot\cdot\cdot})^2\)</td><td>\(SCM/(k-1)\)</td><td>\(MCM/MCR\)</td></tr>
+  <tr><td>Bloc des colonnes</td><td>\(k - 1\)</td><td>\(SCB_{col} = k \sum_j (\bar{Y}_{\cdot j\cdot} - \bar{Y}_{\cdot\cdot\cdot})^2\)</td><td>\(SCB_{col}/(k-1)\)</td><td>\(MCB_{col}/MCR\)</td></tr>
+  <tr><td>Bloc des rangées</td><td>\(k - 1\)</td><td>\(SCB_{rang} = k \sum_k (\bar{Y}_{\cdot\cdot k} - \bar{Y}_{\cdot\cdot\cdot})^2\)</td><td>\(SCB_{rang}/(k-1)\)</td><td>\(MCB_{rang}/MCR\)</td></tr>
+  <tr><td>Erreur</td><td>\((k-1)(k-2)\)</td><td>\(SCR = \sum (Y_{ijk} - \bar{Y}_{i\cdot\cdot} - \bar{Y}_{\cdot j\cdot} - \bar{Y}_{\cdot\cdot k} + 2\bar{Y}_{\cdot\cdot\cdot})^2\)</td><td>\(SCR/[(k-1)(k-2)]\)</td><td></td></tr>
+  <tr><th>Total</th><th>\(k^2 - 1 = N - 1\)</th><th>\(SCT = \sum (Y_{ijk} - \bar{Y}_{\cdot\cdot\cdot})^2\)</th><th></th><th></th></tr>
+</table>
+</div>
+
+<h3 id="latin-limites">Limites et usage en psychologie</h3>
+<p>Le plan en carré latin est rarement utilisé tel quel en psychologie, car il est très contraignant :</p>
+<ul>
+  <li>il exige le même nombre de niveaux pour le facteur d’intérêt et pour les deux variables nuisibles;</li>
+  <li>il suppose l’absence d’interaction entre toutes les variables;</li>
+  <li>il laisse généralement peu de degrés de liberté au dénominateur, sauf si on répète le carré (plans en carrés latins répétés).</li>
+</ul>
+<p>La structure du carré latin est toutefois souvent utilisée en psychologie pour <b>contrôler les effets d’ordre dans une expérience à mesures répétées</b> : les rangées sont les participantes et participants, les colonnes, la position de chaque condition dans la séquence. Chaque condition apparaît ainsi une fois à chaque position. On utilise alors généralement un carré latin <b>équilibré</b>, dans lequel chaque condition précède immédiatement chacune des autres exactement une fois, ce qui contrôle aussi les effets de report d’une condition à la suivante.</p>
+</div>
+
+<div class="wide" id="d-carre" data-num="5" data-title="Tirer un carré latin, aléatoire ou équilibré"></div>
+
+<div class="prose">
+<div class="exo">
+  <span class="tag">À explorer</span>
+  <ol>
+    <li>Tirez plusieurs carrés latins aléatoires avec \(k = 4\), puis avec \(k = 6\). Chaque condition précède-t-elle toujours chacune des autres le même nombre de fois?
+      <details class="sol"><summary>solution</summary><div><p>Pas nécessairement. Le carré latin garantit que chaque condition occupe chaque position une fois, mais pas que les séquences soient équilibrées : certaines paires (par exemple A immédiatement suivie de B) peuvent apparaître deux ou trois fois et d’autres jamais. Avec \(k = 4\), environ un carré tiré au hasard sur trois est équilibré par chance; avec \(k = 6\), cela n’arrive presque jamais (environ 3 % des carrés produits par cette simulation), et avec un nombre impair de conditions, jamais. Si la condition B bénéficie d’être précédée par A, cet effet de report ne serait pas réparti équitablement. Le carré équilibré règle ce problème : chaque paire ordonnée apparaît exactement une fois.</p></div></details></li>
+    <li>Passez au carré équilibré avec \(k = 3\) puis \(k = 5\). Pourquoi faut-il alors deux fois plus de séquences?
+      <details class="sol"><summary>solution</summary><div><p>Avec un nombre impair de conditions, aucun carré \(k \times k\) ne peut équilibrer les paires ordonnées. On combine alors deux carrés (le second est l’image miroir du premier), soit 2<i>k</i> séquences, et chaque paire ordonnée apparaît exactement deux fois.</p></div></details></li>
+  </ol>
+</div>
+
+<!-- =================================================================== 7 -->
+<h2 id="pbg" data-toc="7. Le plan en blocs généralisé (PBG)"><span class="n">7</span>Le plan en blocs aléatoires généralisé</h2>
+
+<h3 id="pbg-structure">Structure</h3>
+<p>Le PBCC place chaque niveau du facteur exactement une fois par bloc; on augmente la taille de l’échantillon en ajoutant des blocs. Avec des participantes et participants humains, il peut être difficile de recruter un nombre suffisant de blocs homogènes. Il peut alors être utile de <b>répéter les niveaux du facteur</b> d’intérêt sur plusieurs unités expérimentales au sein d’un même bloc : on obtient un <b>plan en blocs aléatoires généralisé</b> (PBG).</p>
+<p>Ce plan permet d’assurer une représentation égale des caractéristiques bloquées dans chaque niveau du facteur et, puisque chaque combinaison facteur × bloc compte plusieurs unités, de tester statistiquement l’interaction bloc × facteur.</p>
+<p><i>Nous voulons tester l’effet de trois méthodes de mémorisation (facteur Méthode : A, B, C) d’une liste de mots sur le nombre de mots retenus. Nous savons que le niveau d’éducation (bloc Éducation : secondaire et moins, collégial, universitaire) influence les capacités de mémorisation. Nous recrutons le même nombre de personnes dans chacun de ces niveaux d’éducation et assignons aléatoirement les méthodes de mémorisation au sein de chacun de ces groupes.</i></p>
+<p>La simulation compare trois façons de contrôler l’erreur associée au niveau d’éducation.</p>
+</div>
+
+<div class="wide" id="d-pbg-assign" data-num="6" data-title="Fixer, randomiser ou bloquer le niveau d’éducation"></div>
+
+<div class="prose">
+<div class="exo">
+  <span class="tag">Exercice</span>
+  <ol>
+    <li>Nommez un avantage et un désavantage de fixer la variable Niveau d’éducation.
+      <details class="sol"><summary>solution</summary><div><p>Avantage : on élimine la variance associée à cette variable, ce qui réduit l’erreur. Désavantage : on perd beaucoup de validité externe, puisque les résultats ne peuvent être généralisés qu’aux personnes ayant ce niveau d’éducation.</p></div></details></li>
+    <li>Quel est un problème potentiel de l’assignation aléatoire? Le nombre d’unités expérimentales (<i>n</i>) influence-t-il ce problème?
+      <details class="sol"><summary>solution</summary><div><p>Les niveaux d’éducation peuvent être inégalement répartis entre les méthodes, voire absents d’une méthode. Le problème est surtout présent avec de petits échantillons : avec \(n = 9\), des écarts de 10 points de pourcentage ou plus sont très fréquents; avec \(n = 240\), ils deviennent rares. Même lorsque la répartition est équilibrée, la variation due à l’éducation reste dans l’erreur si on ne l’inclut pas dans l’analyse.</p></div></details></li>
+    <li>Avec le blocage, combien de personnes de chacun des trois niveaux d’éducation seront assignées à chaque méthode?
+      <details class="sol"><summary>solution</summary><div><p>\(n/3\) par méthode et par niveau d’éducation (par exemple, 3 personnes de chaque niveau dans chaque méthode lorsque \(n = 9\)).</p></div></details></li>
+  </ol>
+</div>
+
+<h3 id="pbg-modele">Le modèle des effets</h3>
+<ul>
+  <li>L’analyse d’un PBG est mathématiquement identique à celle d’un plan factoriel complètement aléatoire dans lequel l’un des facteurs est une variable de blocage. On peut analyser les effets principaux du facteur et du bloc, ainsi que leur interaction.</li>
+  <li>En psychologie, la variable de blocage est souvent une variable organismique ou de classification qui ne peut pas être manipulée (genre, âge, QI, diagnostic clinique, exposition à un trauma, etc.). Ces variables ne sont pas assignées aléatoirement, mais observées, ce qui limite l’inférence causale pour ces facteurs.</li>
+  <li>Ce qu’on appelle un plan factoriel dans la littérature est souvent, en fait, un plan en blocs généralisé.</li>
+</ul>
+<div class="math-block">$$Y_{ijr} = \mu_{\cdot\cdot} + \alpha_i + \pi_j + \underbrace{(\alpha\pi)_{ij}}_{\text{optionnel}} + \varepsilon_{ijr}$$</div>
+<p>L’observation de l’unité <i>r</i> (\(r = 1, \dots, n\)) qui reçoit le niveau <i>i</i> du facteur dans le bloc <i>j</i> est prédite par la grande moyenne, l’effet du facteur, l’effet du bloc, l’interaction bloc × facteur (optionnelle) et l’erreur (erreurs indépendantes et normalement distribuées, provenant de populations de variances égales).</p>
+
+<h3 id="pbg-interaction">Inclure ou non l’interaction?</h3>
+<ul>
+  <li>Si l’interaction facteur × bloc est sans intérêt et négligeable, on peut l’omettre du modèle, ce qui ajoute ses degrés de liberté à ceux du terme d’erreur.</li>
+  <li>Si elle est d’intérêt, ou si on sait qu’elle expliquera une part considérable de la variance, elle devrait être incluse.</li>
+  <li>Dans le doute, il est préférable de l’inclure : les conséquences d’une omission erronée (une interaction réelle qui gonfle l’erreur et qui passe inaperçue) sont beaucoup plus graves que celles d’une inclusion inutile (la perte de quelques degrés de liberté).</li>
+</ul>
+<p>Dans l’exemple, avec 240 personnes par niveau d’éducation (<i>N</i> = 720, \(p = 3\) méthodes, \(b = 3\) blocs) :</p>
+<div class="scroll-x">
+<table class="t sm">
+  <tr><th>Source</th><th>Plan complètement aléatoire</th><th>PBG avec interaction</th><th>PBG sans interaction</th></tr>
+  <tr><td>Facteur (méthode)</td><td>\(p - 1 = 2\)</td><td>\(p - 1 = 2\)</td><td>\(p - 1 = 2\)</td></tr>
+  <tr><td>Bloc (éducation)</td><td>—</td><td>\(b - 1 = 2\)</td><td>\(b - 1 = 2\)</td></tr>
+  <tr><td>Méthode × Bloc</td><td>—</td><td>\((p-1)(b-1) = 4\)</td><td>—</td></tr>
+  <tr><td>Erreur</td><td>\(N - p = 717\)</td><td>\(N - pb = 711\)</td><td>\(N - p - b + 1 = 715\)</td></tr>
+  <tr><th>Total</th><th>\(N - 1 = 719\)</th><th>\(N - 1 = 719\)</th><th>\(N - 1 = 719\)</th></tr>
+</table>
+</div>
+
+<h3 id="pbg-anova">Le tableau de l’analyse de la variance</h3>
+<p>Avec <i>n</i> unités par combinaison facteur × bloc (\(N = pbn\)) et le modèle avec interaction :</p>
+<div class="scroll-x">
+<table class="t sm">
+  <tr><th>Source</th><th>dl</th><th>Somme des carrés <span class="badge">Formule hors examen</span></th><th>Moyenne des carrés</th><th><i>F</i></th></tr>
+  <tr><td>Facteur A</td><td>\(p - 1\)</td><td>\(SCM_A = bn \sum_i (\bar{Y}_{i\cdot} - \bar{Y}_{\cdot\cdot})^2\)</td><td>\(SCM_A/(p-1)\)</td><td>\(MCM_A/MCR\)</td></tr>
+  <tr><td>Bloc</td><td>\(b - 1\)</td><td>\(SCB = pn \sum_j (\bar{Y}_{\cdot j} - \bar{Y}_{\cdot\cdot})^2\)</td><td>\(SCB/(b-1)\)</td><td>\(MCB/MCR\)</td></tr>
+  <tr><td>A × Bloc</td><td>\((p-1)(b-1)\)</td><td>\(SCM_{A\times B} = n \sum_i \sum_j (\bar{Y}_{ij} - \bar{Y}_{i\cdot} - \bar{Y}_{\cdot j} + \bar{Y}_{\cdot\cdot})^2\)</td><td>\(SCM_{A\times B}/[(p-1)(b-1)]\)</td><td>\(MCM_{A\times B}/MCR\)</td></tr>
+  <tr><td>Erreur</td><td>\(N - pb\)</td><td>\(SCR = \sum (Y_{ijr} - \bar{Y}_{ij})^2\)</td><td>\(SCR/(N - pb)\)</td><td></td></tr>
+  <tr><th>Total</th><th>\(N - 1\)</th><th>\(SCT = \sum (Y_{ijr} - \bar{Y}_{\cdot\cdot})^2\)</th><th></th><th></th></tr>
+</table>
+</div>
+<p>Sans l’interaction, sa somme des carrés et ses degrés de liberté sont ajoutés à l’erreur : \(SCR' = SCR + SCM_{A\times B}\), avec \(N - p - b + 1\) degrés de liberté.</p>
+</div>
+
+<div class="wide" id="d-pbg" data-num="7" data-title="Analyse d’un plan en blocs généralisé"></div>
+
+<div class="prose">
+<div class="exo">
+  <span class="tag">Exercice</span>
+  <ol>
+    <li>Réglez un faible effet de la méthode, un effet du bloc nul et aucune interaction. Comparez les valeurs <i>F</i> et les puissances avec et sans blocage.
+      <details class="sol"><summary>solution</summary><div><p>Comme pour le PBCC (simulation 3), les valeurs <i>F</i> sont semblables en moyenne et l’analyse sans blocage est très légèrement plus puissante, puisque le blocage retire des degrés de liberté à l’erreur sans la réduire. Ici, avec 90 observations, l’erreur conserve beaucoup de degrés de liberté (81 avec interaction, au lieu de 87) et la différence est presque imperceptible.</p></div></details></li>
+    <li>Réglez ensuite un effet du bloc important (par exemple 4). Que se passe-t-il?
+      <details class="sol"><summary>solution</summary><div><p>L’analyse avec blocage devient nettement plus puissante : la variation due à l’éducation est retirée de l’erreur, ce qui compense largement la perte de degrés de liberté.</p></div></details></li>
+    <li>Quelle est la relation entre la somme des carrés de l’erreur de l’analyse avec blocage et celle de l’analyse sans blocage?
+      <details class="sol"><summary>solution</summary><div><p>Avec le modèle avec interaction : \(SCR_{\text{sans blocage}} = SCR_{\text{avec blocage}} + SCB + SCM_{A\times B}\). Avec le modèle sans interaction : \(SCR_{\text{sans blocage}} = SCR_{\text{avec blocage}} + SCB\).</p></div></details></li>
+    <li>Outre la possibilité d’avoir plusieurs unités par bloc, quel est l’avantage du PBG par rapport au PBCC? Ajoutez une interaction et observez le taux de rejet de l’interaction, puis passez au modèle sans interaction.
+      <details class="sol"><summary>solution</summary><div><p>Le PBG permet de tester l’interaction facteur × bloc, donc de vérifier le postulat d’additivité plutôt que de le supposer, et d’étudier si l’effet de la manipulation varie selon la caractéristique bloquée. Lorsqu’une interaction réelle est omise du modèle, elle est versée dans l’erreur : la <i>MCR</i> augmente et le test de la méthode perd de la puissance.</p></div></details></li>
+  </ol>
+</div>
+
+<!-- =================================================================== 8 -->
+<h2 id="bilan" data-toc="8. Avantages, inconvénients et blocage post hoc"><span class="n">8</span>Avantages, inconvénients et blocage post hoc</h2>
+
+<div class="cols">
+  <div class="box">
+    <h4>Avantages des plans en blocs</h4>
+    <ul>
+      <li>Si la variable de blocage explique une proportion substantielle de la variance, le plan en blocs est plus puissant et améliore la précision de l’estimation de l’effet de la manipulation en réduisant la variance d’erreur. Le seuil de rentabilité dépend du nombre de blocs et de niveaux (simulation 4); la règle approximative souvent citée est de 10 à 15 % de la variance.</li>
+      <li>Le plan est flexible : il peut inclure plusieurs facteurs expérimentaux et plusieurs variables de blocage (par exemple, le carré latin avec deux variables de blocage), particulièrement dans sa forme généralisée, qui permet de tester les interactions.</li>
+      <li>L’analyse est relativement simple lorsque le plan est complet et équilibré, et elle utilise les mêmes procédures que pour un plan factoriel.</li>
+    </ul>
+  </div>
+  <div class="box">
+    <h4>Inconvénients des plans en blocs</h4>
+    <ul>
+      <li>Le blocage devient logistiquement complexe si le facteur possède de nombreux niveaux (avec 10 traitements, il faut 10 unités par bloc) ou si la variable de blocage ne se divise pas naturellement en catégories distinctes.</li>
+      <li>Le recrutement peut être plus difficile si la variable de blocage comporte des groupes moins accessibles (paires de jumeaux, personnes ayant un diagnostic rare, etc.).</li>
+      <li>Dans les plans non généralisés, le postulat d’additivité peut être difficile à satisfaire en psychologie.</li>
+      <li>Dans les plans non généralisés, une donnée manquante rend le plan incomplet et complique beaucoup l’analyse (imputation, modèles mixtes). Les plans généralisés sont plus robustes aux données manquantes.</li>
+      <li>Les résultats s’appliquent aux blocs inclus dans l’étude; la généralisation à d’autres populations peut être limitée si les blocs représentent des sous-groupes particuliers.</li>
+    </ul>
+  </div>
+</div>
+
+<h3 id="posthoc">Le blocage post hoc</h3>
+<p>Le blocage est une technique de contrôle de l’erreur qui devrait être <b>planifiée lors de la conception</b> de l’expérience. Il est parfois possible d’identifier et d’utiliser une variable de blocage pertinente <i>a posteriori</i>, une fois l’expérience terminée, mais cette approche comporte plusieurs problèmes :</p>
+<ul>
+  <li>les groupes seront souvent déséquilibrés, ce qui diminue la puissance et le gain potentiel du blocage;</li>
+  <li>ces analyses sont exploratoires et peuvent augmenter considérablement la probabilité d’une erreur de type I; leurs résultats devraient être confirmés par une autre expérience;</li>
+  <li>selon la nature de la variable, une analyse de covariance peut être plus pertinente (cours 11).</li>
+</ul>
+<div class="box warn">
+  <p>Le choix d’inclure une variable de blocage post hoc ne doit <b>jamais</b> être fondé sur l’effet de cet ajout sur la valeur <i>p</i> d’un test.</p>
+</div>
+
+<!-- =================================================================== 9 -->
+<h2 id="atelier" data-toc="9. Atelier pratique (SPSS)"><span class="n">9</span>Atelier pratique avec SPSS</h2>
+<p>Les exercices 1 et 2 sont tirés de Montgomery (2020); les données sont reproduites ci-dessous. Pour les saisir dans SPSS, utilisez le format « long » : une rangée par observation, avec une colonne pour la variable dépendante, une pour le facteur et une pour chaque variable de blocage.</p>
+
+<h3 id="ex1">Exercice 1 : plan en blocs complètement aléatoires</h3>
+<p class="small">Fichier de données du cours : <code>PSY-7000_cours7_atelier_pbca.sav</code></p>
+<p>Une entreprise fabrique des veines artificielles destinées à des greffes. Ces veines sont produites avec de la résine. Parfois, la greffe échoue en raison d’un défaut de fabrication. L’entreprise soupçonne que la pression utilisée sur la résine lors de la production (variable <code>pression</code>) influence le taux de succès des greffes (variable <code>taux_succes</code>). La résine provient d’un fournisseur externe et arrive en différents lots qui peuvent avoir des propriétés légèrement différentes (variable <code>lot</code>). L’entreprise décide d’étudier l’effet de la pression sur le taux de succès à l’aide d’un plan en blocs complètement aléatoires : chacune des quatre pressions est utilisée une fois avec chacun des six lots.</p>
+<div class="scroll-x">
+<table class="t sm c num">
+  <tr><th>Pression (psi)</th><th>Lot 1</th><th>Lot 2</th><th>Lot 3</th><th>Lot 4</th><th>Lot 5</th><th>Lot 6</th><th>Moyenne</th></tr>
+  <tr><th>8500</th><td>90.3</td><td>89.2</td><td>98.2</td><td>93.9</td><td>87.4</td><td>97.9</td><td>92.82</td></tr>
+  <tr><th>8700</th><td>92.5</td><td>89.5</td><td>90.6</td><td>94.7</td><td>87.0</td><td>95.8</td><td>91.68</td></tr>
+  <tr><th>8900</th><td>85.5</td><td>90.8</td><td>89.6</td><td>86.2</td><td>88.0</td><td>93.4</td><td>88.92</td></tr>
+  <tr><th>9100</th><td>82.5</td><td>89.5</td><td>85.6</td><td>87.4</td><td>78.9</td><td>90.7</td><td>85.77</td></tr>
+</table>
+</div>
+<ol>
+  <li>Reproduisez les résultats ci-dessous.</li>
+  <li>Utilisez une correction de Bonferroni pour faire toutes les comparaisons par paires post hoc possibles entre les niveaux du facteur <code>pression</code>.</li>
+  <li>Vérifiez les postulats de l’analyse de la variance pour ce plan (sauf le postulat de sphéricité). Pour l’additivité, faites un graphique qui permet d’évaluer l’interaction bloc × facteur.</li>
+  <li>Refaites l’analyse comme s’il s’agissait d’un plan complètement aléatoire. Que remarquez-vous?</li>
+</ol>
+<div class="scroll-x">
+<table class="t sm num">
+  <tr><th>Source</th><th>SC</th><th>dl</th><th>MC</th><th><i>F</i></th><th><i>p</i></th></tr>
+  <tr><td>Pression (traitement)</td><td>178.17</td><td>3</td><td>59.39</td><td>8.11</td><td>0.002</td></tr>
+  <tr><td>Lot (bloc)</td><td>192.25</td><td>5</td><td>38.45</td><td></td><td></td></tr>
+  <tr><td>Erreur</td><td>109.89</td><td>15</td><td>7.33</td><td></td><td></td></tr>
+  <tr><th>Total</th><th>480.31</th><th>23</th><th></th><th></th><th></th></tr>
+</table>
+</div>
+<h4>Procédure dans SPSS</h4>
+<ol>
+  <li><b>Analyse &gt; Modèle linéaire général &gt; Univarié</b>. Placez <code>taux_succes</code> dans <i>Variable dépendante</i>, puis <code>pression</code> et <code>lot</code> dans <i>Facteurs fixes</i>.</li>
+  <li>Bouton <b>Modèle</b> : choisissez <i>Construire des termes</i> (ou <i>Personnalisé</i>, selon la version), type <i>Effets principaux</i>, et ajoutez <code>pression</code> et <code>lot</code>. <b>N’ajoutez pas l’interaction</b> : avec une seule observation par cellule, elle ne laisserait aucun degré de liberté à l’erreur. Conservez la somme des carrés de type III.</li>
+  <li>Bouton <b>Post hoc</b> : placez <code>pression</code> dans la liste et cochez <i>Bonferroni</i>. SPSS utilise la <i>MCR</i> du modèle comme terme d’erreur. (Les <i>Moyennes marginales estimées</i>, avec l’option <i>Comparer les effets principaux</i> et l’ajustement de Bonferroni, donnent les mêmes résultats dans un plan équilibré.)</li>
+  <li>Bouton <b>Diagrammes</b> : <code>lot</code> sur l’axe horizontal et <code>pression</code> en courbes distinctes, puis <i>Ajouter</i>. Des profils à peu près parallèles appuient le postulat d’additivité.</li>
+  <li>Bouton <b>Enregistrer</b> : cochez <i>Résidus non standardisés</i> et <i>Valeurs prévues non standardisées</i>. Examinez ensuite la normalité des résidus (<b>Analyse &gt; Statistiques descriptives &gt; Explorer</b>, bouton <i>Diagrammes</i>, <i>Diagrammes de répartition gaussiens avec tests</i>) et un nuage de points des résidus en fonction des valeurs prévues pour l’homogénéité des variances.</li>
+  <li>Pour la question 4, refaites l’analyse avec <code>pression</code> seulement dans le modèle.</li>
+</ol>
+<details class="sol"><summary>solution</summary><div>
+  <p><b>1.</b> Le tableau est reproduit : \(F(3, 15) = 8.11\), \(p = .002\). La pression a un effet sur le taux de succès.</p>
+  <p><b>2.</b> Avec \(MCR = 7.33\) et 6 observations par moyenne, l’erreur standard d’une différence est \(\sqrt{2 \times 7.33 / 6} = 1.56\). Après correction de Bonferroni (6 comparaisons), seules deux différences sont significatives : 8500 contre 9100 (différence de 7.05, \(p = .002\)) et 8700 contre 9100 (5.92, \(p = .011\)). Les autres comparaisons ne le sont pas (toutes \(p > .10\)).</p>
+  <p><b>3.</b> Les profils des pressions à travers les lots sont approximativement parallèles, sans croisement marqué : rien n’indique une interaction lot × pression. Les résidus ne s’écartent pas de la normalité (Shapiro-Wilk : \(W = 0.956\), \(p = .37\)) et leur dispersion est semblable pour les différentes valeurs prévues. Avec une seule observation par condition et par bloc, ces vérifications restent toutefois peu puissantes.</p>
+  <p><b>4.</b> Sans le bloc, la somme des carrés des lots est versée dans l’erreur : \(SCR = 192.25 + 109.89 = 302.14\) avec 20 degrés de liberté, d’où \(MCR = 15.11\) et \(F(3, 20) = 3.93\), \(p = .023\). L’effet reste significatif au seuil de 0.05, mais le terme d’erreur double et le test perd beaucoup de puissance : les lots expliquent ici 40 % de la variance totale.</p>
+</div></details>
+
+<h3 id="ex2">Exercice 2 : plan en carré latin</h3>
+<p class="small">Fichier de données du cours : <code>PSY-7000_cours7_atelier_pcl.sav</code></p>
+<p>Une entreprise d’aérospatiale étudie le taux de combustion (variable <code>combustion</code>) de cinq formules (variable <code>formules</code>, A à E) de propergol. Les ingrédients proviennent de cinq lots différents (variable <code>lot</code>) et les propergols sont préparés par cinq chimistes différents (variable <code>chimiste</code>). Chaque formule est préparée une fois avec chaque lot et une fois par chaque chimiste.</p>
+<div class="scroll-x">
+<table class="t sm c num">
+  <tr><th>Lot</th><th>Chimiste 1</th><th>Chimiste 2</th><th>Chimiste 3</th><th>Chimiste 4</th><th>Chimiste 5</th></tr>
+  <tr><th>1</th><td>A = 24</td><td>B = 20</td><td>C = 19</td><td>D = 24</td><td>E = 24</td></tr>
+  <tr><th>2</th><td>B = 17</td><td>C = 24</td><td>D = 30</td><td>E = 27</td><td>A = 36</td></tr>
+  <tr><th>3</th><td>C = 18</td><td>D = 38</td><td>E = 26</td><td>A = 27</td><td>B = 21</td></tr>
+  <tr><th>4</th><td>D = 26</td><td>E = 31</td><td>A = 26</td><td>B = 23</td><td>C = 22</td></tr>
+  <tr><th>5</th><td>E = 22</td><td>A = 30</td><td>B = 20</td><td>C = 29</td><td>D = 31</td></tr>
+</table>
+</div>
+<ol>
+  <li>Reproduisez les résultats ci-dessous.</li>
+  <li>Utilisez la procédure de Tukey pour faire toutes les comparaisons par paires post hoc possibles entre les niveaux du facteur <code>formules</code>.</li>
+  <li>Essayez de faire cette analyse avec un plan factoriel complet (toutes les interactions). Que remarquez-vous?</li>
+  <li>Refaites l’analyse comme s’il s’agissait d’un plan complètement aléatoire. Que remarquez-vous?</li>
+</ol>
+<div class="scroll-x">
+<table class="t sm num">
+  <tr><th>Source</th><th>SC</th><th>dl</th><th>MC</th><th><i>F</i></th><th><i>p</i></th></tr>
+  <tr><td>Formules</td><td>330.00</td><td>4</td><td>82.50</td><td>7.73</td><td>0.003</td></tr>
+  <tr><td>Lots de matière première</td><td>68.00</td><td>4</td><td>17.00</td><td></td><td></td></tr>
+  <tr><td>Chimistes</td><td>150.00</td><td>4</td><td>37.50</td><td></td><td></td></tr>
+  <tr><td>Erreur</td><td>128.00</td><td>12</td><td>10.67</td><td></td><td></td></tr>
+  <tr><th>Total</th><th>676.00</th><th>24</th><th></th><th></th><th></th></tr>
+</table>
+</div>
+<h4>Procédure dans SPSS</h4>
+<ol>
+  <li><b>Analyse &gt; Modèle linéaire général &gt; Univarié</b> : <code>combustion</code> en variable dépendante; <code>formules</code>, <code>lot</code> et <code>chimiste</code> en facteurs fixes.</li>
+  <li>Bouton <b>Modèle</b> : <i>Construire des termes</i>, type <i>Effets principaux</i>, avec les trois variables, sans interaction.</li>
+  <li>Bouton <b>Post hoc</b> : <code>formules</code> et <i>Tukey</i>.</li>
+  <li>Question 3 : choisissez <i>Factoriel complet</i> dans le bouton <b>Modèle</b>. Question 4 : gardez seulement <code>formules</code> dans le modèle.</li>
+</ol>
+<details class="sol"><summary>solution</summary><div>
+  <p><b>1.</b> \(F(4, 12) = 7.73\), \(p = .003\) : les formules diffèrent quant au taux de combustion.</p>
+  <p><b>2.</b> Les moyennes des formules sont A = 28.6, B = 20.2, C = 22.4, D = 29.8 et E = 26.0. Avec \(q_{0.05;\,5,\,12} = 4.51\), la différence minimale significative est \(4.51 \times \sqrt{10.67/5} = 6.58\). Trois différences la dépassent : A &gt; B (8.4), D &gt; B (9.6) et D &gt; C (7.4).</p>
+  <p><b>3.</b> Le modèle factoriel complet n’est pas estimable de façon utile : dans un carré latin, chaque combinaison lot × chimiste ne contient qu’une observation, et la formule est entièrement déterminée par cette combinaison. Les effets sont confondus, il ne reste aucun degré de liberté pour l’erreur, et SPSS ne peut calculer aucun test <i>F</i>. C’est pourquoi le carré latin suppose l’absence d’interactions.</p>
+  <p><b>4.</b> Sans les deux variables de blocage, \(SCR = 68 + 150 + 128 = 346\) avec 20 degrés de liberté, d’où \(MCR = 17.30\) et \(F(4, 20) = 4.77\), \(p = .007\). L’effet reste significatif, mais le terme d’erreur est beaucoup plus grand; ici, l’effet des chimistes est le plus important des deux.</p>
+</div></details>
+
+<h3 id="ex3">Exercice 3 : plan en blocs aléatoires généralisé</h3>
+<p class="small">Fichier de données du cours : <code>PSY-7000_cours7_atelier_pbg.sav</code></p>
+<p>Nous voulons tester l’effet de trois méthodes de mémorisation (variable <code>methode</code>) d’une liste de mots sur le nombre de mots retenus (variable <code>nb_mots</code>). Nous savons que le niveau d’éducation (variable <code>education</code>) influence les capacités de mémorisation. Nous recrutons 240 personnes dans chacun des trois niveaux d’éducation et assignons aléatoirement les méthodes de mémorisation au sein de chacun de ces groupes.</p>
+<ol>
+  <li>Reproduisez les résultats ci-dessous (<b>Analyse &gt; Modèle linéaire général &gt; Univarié</b>, <code>nb_mots</code> en variable dépendante, <code>methode</code> et <code>education</code> en facteurs fixes, modèle <i>Factoriel complet</i>).</li>
+  <li>Refaites l’analyse en retirant le terme d’interaction (bouton <b>Modèle</b>, <i>Construire des termes</i>, effets principaux seulement). Que remarquez-vous?</li>
+  <li>La personne qui a saisi les données a fait plusieurs erreurs. Êtes-vous capable de les repérer en explorant les données?</li>
+</ol>
+<div class="scroll-x">
+<table class="t sm num">
+  <tr><th colspan="6">Tests des effets intersujets · variable dépendante : <code>nb_mots</code></th></tr>
+  <tr><th>Source</th><th>SC de type III</th><th>dl</th><th>Carré moyen</th><th><i>F</i></th><th>Sig.</th></tr>
+  <tr><td>Modèle corrigé</td><td>14042.225</td><td>8</td><td>1755.278</td><td>66.401</td><td>&lt; .001</td></tr>
+  <tr><td>Constante</td><td>155584.800</td><td>1</td><td>155584.800</td><td>5885.658</td><td>&lt; .001</td></tr>
+  <tr><td>education</td><td>1806.300</td><td>2</td><td>903.150</td><td>34.165</td><td>&lt; .001</td></tr>
+  <tr><td>methode</td><td>12191.258</td><td>2</td><td>6095.629</td><td>230.593</td><td>&lt; .001</td></tr>
+  <tr><td>education × methode</td><td>44.667</td><td>4</td><td>11.167</td><td>0.422</td><td>.793</td></tr>
+  <tr><td>Erreur</td><td>18794.975</td><td>711</td><td>26.435</td><td></td><td></td></tr>
+</table>
+</div>
+<details class="sol"><summary>solution</summary><div>
+  <p><b>2.</b> L’interaction est négligeable (\(F(4, 711) = 0.42\), \(p = .79\)). En la retirant, sa somme des carrés et ses degrés de liberté s’ajoutent à l’erreur : \(SCR = 18794.975 + 44.667 = 18839.64\) avec 715 degrés de liberté, d’où \(MCR = 26.35\), presque identique à 26.44. Les tests des effets principaux ne changent pratiquement pas : \(F_{\text{méthode}}(2, 715) = 231.3\) et \(F_{\text{éducation}}(2, 715) = 34.3\), tous deux \(p &lt; .001\). Avec autant de degrés de liberté et une interaction aussi faible, l’inclure ou non n’a pas de conséquence.</p>
+  <p><b>3.</b> Pistes : examinez les fréquences de <code>methode</code> et de <code>education</code> (codes invalides, cellules qui ne contiennent pas 80 personnes), ainsi que les valeurs minimales et maximales de <code>nb_mots</code> et leur distribution (valeurs impossibles ou aberrantes).</p>
+</div></details>
+
+<h2 id="references" data-toc="Références">Références</h2>
+<p class="small">Adams, R. C., Sumner, P., Vivian-Griffiths, S., Barrington, A., Williams, A., Boivin, J., Chambers, C. D. et Bott, L. (2017). How readers understand causal and correlational expressions used in news headlines. <i>Journal of Experimental Psychology: Applied, 23</i>(1), 1-14.</p>
+<p class="small">Criado Perez, C. (2019). <i>Invisible women: Data bias in a world designed for men</i>. Abrams Press.</p>
+<p class="small">Keppel, G. et Wickens, T. D. (2004). <i>Design and analysis: A researcher’s handbook</i> (4<sup>e</sup> éd.). Pearson Prentice Hall.</p>
+<p class="small">Kirk, R. E. (2012). <i>Experimental design: Procedures for the behavioral sciences</i> (4<sup>e</sup> éd.). Sage.</p>
+<p class="small">Lawson, J. (2014). <i>Design and analysis of experiments with R</i>. CRC Press.</p>
+<p class="small">Montgomery, D. C. (2020). <i>Design and analysis of experiments</i> (10<sup>e</sup> éd.). Wiley.</p>
+
+<nav class="pager" aria-label="Navigation entre les cours"></nav>
+<footer class="site">Michel-Pierre Coll, École de psychologie, Université Laval. Projet soutenu par le Programme d’appui à l’innovation pédagogique de l’Université Laval.</footer>
+</div>
+</main>
+<aside class="toc" aria-label="Sur cette page"></aside>
+</div>
+
+<script src="../assets/vendor/katex/katex.min.js"></script>
+<script src="../assets/vendor/katex/auto-render.min.js"></script>
+<script src="../assets/js/site.js"></script>
+<script src="../assets/js/stats.js"></script>
+<script src="../assets/js/plot.js"></script>
+<script src="../assets/js/cours08.js"></script>
+</body>
+</html>

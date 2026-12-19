@@ -10,12 +10,12 @@
     { n: 3, t: 'Modèle linéaire général', href: 'cours/03-modele-lineaire-general.html' },
     { n: 4, t: 'Plans complètement aléatoires I', href: 'cours/04-plans-aleatoires-1.html' },
     { n: 5, t: 'Plans complètement aléatoires II', href: 'cours/05-plans-aleatoires-2.html' },
-    { n: 6, t: 'Plans factoriels à deux facteurs', href: 'cours/06-factoriel-2-facteurs.html' },
-    { n: 7, t: 'Plans factoriels à trois facteurs', href: 'cours/07-factoriel-3-facteurs.html' },
+    { n: 6, t: 'Plans factoriels I : deux facteurs', href: 'cours/06-factoriel-2-facteurs.html' },
+    { n: 7, t: 'Plans factoriels II : effets simples et trois facteurs', href: 'cours/07-factoriel-3-facteurs.html' },
     { n: 8, t: 'Plans en blocs aléatoires', href: 'cours/08-blocs-aleatoires.html' },
-    { n: 9, t: 'Effets fixes et aléatoires', href: 'cours/09-effets-fixes-aleatoires.html' },
+    { n: 9, t: 'Effets aléatoires et mesures répétées', href: 'cours/09-effets-fixes-aleatoires.html' },
     { n: 10, t: 'Plans factoriels à mesures répétées et mixtes', href: 'cours/10-mesures-repetees-mixtes.html' },
-    { n: 11, t: 'Analyse de covariance', href: 'cours/11-ancova.html' }
+    { n: 11, t: 'Analyse de la covariance', href: 'cours/11-ancova.html' }
   ];
   window.LESSONS = LESSONS;
 
@@ -63,10 +63,21 @@
       const spy = () => {
         let cur = heads[0];
         for (const h of heads) if (h.getBoundingClientRect().top < 120) cur = h;
+        if (cur === last) return;
+        last = cur;
         links.forEach((a, h) => a.classList.toggle('on', h === cur));
-        const on = links.get(cur); if (on && toc.scrollHeight > toc.clientHeight) on.scrollIntoView({ block: 'nearest' });
+        const on = links.get(cur);
+        if (on && toc.scrollHeight > toc.clientHeight) {
+          // Ne fait défiler que la table elle-même (scrollIntoView perturberait le défilement de la page)
+          const r = on.getBoundingClientRect(), tr = toc.getBoundingClientRect();
+          const t = r.top - tr.top + toc.scrollTop, b = t + r.height;
+          if (t < toc.scrollTop) toc.scrollTop = t - 8;
+          else if (b > toc.scrollTop + toc.clientHeight) toc.scrollTop = b - toc.clientHeight + 8;
+        }
       };
-      document.addEventListener('scroll', spy, { passive: true }); spy();
+      let last = null, ticking = false;
+      document.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(() => { ticking = false; spy(); }); } }, { passive: true });
+      spy();
     }
 
     // Pagination entre les cours

@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="fr" data-root="..">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cours 11 · Analyse de la covariance · PSY-7000</title>
+<meta name="description" content="Cours 11 de PSY-7000 : contrôle statistique, choix d’une covariable, ajustement par la régression, analyse de la covariance (ANCOVA) comme comparaison de modèles, moyennes ajustées, postulats et atelier SPSS, avec simulations interactives.">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/site.css">
+<script>try{var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<style>
+  @media (min-width: 861px) { .quad .panels { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  table.spss-t { font-size: 14px; margin: 12px 0 18px; }
+  table.spss-t caption { caption-side: top; text-align: left; font-weight: 650; font-size: 14px; padding: 0 0 6px; }
+  table.spss-t td, table.spss-t th { padding: 7px 10px; font-variant-numeric: tabular-nums; }
+  table.spss-t td.small { font-size: 12.5px; color: var(--ink-2); }
+  table.t td.num { font-variant-numeric: tabular-nums; }
+  .blocs td { text-align: center; padding: 8px 10px; }
+</style>
+</head>
+<body data-lesson="11">
+<div class="layout">
+<nav class="sidebar" aria-label="Cours"></nav>
+<main>
+<div class="prose">
+
+<p class="eyebrow">Cours 11</p>
+<h1>Analyse de la covariance</h1>
+<p class="lede">Lorsqu’une variable nuisible ne peut pas être contrôlée par le plan d’expérience, on peut la mesurer et retirer statistiquement son influence. Comment fonctionne cet ajustement, quand est-il approprié et quels postulats exige-t-il?</p>
+
+<div class="box key">
+  <span class="tag">Objectifs</span>
+  <ul>
+    <li>Comprendre les avantages et les limites du contrôle statistique par rapport au contrôle expérimental.</li>
+    <li>Comprendre le concept de contrôle statistique pour pouvoir choisir une covariable de façon appropriée.</li>
+    <li>Comprendre l’ajustement d’une variable dépendante pour une covariable à l’aide de la régression linéaire.</li>
+    <li>Comprendre la logique de l’analyse de la covariance et connaître ses postulats.</li>
+  </ul>
+</div>
+
+<details class="box">
+  <summary><b>Concepts clés de ce cours</b></summary>
+  <ul class="chips" style="margin-top:12px">
+    <li>Contrôle expérimental</li><li>Contrôle statistique</li><li>Covariable (CV)</li><li>Ajustement statistique</li><li>Critères de choix d’une covariable</li><li>Stratification (ou covariable)</li><li>Postulats de l’analyse de la covariance (ANCOVA)</li><li>Absence de colinéarité</li><li>Covariable mesurée sans erreur</li><li>Relation linéaire entre la VD et la CV</li><li>Homogénéité des droites de régression</li><li>ANCOVA comme comparaison de modèles</li><li>Degrés de liberté de l’ANCOVA</li><li>Test <i>F</i> de la covariable</li><li>Moyennes ajustées</li><li>Contrastes dans l’ANCOVA</li>
+  </ul>
+</details>
+
+<!-- =================================================================== PARTIE 1 -->
+<p class="part">Première partie · Le contrôle statistique</p>
+<h2 id="controle" data-toc="1. Contrôle expérimental et statistique"><span class="n">1</span>Contrôle expérimental et contrôle statistique</h2>
+<p>Rappelons le schéma du cours 1. Pour <b>bien estimer</b> l’effet de la variable indépendante, il faut réduire la contribution des <span class="k k-red">variables nuisibles</span>; pour l’<b>isoler</b>, il faut éliminer l’effet des <span class="k k-orange">variables confondantes</span>.</p>
+
+<figure class="diagram">
+  <svg class="dg" viewBox="0 0 520 300" width="520" role="img" aria-label="Schéma : la variable indépendante X cause Y; une variable confondante U est liée à X et à Y; une variable nuisible N affecte Y">
+    <defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--ink-2)"/></marker></defs>
+    <circle class="node n-u" cx="200" cy="62" r="52"/><text class="big" x="200" y="58">U</text><text class="sm" x="200" y="77">Variable</text><text class="sm" x="200" y="91">confondante</text>
+    <circle class="node n-n" cx="430" cy="62" r="52"/><text class="big" x="430" y="58">N</text><text class="sm" x="430" y="77">Variable</text><text class="sm" x="430" y="91">nuisible</text>
+    <circle class="node n-x" cx="80" cy="232" r="56"/><text class="big" x="80" y="228">X</text><text class="sm" x="80" y="247">Variable</text><text class="sm" x="80" y="261">indépendante</text>
+    <circle class="node n-y" cx="430" cy="232" r="56"/><text class="big" x="430" y="228">Y</text><text class="sm" x="430" y="247">Variable</text><text class="sm" x="430" y="261">dépendante</text>
+    <path class="arrow" d="M144 232H360" marker-end="url(#ah)" style="stroke-width:5"/>
+    <path class="arrow" d="M168 106L118 180" marker-end="url(#ah)" style="stroke:var(--s2)"/>
+    <path class="arrow" d="M243 94L372 190" marker-end="url(#ah)" style="stroke:var(--s2)"/>
+    <path class="arrow" d="M430 118V166" marker-end="url(#ah)" style="stroke:var(--bad)"/>
+  </svg>
+</figure>
+
+<p>Les techniques de contrôle dépendent de ce qu’on sait de la variable nuisible et de ce qu’on peut en faire :</p>
+<div class="scroll-x">
+<table class="t">
+  <tr><th>Variable nuisible</th><th>Connue</th><th>Inconnue</th></tr>
+  <tr><th>Contrôlable</th><td>Fixer la variable (la garder constante)<br>Bloquer la variable <i>(plans en blocs)</i></td><td rowspan="2" style="vertical-align:middle">Randomisation <i>(plans complètement aléatoires)</i><br>Répétition</td></tr>
+  <tr><th>Incontrôlable</th><td><b>Mesurer la variable</b> <i>(contrôle statistique)</i></td></tr>
+</table>
+</div>
+
+<p>Lors de la planification d’une expérience, le <b>contrôle expérimental</b> devrait être privilégié pour réduire l’influence des variables nuisibles :</p>
+<ul>
+  <li>randomisation;</li>
+  <li>blocage (y compris les mesures répétées);</li>
+  <li>répétition;</li>
+  <li>amélioration de la fiabilité et de la précision des instruments de mesure et des procédures.</li>
+</ul>
+<p>Lorsque certaines variables nuisibles sont difficiles ou impossibles à contrôler expérimentalement, on peut recourir au <b>contrôle statistique</b>. Celui-ci vise à retirer statistiquement l’effet d’une <b>covariable</b> de la variation de la variable dépendante. On obtient alors des scores <b>ajustés</b> pour la variable dépendante.</p>
+
+<div class="box def">
+  <span class="tag">Définition</span>
+  <p>Une <b>covariable</b> est une variable qui covarie avec la variable dépendante (qui y est corrélée) et qui est mesurée avant la manipulation expérimentale ou indépendamment de celle-ci.</p>
+</div>
+<p>Dans le contexte de l’analyse de la variance, l’ajout au modèle d’un contrôle statistique pour une variable continue mène à l’<b>analyse de la covariance</b> (ANCOVA). Il est possible d’utiliser plusieurs covariables.</p>
+
+<h2 id="exemple" data-toc="2. Ajuster pour une covariable"><span class="n">2</span>Ajuster pour une covariable : un exemple</h2>
+<div class="box">
+  <p>Nous voulons tester l’effet de deux méthodes de mémorisation (facteur Méthode : A, B) d’une liste de mots sur le nombre de mots retenus. Nous recrutons 50 personnes et les assignons aléatoirement à l’une des deux méthodes. Comme nous savons que l’intelligence (QI) est associée aux capacités de mémorisation, nous mesurons aussi le QI des personnes participantes et l’utilisons comme covariable.</p>
+</div>
+<p>La simulation suivante présente les données d’une telle expérience en quatre panneaux :</p>
+<ol>
+  <li><b>A</b> : les scores bruts de chaque groupe, avec leur moyenne;</li>
+  <li><b>B</b> : la relation entre le score et le QI dans chaque groupe. Les points cerclés et les tirets repèrent le QI moyen et le score moyen de chaque groupe;</li>
+  <li><b>C</b> : la même relation après l’ajustement statistique : chaque score est corrigé en fonction de l’écart entre le QI de la personne et le QI moyen de l’échantillon (\(\bar{Z}\));</li>
+  <li><b>D</b> : les scores ajustés et les moyennes ajustées.</li>
+</ol>
+<p>Les curseurs permettent de modifier la moyenne brute de chaque groupe, la corrélation entre le score et le QI à l’intérieur des groupes, et la différence entre les groupes quant au QI moyen.</p>
+</div>
+
+<div class="wide" id="d-ajust" data-num="1" data-title="Ajustement des scores pour une covariable"></div>
+
+<div class="prose">
+<div class="exo">
+  <span class="tag">Exercice</span>
+  <ol>
+    <li>Si la covariable est fortement corrélée à la variable dépendante (\(r > 0.7\)), quel est l’effet de l’ajustement statistique sur les données?
+      <details class="sol"><summary>solution</summary><div><p>La variabilité à l’intérieur des groupes diminue beaucoup (comparez les panneaux A et D, ou l’écart-type d’erreur de l’ANOVA et de l’ANCOVA). La part de la variation du score attribuable aux différences de QI est retirée de l’erreur; la statistique <i>F</i> de l’effet de la méthode augmente.</p></div></details></li>
+    <li>Si la covariable est faiblement corrélée à la variable dépendante (\(r = 0.1\)), quel est l’effet de l’ajustement?
+      <details class="sol"><summary>solution</summary><div><p>La variabilité à l’intérieur des groupes reste sensiblement la même : le QI n’explique presque rien de la variation du score. L’ajustement n’apporte rien, et l’analyse perd un degré de liberté à l’erreur.</p></div></details></li>
+    <li>Si la covariable est parfaitement corrélée à la variable dépendante (\(r = 1\)), quel est l’effet de l’ajustement? Interprétez ce résultat.
+      <details class="sol"><summary>solution</summary><div><p>Il ne reste plus aucune variabilité à l’intérieur des groupes après l’ajustement : tous les scores ajustés d’un groupe sont identiques. Toute la variation intragroupe du score était déterminée par le QI; l’erreur résiduelle est nulle (et la statistique <i>F</i> devient infinie). Cette situation n’arrive pas avec de vraies données, mais elle illustre la logique : l’ajustement retire de l’erreur la part de variation expliquée linéairement par la covariable.</p></div></details></li>
+    <li>Lorsque les groupes ont le même QI moyen (écart de QI = 0) et que \(r = 0.7\), quel est l’effet de l’ajustement sur les moyennes des groupes?
+      <details class="sol"><summary>solution</summary><div><p>Les moyennes ajustées restent pratiquement identiques aux moyennes brutes. L’ajustement d’un groupe est \(b_w(\bar{Z}_j - \bar{Z})\) : si les QI moyens sont égaux, il est nul (au hasard de l’échantillonnage près). Seule la variabilité intragroupe diminue.</p></div></details></li>
+    <li>Lorsque la différence de QI moyen entre les groupes est importante (écart de QI = 40) et que \(r = 0.7\), quel est l’effet de l’ajustement sur les moyennes? Dans quel contexte une telle différence risque-t-elle d’être observée?
+      <details class="sol"><summary>solution</summary><div><p>Les moyennes changent considérablement et l’effet peut même changer de direction : le groupe B, dont le QI est plus élevé, voit sa moyenne ajustée diminuer et le groupe A, la sienne augmenter. Une telle différence est peu probable dans une expérience, puisque l’assignation aléatoire tend à égaliser les groupes quant à la covariable; elle survient surtout dans des contextes non expérimentaux (groupes intacts). Remarquez aussi qu’avec un écart aussi grand, les distributions de QI des deux groupes ne se chevauchent plus : la comparaison au QI moyen de l’échantillon repose alors sur une extrapolation des droites hors des données de chaque groupe.</p></div></details></li>
+  </ol>
+</div>
+
+<h2 id="pourquoi" data-toc="3. Pourquoi le contrôle statistique?"><span class="n">3</span>Pourquoi utiliser le contrôle statistique?</h2>
+<p>Le contrôle statistique est généralement utilisé dans deux situations :</p>
+<ol>
+  <li>pour <b>augmenter la sensibilité</b> d’un test statistique en diminuant la variance non expliquée par le facteur;</li>
+  <li>pour <b>ajuster les valeurs de la variable dépendante</b> afin qu’elles correspondent à ce qu’on observerait si toutes les unités expérimentales étaient identiques quant à la covariable.</li>
+</ol>
+
+<h3 id="sensibilite">Augmenter la sensibilité</h3>
+<p>Dans une expérience où l’assignation est aléatoire, la covariable a, en moyenne, la même distribution dans tous les groupes. L’ajustement ne modifie alors pas l’effet estimé (sauf par hasard), mais il retire de l’erreur la part de variation expliquée par la covariable. Si \(r\) est la corrélation entre la variable dépendante et la covariable à l’intérieur des groupes, la variance d’erreur est approximativement multipliée par \(1 - r^2\). C’est le premier usage, et le plus défendable, de l’ANCOVA.</p>
+</div>
+
+<div class="wide" id="d-sensib" data-num="2" data-title="Puissance de l’ANOVA et de l’ANCOVA dans une expérience randomisée"></div>
+
+<div class="prose">
+<div class="exo">
+  <span class="tag">À explorer</span>
+  <ol>
+    <li>Avec \(r = 0\), comparez la puissance de l’ANOVA et celle de l’ANCOVA.
+      <details class="sol"><summary>solution</summary><div><p>Elles sont pratiquement identiques. L’ANCOVA perd un degré de liberté à l’erreur pour estimer la pente, ce qui ne coûte presque rien, sauf avec de très petits échantillons. Une covariable non corrélée à la variable dépendante est inutile.</p></div></details></li>
+    <li>Augmentez \(r\) à 0.7. Que devient la puissance de l’ANCOVA? À quelle augmentation de <i>n</i> ce gain correspond-il?
+      <details class="sol"><summary>solution</summary><div><p>Elle augmente nettement. Avec \(r = 0.7\), la variance d’erreur est multipliée par \(1 - 0.49 = 0.51\) : c’est à peu près l’équivalent de doubler la taille de l’échantillon, sans recruter une seule personne de plus.</p></div></details></li>
+    <li>Fixez l’effet réel à 0. Les deux analyses font-elles plus d’erreurs de type I que prévu?
+      <details class="sol"><summary>solution</summary><div><p>Non. Lorsque l’hypothèse nulle est vraie, environ 5 % des expériences mènent à un rejet avec les deux analyses : les valeurs <i>p</i> sont distribuées uniformément. Dans une expérience randomisée dont les postulats sont respectés, l’ANCOVA gagne en puissance sans gonfler le taux d’erreurs de type I. La différence ajustée moyenne reste aussi égale à l’effet réel : l’ajustement améliore la précision, sans biais.</p></div></details></li>
+  </ol>
+</div>
+
+<h3 id="differences">Ajuster pour des différences entre les groupes</h3>
+<p>Lorsque les moyennes de la covariable diffèrent entre les groupes, ce qui est souvent le cas lorsque l’assignation aux groupes n’est pas aléatoire, le contrôle statistique change la différence entre les moyennes de la variable dépendante. Il peut éliminer un effet ou même en changer la direction (simulation 1, exercice 5). Ce second usage est parfois employé dans les contextes non expérimentaux, lorsque les unités ne peuvent pas être assignées aléatoirement aux conditions, ou dans les expériences où un échec de la randomisation est constaté.</p>
+<div class="box warn">
+  <span class="tag">Attention</span>
+  <ol>
+    <li><b>L’ajout d’une covariable ne rend pas un devis non expérimental plus expérimental.</b> Il est impossible de mesurer et de contrôler toutes les covariables, souvent inconnues. Seule l’assignation aléatoire contrôle l’ensemble des variables nuisibles, connues et inconnues.</li>
+    <li>De façon générale, les postulats de l’ANCOVA sont difficiles à respecter en l’absence d’assignation aléatoire. Si la covariable est liée à la manipulation ou à des variables confondantes (ce qui est plus probable sans assignation aléatoire), l’ajustement statistique peut masquer de vrais effets ou créer de faux effets du facteur, et devenir difficile à interpréter (voir la simulation 5).</li>
+  </ol>
+</div>
+
+<h2 id="choix" data-toc="4. Choisir une covariable"><span class="n">4</span>Choisir une covariable</h2>
+
+<div class="exo">
+  <span class="tag">Exercice · discussion</span>
+  <p><b>Problème 1.</b> On veut évaluer l’effet d’un traitement psychothérapeutique sur l’anxiété. On assigne aléatoirement des personnes anxieuses au traitement ou à un groupe contrôle, et on mesure l’anxiété avant et après l’intervention, ainsi que d’autres variables d’intérêt. Après l’intervention, l’équipe de recherche constate que le niveau d’humeur dépressive diffère entre les groupes. Elle décide donc de contrôler statistiquement le niveau d’humeur dépressive <em>post-traitement</em> pour isoler l’effet du traitement sur l’anxiété. Ce choix de covariable est-il adéquat?</p>
+  <details class="sol"><summary>piste de réponse</summary><div>
+    <figure class="diagram" style="margin:8px 0">
+      <svg class="dg" viewBox="0 0 470 250" width="470" role="img" aria-label="Le traitement influence l’anxiété et la dépression post-traitement; anxiété et dépression sont liées">
+        <circle class="node n-x" cx="80" cy="125" r="56"/><text x="80" y="130">Traitement</text>
+        <circle class="node n-y" cx="370" cy="58" r="50"/><text x="370" y="63">Anxiété</text>
+        <circle class="node n-y" cx="370" cy="192" r="50"/><text x="370" y="180">Dépression</text>
+        <path class="arrow" d="M134 108L314 70" marker-end="url(#ah)"/><text class="sm" x="220" y="76">?</text>
+        <path class="arrow" d="M134 142L314 180" marker-end="url(#ah)"/>
+        <path class="arrow" d="M370 112V134" marker-end="url(#ah)" marker-start="url(#ah)"/>
+        <path d="M350 196L390 234M390 196L350 234" stroke="var(--bad)" stroke-width="7" stroke-linecap="round"/>
+      </svg>
+    </figure>
+    <p>Non. L’humeur dépressive post-traitement a été mesurée <em>après</em> la manipulation et elle est elle-même influencée par le traitement. Comme l’anxiété et la dépression sont fortement liées, retirer la variation associée à la dépression retire aussi une partie de l’effet du traitement sur l’anxiété. La covariable doit être indépendante de la manipulation; l’anxiété ou la dépression <em>pré</em>-traitement seraient des choix défendables.</p>
+  </div></details>
+  <p style="margin-top:16px"><b>Problème 2.</b> On veut évaluer les différences entre les hommes et les femmes quant à la fréquence des comportements agressifs. Sachant que le niveau de testostérone influence la fréquence des comportements agressifs, on décide de contrôler statistiquement le niveau de testostérone dans l’analyse de l’association entre le sexe biologique et la fréquence des comportements agressifs. Ce choix de covariable est-il adéquat?</p>
+  <details class="sol"><summary>piste de réponse</summary><div>
+    <figure class="diagram" style="margin:8px 0">
+      <svg class="dg" viewBox="0 0 520 140" width="520" role="img" aria-label="Le sexe influence la testostérone, qui influence l’agressivité">
+        <circle class="node n-x" cx="70" cy="70" r="56"/><text x="70" y="75">Sexe</text>
+        <circle class="node n-n" cx="260" cy="70" r="56"/><text x="260" y="75">Testostérone</text>
+        <circle class="node n-y" cx="450" cy="70" r="56"/><text x="450" y="75">Agressivité</text>
+        <path class="arrow" d="M128 70H196" marker-end="url(#ah)"/><path class="arrow" d="M318 70H386" marker-end="url(#ah)"/>
+        <path d="M225 95L295 135M295 95L225 135" stroke="var(--bad)" stroke-width="7" stroke-linecap="round"/>
+      </svg>
+    </figure>
+    <p>Non. La testostérone se situe <em>sur le chemin</em> entre le sexe biologique et l’agressivité : c’est probablement un mécanisme (un médiateur) de la différence étudiée. La contrôler revient à retirer une partie de l’effet qu’on cherche à décrire. Remarquez aussi que le sexe n’est pas manipulé : il s’agit d’un devis observationnel.</p>
+  </div></details>
+</div>
+
+<h3 id="criteres">Critères de choix</h3>
+<p>Le choix de contrôler une ou plusieurs covariables doit être fait de façon réfléchie et prudente, afin :</p>
+<ul>
+  <li>d’éviter de modifier l’effet de la manipulation, ou la relation entre la variable indépendante et la variable dépendante;</li>
+  <li>de limiter la perte de degrés de liberté (un degré de liberté par covariable).</li>
+</ul>
+<p>Pour être appropriée en contexte expérimental, une covariable devrait donc :</p>
+<ul>
+  <li>être corrélée à la variable dépendante et être sans importance pour les objectifs de l’expérience;</li>
+  <li>ne pas pouvoir être contrôlée plus facilement par une technique de contrôle expérimental;</li>
+  <li>pouvoir être mesurée indépendamment des effets de la manipulation, c’est-à-dire :
+    <ul>
+      <li>être mesurée avant l’administration de la manipulation; ou</li>
+      <li>être mesurée après l’administration, mais avant que la manipulation puisse influencer la covariable; ou</li>
+      <li>être une variable dont on peut raisonnablement supposer qu’elle n’est pas influencée par la manipulation.</li>
+    </ul>
+  </li>
+</ul>
+<p>Les diagrammes ci-dessous représentent la variance de chaque variable par un cercle; les chevauchements représentent la variance partagée.</p>
+<figure class="diagram">
+  <svg class="dg" viewBox="0 0 720 250" width="720" role="img" aria-label="Trois configurations de la covariable par rapport au facteur et à la variable dépendante">
+    <g style="fill-opacity:.5">
+      <circle class="node n-x" cx="80" cy="80" r="55" style="stroke-width:2.5"/><circle class="node n-y" cx="150" cy="95" r="55" style="stroke-width:2.5"/><circle class="node n-u" cx="140" cy="165" r="50" style="stroke-width:2.5"/>
+      <circle class="node n-x" cx="330" cy="105" r="55" style="stroke-width:2.5"/><circle class="node n-y" cx="380" cy="105" r="55" style="stroke-width:2.5"/><circle class="node n-u" cx="355" cy="130" r="50" style="stroke-width:2.5"/>
+      <circle class="node n-x" cx="570" cy="80" r="55" style="stroke-width:2.5"/><circle class="node n-y" cx="640" cy="80" r="55" style="stroke-width:2.5"/><circle class="node n-u" cx="640" cy="180" r="45" style="stroke-width:2.5"/>
+    </g>
+    <text x="60" y="70">Facteur</text><text x="172" y="82">Y</text><text x="140" y="190">CV</text>
+    <text x="300" y="80">Facteur</text><text x="410" y="80">Y</text><text x="355" y="160">CV</text>
+    <text x="550" y="70">Facteur</text><text x="662" y="70">Y</text><text x="640" y="186">CV</text>
+    <text class="sm" x="120" y="240">A · Appropriée</text><text class="sm" x="355" y="240">B · Confondue avec le facteur</text><text class="sm" x="605" y="240">C · Inutile</text>
+  </svg>
+  <figcaption>A : la covariable partage de la variance avec Y, mais très peu avec le facteur : elle réduit l’erreur. B : la covariable est fortement liée au facteur; l’ajustement retire une partie de l’effet. C : la covariable n’est liée à rien; elle coûte un degré de liberté sans réduire l’erreur.</figcaption>
+</figure>
+
+<h2 id="stratification" data-toc="5. Covariable ou stratification?"><span class="n">5</span>Covariable ou stratification?</h2>
+<p>Si les covariables sont mesurées <em>avant</em> l’assignation aléatoire aux niveaux du facteur, on peut aussi les utiliser pour créer une stratification : on forme des blocs d’unités semblables sur la covariable, puis on assigne aléatoirement les niveaux à l’intérieur de chaque bloc (cours 8). Par exemple, avec trois méthodes et 30 personnes classées selon leur QI :</p>
+<div class="scroll-x">
+<table class="t blocs">
+  <tr><th>Bloc (rang de QI)</th><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>…</td><td>10</td></tr>
+  <tr><th>Personne 1</th><td>Méth. B</td><td>Méth. C</td><td>Méth. A</td><td>Méth. A</td><td>Méth. C</td><td>…</td><td>Méth. B</td></tr>
+  <tr><th>Personne 2</th><td>Méth. A</td><td>Méth. A</td><td>Méth. B</td><td>Méth. B</td><td>Méth. A</td><td>…</td><td>Méth. C</td></tr>
+  <tr><th>Personne 3</th><td>Méth. C</td><td>Méth. B</td><td>Méth. C</td><td>Méth. C</td><td>Méth. B</td><td>…</td><td>Méth. A</td></tr>
+</table>
+</div>
+<ul>
+  <li>Sur le plan statistique, ces deux méthodes sont approximativement équivalentes quant à leur efficacité à contrôler la variable nuisible (Kirk, 2012).</li>
+  <li>Le blocage impose toutefois plus de contraintes pratiques (la covariable doit être connue avant l’assignation), mais l’analyse du plan en blocs requiert moins de postulats que l’analyse de la covariance (en particulier, aucune hypothèse sur la forme linéaire de la relation).</li>
+</ul>
+
+<!-- =================================================================== PARTIE 2 -->
+<p class="part">Deuxième partie · L’analyse de la covariance</p>
+<h2 id="definition" data-toc="6. Définition et rappels"><span class="n">6</span>Définition et rappels</h2>
+<div class="box def">
+  <span class="tag">Définition</span>
+  <p>L’<b>analyse de la covariance</b> est une extension de l’analyse de la variance qui évalue l’effet d’un ou de plusieurs facteurs et de leurs interactions après avoir ajusté la variable dépendante pour une ou plusieurs covariables.</p>
+</div>
+<figure class="diagram">
+  <svg class="dg" viewBox="0 0 520 150" width="520" role="img" aria-label="La variable indépendante catégorielle X agit sur la variable dépendante continue Y, ajustée pour la covariable continue Z">
+    <circle class="node n-x" cx="75" cy="75" r="62"/><text class="big" x="75" y="68">X</text><text class="sm" x="75" y="88">Variable indép.</text><text class="sm" x="75" y="102">catégorielle</text>
+    <rect x="182" y="6" width="332" height="138" rx="10" fill="none" stroke="var(--ink-2)" stroke-dasharray="6 5" stroke-width="1.5"/>
+    <circle class="node n-y" cx="260" cy="75" r="62"/><text class="big" x="260" y="68">Y</text><text class="sm" x="260" y="88">Variable dép.</text><text class="sm" x="260" y="102">continue</text>
+    <text class="big" x="347" y="84">~</text>
+    <circle class="node n-n" cx="437" cy="75" r="62"/><text class="big" x="437" y="68">Z</text><text class="sm" x="437" y="88">Covariable</text><text class="sm" x="437" y="102">continue</text>
+    <path class="arrow" d="M139 75H190" marker-end="url(#ah)"/>
+  </svg>
+</figure>
+<p>Elle peut être utilisée dans toutes les situations où l’analyse de la variance est utilisée : plans complètement aléatoires, plans factoriels, plans en blocs ou mixtes. Dans les plans à mesures répétées purs, le contrôle statistique est rarement utile, puisque les différences entre les unités expérimentales sont déjà prises en compte par le blocage.</p>
+
+<h3 id="rappels">Covariance, corrélation et régression (rappel) <span class="badge">Hors examen</span></h3>
+<p>Notons \(Y\) la variable dépendante et \(Z\) la covariable.</p>
+<div class="math-block">$$SC_Y = \sum (Y_i - \bar{Y})^2 \qquad SC_Z = \sum (Z_i - \bar{Z})^2 \qquad SP_{YZ} = \sum (Y_i - \bar{Y})(Z_i - \bar{Z})$$</div>
+<p>Les variances de \(Y\) et de \(Z\) sont \(SC_Y/(n-1)\) et \(SC_Z/(n-1)\); la covariance est \(SP_{YZ}/(n-1)\). La corrélation est la somme des produits standardisée :</p>
+<div class="math-block">$$r = \frac{SP_{YZ}}{\sqrt{SC_Y \, SC_Z}}$$</div>
+<p>La covariance et la corrélation indiquent que \(Y\) et \(Z\) sont liées, mais pas à quoi ressemble la relation. La façon la plus simple de la décrire est une droite, obtenue par régression linéaire :</p>
+<div class="math-block">$$Y_i = \beta_0 + \beta_1 Z_i + \varepsilon_i$$</div>
+<p>Les estimations de \(\beta_0\) et de \(\beta_1\) sont choisies pour minimiser la somme des carrés des erreurs \(\varepsilon_i\), c’est-à-dire des écarts entre les valeurs observées et les valeurs prédites :</p>
+<div class="math-block">$$\hat{\beta}_1 = \frac{SP_{YZ}}{SC_Z} \qquad\qquad \hat{\beta}_0 = \bar{Y} - \hat{\beta}_1 \bar{Z}$$</div>
+
+<h2 id="regression" data-toc="7. Ajuster par la régression"><span class="n">7</span>Ajuster par la régression</h2>
+<p>Considérons d’abord seulement la relation entre la variable dépendante \(Y\) et la covariable \(Z\), indépendamment de la manipulation expérimentale. Dans une régression linéaire, chaque observation est prédite selon l’équation \(Y_i = \beta_0 + \beta_1 Z_i + \varepsilon_i\). Si on centre les deux variables sur leur moyenne, l’ordonnée à l’origine devient nulle :</p>
+<div class="math-block">$$Y_i - \bar{Y} = 0 + \beta_1 (Z_i - \bar{Z}) + \varepsilon_i$$</div>
+<p>Chaque observation est donc prédite par la moyenne de \(Y\) et par l’écart entre \(Z_i\) et sa moyenne :</p>
+<div class="math-block">$$Y_i = \bar{Y} + \beta_1 (Z_i - \bar{Z}) + \varepsilon_i$$</div>
+<p>La moyenne de la variable dépendante joue le rôle de la grande moyenne \(\mu\) de l’analyse de la variance. Le <b>score ajusté</b> s’obtient en retirant de chaque observation la part prédite par la covariable :</p>
+<div class="math-block">$$Y'_i = Y_i - \beta_1 (Z_i - \bar{Z}) = \mu + \varepsilon_i$$</div>
+<p>Le score ajusté est le score qu’on prédirait pour cette personne si son QI était égal au QI moyen \(\bar{Z}\).</p>
+</div>
+
+<div class="wide" id="d-centrage" data-num="3" data-title="Régression linéaire, centrage et score ajusté"></div>
+
+<div class="prose">
+<div class="exo">
+  <span class="tag">Exercice</span>
+  <ol>
+    <li>Lorsque les variables ne sont pas centrées (panneau A), quelle est la valeur approximative de l’ordonnée à l’origine? Que représente-t-elle?
+      <details class="sol"><summary>solution</summary><div><p>Elle vaut \(\hat{\beta}_0 = \bar{Y} - \hat{\beta}_1 \bar{Z}\). Avec \(r = 0.7\), la pente attendue est d’environ \(0.7 \times 2.24 / 3.87 \approx 0.40\) mot par point de QI, d’où une ordonnée à l’origine d’environ \(30 - 0.40 \times 100 \approx -10\); elle varie beaucoup d’un échantillon à l’autre (voir l’affichage). C’est le score prédit pour un QI de 0 : une extrapolation très loin des données, sans interprétation utile ici.</p></div></details></li>
+    <li>Lorsque les variables sont centrées sur leur moyenne (panneau B), quelle est la valeur de l’ordonnée à l’origine?
+      <details class="sol"><summary>solution</summary><div><p>Elle est exactement de 0 : la droite de régression passe toujours par le point \((\bar{Z}, \bar{Y})\), qui devient l’origine \((0, 0)\) une fois les variables centrées.</p></div></details></li>
+    <li>Centrer les variables sur leur moyenne change-t-il la relation entre elles?
+      <details class="sol"><summary>solution</summary><div><p>Non. Le centrage déplace seulement les axes : la pente et la corrélation sont inchangées.</p></div></details></li>
+    <li>Que représente la ligne horizontale du panneau C?
+      <details class="sol"><summary>solution</summary><div><p>La moyenne \(\bar{Y}\). Les scores ajustés ont la même moyenne que les scores bruts, puisque les écarts \(Z_i - \bar{Z}\) s’additionnent à zéro.</p></div></details></li>
+    <li>Que représente l’écart entre chaque point et cette ligne dans le panneau C?
+      <details class="sol"><summary>solution</summary><div><p>L’erreur \(\varepsilon_i\) : la partie du score qui n’est expliquée ni par la moyenne ni par la covariable. Ces écarts sont plus petits que ceux des scores bruts autour de \(\bar{Y}\) lorsque la corrélation est forte.</p></div></details></li>
+  </ol>
+</div>
+
+<h3 id="pente">Plusieurs groupes : la pente commune</h3>
+<p>Lorsqu’il y a plus d’un groupe, l’ANCOVA n’utilise pas la pente de la régression calculée sur toutes les observations (elle serait contaminée par les différences entre les groupes), mais une <b>pente commune intragroupe</b>, calculée à partir des écarts de chaque observation à la moyenne de <em>son</em> groupe :</p>
+<div class="math-block">$$b_w = \frac{\sum_j SP_{YZ,j}}{\sum_j SC_{Z,j}} = \frac{\sum_j SC_{Z,j}\, b_j}{\sum_j SC_{Z,j}}$$</div>
+<p>C’est une moyenne des pentes \(b_j\) de chaque groupe, pondérée par la variabilité de la covariable dans chaque groupe (\(SC_{Z,j}\)). Utiliser une seule pente pour tous les groupes n’a de sens que si les pentes des groupes sont semblables : c’est le postulat d’<b>homogénéité des droites de régression</b> (section 11).</p>
+
+<h2 id="modele" data-toc="8. Modèle et hypothèses"><span class="n">8</span>Modèle des effets et hypothèses</h2>
+<p>Pour un plan complètement aléatoire à un facteur, le modèle de l’ANCOVA est :</p>
+<div class="math-block">$$Y_{ij} = \mu_{..} + \alpha_j + \beta (Z_{ij} - \bar{Z}_{..}) + \varepsilon_{ij}$$</div>
+<p>L’observation \(Y_{ij}\) (unité \(i\) du niveau \(j\)) est prédite par :</p>
+<dl class="terms">
+  <dt>\(\mu_{..}\)</dt><dd>la grande moyenne;</dd>
+  <dt>\(\alpha_j\)</dt><dd>l’effet du niveau \(j\) du facteur (par exemple, la méthode de mémorisation);</dd>
+  <dt>\(\beta (Z_{ij} - \bar{Z}_{..})\)</dt><dd>l’influence de la covariable (le QI), proportionnelle à l’écart de l’unité par rapport à la moyenne de la covariable;</dd>
+  <dt>\(\varepsilon_{ij}\)</dt><dd>l’erreur : des erreurs indépendantes, distribuées normalement, provenant de populations de variances égales.</dd>
+</dl>
+<p>En déplaçant le terme de la covariable, on voit que l’observation <b>ajustée</b> suit simplement le modèle de l’analyse de la variance à un facteur :</p>
+<div class="math-block">$$Y_{ij} - \beta (Z_{ij} - \bar{Z}_{..}) = \mu_{..} + \alpha_j + \varepsilon_{ij}$$</div>
+<p>On note \(\mu'_j = \mu_{..} + \alpha_j\) la <b>moyenne ajustée</b> pour la covariable du niveau \(j\). Deux familles d’hypothèses sont testées :</p>
+<div class="cols">
+  <div class="box">
+    <h4>Effet omnibus du facteur</h4>
+    <p>\(H_0 : \mu'_1 = \mu'_2 = \dots = \mu'_k\), ou \(\alpha_j = 0\) pour tout \(j\)</p>
+    <p>\(H_1 : \mu'_j \neq \mu'_{j'}\) pour au moins une paire \(j, j'\), ou \(\alpha_j \neq 0\) pour au moins un \(j\)</p>
+  </div>
+  <div class="box">
+    <h4>Influence de la covariable</h4>
+    <p>\(H_0 : \beta = 0\)</p>
+    <p>\(H_1 : \beta \neq 0\)</p>
+  </div>
+</div>
+<p class="small">Dans ce cours, \(k\) désigne le nombre de niveaux du facteur et \(N\), le nombre total d’observations.</p>
+
+<h2 id="comparaison" data-toc="9. Comparaison de modèles et test F"><span class="n">9</span>Comparaison de modèles et test <i>F</i></h2>
+<p>Une façon simple de comprendre l’ANCOVA passe par le modèle linéaire général (cours 3) : il s’agit d’une <b>comparaison de modèles</b> qui incluent tous deux la covariable, avec ou sans l’effet d’intérêt.</p>
+<div class="cols">
+  <div class="box">
+    <h4>Modèle nul (\(H_0 : \alpha_j = 0\))</h4>
+    <p>$$Y_{ij} = \mu + \beta (Z_{ij} - \bar{Z}) + \varepsilon_{ij}$$</p>
+    <p>Une seule droite pour toutes les observations.</p>
+  </div>
+  <div class="box">
+    <h4>Modèle complet (\(H_1\))</h4>
+    <p>$$Y_{ij} = \mu + \alpha_j + \beta (Z_{ij} - \bar{Z}) + \varepsilon_{ij}$$</p>
+    <p>Une droite par groupe, toutes de même pente.</p>
+  </div>
+</div>
+<p>Dans le modèle complet, les droites des groupes sont parallèles et ne diffèrent que par leur ordonnée à l’origine. On peut donc aussi comprendre l’effet du facteur comme un <b>test de la différence entre les ordonnées à l’origine</b> des groupes, c’est-à-dire entre leurs moyennes ajustées.</p>
+<p>Toute différence entre les erreurs de ces deux modèles doit être due à l’effet d’intérêt. La différence entre leurs sommes des carrés résiduelles donne donc la somme des carrés du facteur, ajustée pour la covariable :</p>
+<div class="math-block">$$SCR_{H0} = \sum_j \sum_i \left(Y_{ij} - \hat{\mu} - b_t (Z_{ij} - \bar{Z})\right)^2 \qquad SCR_{H1} = \sum_j \sum_i \left(Y_{ij} - \hat{\mu} - \hat{\alpha}_j - b_w (Z_{ij} - \bar{Z})\right)^2$$</div>
+<div class="math-block">$$SCM_A = SCR_{H0} - SCR_{H1}$$</div>
+<p>Remarquez que la pente est estimée séparément dans chaque modèle : la pente totale \(b_t\) dans le modèle nul, la pente commune intragroupe \(b_w\) dans le modèle complet. Avec cette somme des carrés et l’erreur du modèle complet, on calcule la statistique <i>F</i> :</p>
+<div class="math-block">$$F_A = \frac{(SCR_{H0} - SCR_{H1})/(k-1)}{SCR_{H1}/(N-k-1)} \qquad dl_A = k - 1 \qquad dl_{erreur} = N - k - 1$$</div>
+<p>Les degrés de liberté sont les mêmes que pour l’analyse de la variance du plan complètement aléatoire, sauf qu’on perd un degré de liberté supplémentaire à l’erreur pour estimer la pente de régression entre la variable dépendante et la covariable. La même procédure permet de tester l’effet de la covariable, en comparant un modèle avec et sans covariable (les deux incluant le facteur).</p>
+</div>
+
+<div class="wide" id="d-modeles" data-num="4" data-title="L’ANCOVA comme comparaison de modèles"></div>
+
+<div class="prose">
+<div class="exo">
+  <span class="tag">Exercice</span>
+  <ol>
+    <li>Dans quelle situation les deux modèles auront-ils des erreurs semblables? Quel sera l’effet de cette similarité sur la valeur <i>F</i>?
+      <details class="sol"><summary>solution</summary><div><p>Lorsque les groupes ont la même moyenne (moyenne A = moyenne B). Les droites du modèle complet se confondent alors presque avec celle du modèle nul, \(SCM_A\) est presque nulle, et la statistique <i>F</i> est petite : de l’ordre de 1 ou moins, et non significative la plupart du temps.</p></div></details></li>
+    <li>Mathématiquement, comment décrire la différence entre les droites du modèle complet lorsqu’il y a un effet de la méthode? À quoi cette différence correspond-elle dans le plan d’expérience?
+      <details class="sol"><summary>solution</summary><div><p>Les droites ont la même pente, mais des ordonnées à l’origine différentes. L’écart vertical entre elles est la différence entre les moyennes ajustées des groupes, soit l’estimation de l’effet de la méthode à QI égal.</p></div></details></li>
+    <li>Si la corrélation entre la variable dépendante et la covariable est nulle (\(r = 0\)), à quoi correspondent la droite du modèle nul et les droites du modèle complet?
+      <details class="sol"><summary>solution</summary><div><p>Les droites sont (presque) horizontales : celle du modèle nul se situe à la grande moyenne et celles du modèle complet, aux moyennes des groupes. On retrouve alors l’analyse de la variance à un facteur, à un degré de liberté près. L’erreur d’échantillonnage produit de légères pentes non nulles.</p></div></details></li>
+    <li>Avec \(r = 0.7\) et une différence de 10 points entre les méthodes, comparez \(SCR_{H0}\) et \(SCR_{H1}\). Pourquoi la pente du modèle nul diffère-t-elle de la pente commune?
+      <details class="sol"><summary>solution</summary><div><p>\(SCR_{H0}\) est beaucoup plus grande : le modèle nul doit faire passer une seule droite au milieu de deux nuages éloignés, ce qui laisse de grands résidus. Sa pente \(b_t\) est estimée sur l’ensemble des observations et reflète aussi la (faible) relation entre le QI et l’appartenance aux groupes, alors que \(b_w\) ne mesure que la relation à l’intérieur des groupes.</p></div></details></li>
+  </ol>
+</div>
+
+<h3 id="dl">Partition de la variance et degrés de liberté</h3>
+<p>Prenons l’exemple du début : facteur A (méthode de mémorisation) à \(k = 2\) niveaux, covariable QI, \(N = 50\) personnes.</p>
+<figure class="diagram">
+  <svg class="dg" viewBox="0 0 640 270" width="640" role="img" aria-label="Partition des degrés de liberté en ANOVA et en ANCOVA">
+    <rect x="235" y="6" width="170" height="48" rx="8" fill="color-mix(in srgb, var(--bad) 18%, var(--surface))" stroke="var(--bad)"/>
+    <text x="320" y="26">SCT</text><text class="sm" x="320" y="44">dl = N − 1 = 49</text>
+    <text class="sm" x="70" y="122" style="font-weight:650">ANOVA</text>
+    <rect x="150" y="98" width="160" height="48" rx="8" fill="color-mix(in srgb, var(--s1) 16%, var(--surface))" stroke="var(--s1)"/>
+    <text x="230" y="118">SCM<tspan baseline-shift="sub" font-size="10">A</tspan></text><text class="sm" x="230" y="136">dl = k − 1 = 1</text>
+    <rect x="390" y="98" width="190" height="48" rx="8" fill="color-mix(in srgb, var(--s2) 16%, var(--surface))" stroke="var(--s2)"/>
+    <text x="485" y="118">SCR</text><text class="sm" x="485" y="136">dl = N − k = 48</text>
+    <text class="sm" x="70" y="232" style="font-weight:650">ANCOVA</text>
+    <rect x="150" y="208" width="160" height="48" rx="8" fill="color-mix(in srgb, var(--s1) 16%, var(--surface))" stroke="var(--s1)"/>
+    <text x="230" y="228">SCM<tspan baseline-shift="sub" font-size="10">A</tspan> ajustée</text><text class="sm" x="230" y="246">dl = k − 1 = 1</text>
+    <rect x="340" y="208" width="130" height="48" rx="8" fill="color-mix(in srgb, var(--s2) 16%, var(--surface))" stroke="var(--s2)"/>
+    <text x="405" y="228">SC<tspan baseline-shift="sub" font-size="10">CV</tspan></text><text class="sm" x="405" y="246">dl = 1</text>
+    <rect x="490" y="208" width="140" height="48" rx="8" fill="color-mix(in srgb, var(--s2) 16%, var(--surface))" stroke="var(--s2)"/>
+    <text x="560" y="228">SCR</text><text class="sm" x="560" y="246">dl = N − k − 1 = 47</text>
+    <path class="arrow" d="M300 54L240 96" marker-end="url(#ah)" style="stroke-width:1.8"/><path class="arrow" d="M340 54L470 96" marker-end="url(#ah)" style="stroke-width:1.8"/>
+    <path class="arrow" d="M230 146V206" marker-end="url(#ah)" style="stroke-width:1.8;stroke-dasharray:5 4"/>
+    <path class="arrow" d="M470 146L410 206" marker-end="url(#ah)" style="stroke-width:1.8"/><path class="arrow" d="M500 146L555 206" marker-end="url(#ah)" style="stroke-width:1.8"/>
+  </svg>
+  <figcaption>L’erreur de l’ANOVA est partagée entre la covariable (1 dl) et l’erreur de l’ANCOVA. La somme des carrés du facteur garde ses degrés de liberté, mais sa valeur est ajustée pour la covariable.</figcaption>
+</figure>
+<p>Le tableau de l’ANCOVA à un facteur se présente ainsi :</p>
+<div class="scroll-x">
+<table class="t">
+  <tr><th>Source</th><th>dl</th><th>Somme des carrés</th><th>Moyenne des carrés</th><th><i>F</i></th></tr>
+  <tr><th>Facteur A</th><td>\(k - 1\)</td><td>\(SCM_A\)</td><td>\(MCM_A = SCM_A/(k-1)\)</td><td>\(MCM_A/MCR\)</td></tr>
+  <tr><th>Covariable</th><td>1</td><td>\(SC_{CV}\)</td><td>\(MC_{CV} = SC_{CV}/1\)</td><td>\(MC_{CV}/MCR\)</td></tr>
+  <tr><th>Erreur</th><td>\(N - k - 1\)</td><td>\(SCR\)</td><td>\(MCR = SCR/(N-k-1)\)</td><td></td></tr>
+  <tr><th>Total</th><td>\(N - 1\)</td><td>\(SCT\)</td><td></td><td></td></tr>
+</table>
+</div>
+<ul>
+  <li>Un degré de liberté est perdu <b>par covariable</b>.</li>
+  <li>Comme pour une variable de blocage, le test <i>F</i> de la covariable est habituellement sans intérêt : la covariable a été choisie justement pour sa relation avec la variable dépendante.</li>
+  <li>Lorsque les groupes diffèrent quant à la covariable, les sommes des carrés ajustées (de type III dans SPSS) ne s’additionnent généralement pas exactement à \(SCT\).</li>
+</ul>
+
+<h2 id="ajustees" data-toc="10. Moyennes ajustées et contrastes"><span class="n">10</span>Moyennes ajustées et contrastes</h2>
+<p>La moyenne ajustée d’un groupe est la moyenne qu’on prédirait pour ce groupe si son QI moyen était égal au QI moyen de l’échantillon :</p>
+<div class="math-block">$$\bar{Y}'_j = \bar{Y}_j - b_w (\bar{Z}_j - \bar{Z})$$</div>
+<ul>
+  <li>Lorsque les groupes ont des moyennes différentes quant à la covariable, l’ajustement change les moyennes des groupes sur la variable dépendante.</li>
+  <li>Dans une expérience, si la covariable est indépendante de la manipulation, les moyennes ajustées devraient être semblables aux moyennes non ajustées. Dans une étude observationnelle, le changement peut être important et modifier la nature de la différence entre les moyennes.</li>
+  <li>On utilise donc toujours les <b>moyennes ajustées</b> pour comparer les moyennes après une ANCOVA.</li>
+</ul>
+<p>Les moyennes ajustées peuvent ensuite servir à des comparaisons particulières (contrastes, tests d’effets simples). Pour un contraste \(\hat{\gamma} = \sum c_j \bar{Y}'_j\), le terme d’erreur doit tenir compte de l’incertitude sur la pente, qui pèse d’autant plus que les groupes comparés diffèrent quant à la covariable :</p>
+<div class="math-block">$$F_{\hat{\gamma}} = \frac{\hat{\gamma}^2}{MCR \left[ \sum_j \frac{c_j^2}{n_j} + \frac{\left(\sum_j c_j \bar{Z}_j\right)^2}{SC_{Z,R}} \right]} \qquad dl = 1,\ N - k - 1$$</div>
+<p>où \(SC_{Z,R} = \sum_j SC_{Z,j}\) est la somme des carrés intragroupe de la covariable. Lorsque les groupes comparés ont le même QI moyen, le second terme disparaît et on retrouve la formule habituelle d’un contraste (cours 5), avec l’erreur \(MCR\) de l’ANCOVA. Le terme d’erreur diffère donc selon les groupes comparés. SPSS calcule automatiquement les moyennes ajustées et le terme d’erreur approprié.</p>
+
+<h2 id="postulats" data-toc="11. Postulats"><span class="n">11</span>Les postulats de l’ANCOVA</h2>
+<p>Les postulats habituels de l’analyse de la variance s’appliquent :</p>
+<ol>
+  <li>normalité de la distribution des erreurs;</li>
+  <li>indépendance des erreurs;</li>
+  <li>homogénéité des variances (plans complètement aléatoires) ou additivité et sphéricité (plans avec blocage).</li>
+</ol>
+<p>Des postulats propres à l’analyse de la covariance s’y ajoutent :</p>
+<ol start="4">
+  <li><b>Absence de colinéarité</b> entre les covariables, lorsqu’il y en a plusieurs. Deux covariables fortement corrélées sont redondantes : leurs contributions propres deviennent difficiles à estimer (leurs coefficients sont instables), et la seconde coûte un degré de liberté sans réduire davantage l’erreur. On vérifie les corrélations entre les covariables et, au besoin, on en retire une ou on les combine.</li>
+  <li><b>La covariable est mesurée sans erreur.</b></li>
+  <li><b>La relation entre la variable dépendante et la covariable est linéaire.</b></li>
+  <li><b>Homogénéité des droites de régression</b> : la pente est la même dans tous les groupes.</li>
+</ol>
+<p>À ces postulats statistiques s’ajoute une condition d’interprétation déjà rencontrée à la section 4 : la covariable doit être <b>indépendante du traitement</b> (non influencée par la manipulation). L’assignation aléatoire et une mesure de la covariable avant la manipulation la garantissent.</p>
+
+<h3 id="fiabilite">Covariable mesurée sans erreur</h3>
+<p>L’ANCOVA ne tient pas compte de l’erreur de mesure de la covariable : on suppose que celle-ci est mesurée parfaitement. En pratique, ce postulat oblige à considérer la fiabilité de la mesure. Une mesure peu fiable (questionnaire aux propriétés psychométriques faibles, rapport subjectif, instrument imprécis) mène à un ajustement incomplet :</p>
+<ul>
+  <li>dans une expérience randomisée, l’erreur de mesure réduit surtout le gain de puissance (la corrélation observée avec la VD est atténuée);</li>
+  <li>lorsque les groupes diffèrent sur la variable réelle (groupes non équivalents), l’ajustement incomplet laisse une partie de la différence non contrôlée, qui est attribuée à tort au facteur : le taux d’erreurs de type I augmente (Westfall et Yarkoni, 2016).</li>
+</ul>
+<p>Westfall et Yarkoni reprennent l’exemple de la crème glacée et des noyades (cours 1) : en contrôlant la température <em>enregistrée</em>, la corrélation partielle disparaît; en contrôlant la chaleur <em>ressentie</em> (une mesure subjective et bruitée de la même variable), une corrélation partielle significative subsiste. La simulation suivante reproduit ce phénomène dans un contexte de groupes intacts.</p>
+</div>
+
+<div class="wide" id="d-fiabilite" data-num="5" data-title="Covariable mesurée avec erreur et erreurs de type I"></div>
+
+<div class="prose">
+<div class="exo">
+  <span class="tag">À explorer</span>
+  <ol>
+    <li>Fixez la fiabilité à 1. Quel est le taux de rejet de l’hypothèse nulle, alors que les groupes diffèrent beaucoup quant à la covariable?
+      <details class="sol"><summary>solution</summary><div><p>Environ 5 %, le taux nominal. Lorsque la covariable est mesurée parfaitement et que le modèle est correct (relation linéaire, pentes égales), l’ajustement retire entièrement la différence due à la covariable, même si les groupes ne sont pas équivalents.</p></div></details></li>
+    <li>Réduisez la fiabilité à 0.6. Que se passe-t-il? Pourquoi?
+      <details class="sol"><summary>solution</summary><div><p>Le taux de faux positifs augmente nettement (souvent plus de 25 % avec les valeurs par défaut). La pente estimée est atténuée (environ \(0.7 \times\) fiabilité), si bien que l’ajustement ne retire qu’une partie de la différence entre les groupes; le reste est attribué au groupe, qui n’a pourtant aucun effet.</p></div></details></li>
+    <li>Augmentez maintenant <i>n</i>. Le problème diminue-t-il?
+      <details class="sol"><summary>solution</summary><div><p>Non, il s’aggrave. La différence résiduelle non ajustée est un biais systématique, qui ne diminue pas avec <i>n</i>; un plus grand échantillon donne simplement plus de puissance pour la détecter. Avec beaucoup de données, le faux effet devient presque toujours significatif.</p></div></details></li>
+    <li>Ramenez l’écart entre les groupes à 0, comme dans une expérience randomisée. La fiabilité a-t-elle encore un effet sur le taux de rejet?
+      <details class="sol"><summary>solution</summary><div><p>Non : le taux reste près de 5 % quelle que soit la fiabilité. Sans différence entre les groupes à ajuster, l’erreur de mesure ne crée pas de biais; elle rend seulement l’ajustement moins efficace pour réduire l’erreur. C’est une raison de plus pour réserver l’ANCOVA aux expériences randomisées.</p></div></details></li>
+  </ol>
+</div>
+
+<h3 id="lineaire">Relation linéaire et homogénéité des droites de régression</h3>
+<p><b>Relation linéaire.</b> Si la relation entre la variable dépendante et la covariable n’est pas linéaire, l’ajustement (linéaire) est erroné. Ce postulat se vérifie visuellement, à l’aide d’un diagramme de dispersion de la VD selon la covariable dans chaque groupe. Solutions possibles : transformer la covariable, utiliser un modèle non linéaire (par exemple, ajouter un terme quadratique) ou ne pas utiliser la covariable.</p>
+<p><b>Homogénéité des droites de régression.</b> L’ANCOVA utilise une seule pente pour tous les groupes. Si l’effet de la covariable sur la variable dépendante varie selon les niveaux de la variable indépendante (une <em>interaction</em> facteur × covariable), l’ajustement n’est pas le même pour tous les groupes et la différence entre les groupes dépend de la valeur de la covariable : une seule différence ajustée, évaluée au QI moyen, peut induire en erreur. Ce postulat est respecté lorsque les droites de régression sont semblables (parallèles) dans tous les niveaux du facteur. Il se vérifie visuellement, et formellement en ajoutant l’interaction facteur × covariable au modèle. Solutions possibles : utiliser un modèle plus complexe incluant cette interaction, ou ne pas utiliser la covariable.</p>
+</div>
+
+<div class="wide" id="d-postulats" data-num="6" data-title="Postulats de linéarité et d’homogénéité des droites de régression"></div>
+
+<div class="prose">
+<div class="exo">
+  <span class="tag">Exercice</span>
+  <ol>
+    <li>Lorsque la relation entre la variable dépendante et la covariable n’est pas linéaire, l’ajustement est-il efficace? Pourquoi?
+      <details class="sol"><summary>solution</summary><div><p>Non. L’ajustement repose sur une régression linéaire, qui ne peut pas rendre compte d’une relation courbe : la variabilité intragroupe diminue peu, et l’ajustement est trop fort pour certaines valeurs de la covariable et trop faible pour d’autres. Le test de la composante quadratique devient significatif lorsque la relation est assez forte.</p></div></details></li>
+    <li>Lorsque les droites de régression ne sont pas homogènes (pentes de sens opposés, ou aucune relation dans le groupe B), l’ajustement est-il efficace? Pourquoi?
+      <details class="sol"><summary>solution</summary><div><p>Non. Le modèle utilise la même pente pour tous les groupes, une moyenne pondérée des pentes. Des pentes de sens opposés s’annulent presque : il n’y a pas ou peu d’ajustement, et la variabilité intragroupe ne diminue pas. Avec une pente nulle dans un groupe, la pente commune est trop faible pour A et trop forte pour B. Dans les deux cas, la différence entre les méthodes dépend du QI (panneau B), et une seule différence ajustée ne la résume pas. Le test d’homogénéité des pentes le signale.</p></div></details></li>
+    <li>Lorsque les postulats sont respectés, refaites l’échantillonnage plusieurs fois. Les postulats paraissent-ils toujours parfaitement respectés dans les données?
+      <details class="sol"><summary>solution</summary><div><p>Non. L’erreur d’échantillonnage produit des pentes légèrement différentes d’un groupe à l’autre, ou l’apparence d’une légère courbure. Le test d’homogénéité des pentes est d’ailleurs significatif dans environ 5 % des échantillons, même lorsque le postulat est vrai. La vérification visuelle cherche des écarts importants, pas une perfection impossible.</p></div></details></li>
+    <li>Choisissez « Pentes de sens opposés » et augmentez l’écart de QI entre les groupes. Que deviennent les moyennes ajustées?
+      <details class="sol"><summary>solution</summary><div><p>Elles changent selon la position de la covariable à laquelle on compare les groupes, et peuvent beaucoup différer des moyennes brutes, sans que cet ajustement corresponde à la relation réelle observée dans chacun des groupes. Lorsque les pentes diffèrent, il faut décrire l’effet du facteur à différentes valeurs de la covariable plutôt que par une seule différence ajustée.</p></div></details></li>
+  </ol>
+</div>
+
+<h2 id="bilan" data-toc="12. Avantages et limites"><span class="n">12</span>Avantages et limites de l’ANCOVA</h2>
+<div class="cols">
+  <div class="box">
+    <h4>Avantages</h4>
+    <ul>
+      <li>Permet de contrôler des variables nuisibles qui seraient difficiles ou impossibles à éliminer par le seul contrôle expérimental.</li>
+      <li>Offre un niveau de contrôle semblable à celui du blocage (stratification), sans modification du plan d’expérience, et peut être utilisée après la collecte des données (contrairement au blocage). La covariable doit toutefois avoir été prévue et mesurée, idéalement avant la manipulation.</li>
+    </ul>
+  </div>
+  <div class="box">
+    <h4>Limites et inconvénients</h4>
+    <ul>
+      <li>Les nombreux postulats sont assez restrictifs et rarement respectés dans certains contextes de recherche, notamment non expérimentaux.</li>
+      <li>Les calculs sont plus complexes que ceux de l’analyse de la variance, particulièrement pour les contrastes entre moyennes dans les plans complexes.</li>
+      <li>L’ajustement pour des covariables peut rendre difficile l’interprétation des associations entre la VI et la VD, particulièrement en contexte non expérimental.</li>
+    </ul>
+  </div>
+</div>
+
+<!-- =================================================================== PARTIE 3 -->
+<p class="part">Troisième partie · Atelier pratique</p>
+<h2 id="atelier" data-toc="13. Atelier SPSS"><span class="n">13</span>Atelier : l’ANCOVA dans SPSS</h2>
+<div class="box">
+  <p><b>Exercice 1.</b> Nous voulons tester l’effet de trois méthodes de mémorisation (facteur <b>Groupe</b> : A, B, C) d’une liste de mots sur le nombre de mots retenus (variable <b>Score</b>). Nous recrutons 150 personnes et les assignons aléatoirement à l’une des trois méthodes. Comme l’intelligence (variable <b>QI</b>) est associée aux capacités de mémorisation, nous mesurons aussi le QI des personnes participantes.</p>
+  <p class="small">Données : fichier <i>PSY-7000_Cours11_donnesAtelier_1.sav</i>, offert sur le site du cours dans monPortail.</p>
+</div>
+
+<h3 id="spss-postulats">Étape 1 : vérifier la linéarité et l’homogénéité des pentes</h3>
+<ol>
+  <li><b>Graphiques &gt; Générateur de graphiques</b>. Dans la galerie, choisissez <b>Dispersion/Points</b>, puis le diagramme de dispersion groupé. Placez <i>QI</i> en abscisse, <i>Score</i> en ordonnée et <i>Groupe</i> dans <b>Définir la couleur</b>. Cliquez sur <b>OK</b>.</li>
+  <li>Double-cliquez sur le graphique pour ouvrir l’éditeur, puis choisissez <b>Éléments &gt; Courbe d’ajustement aux sous-groupes</b> (méthode linéaire).</li>
+  <li>Lisez le graphique : les nuages sont-ils approximativement linéaires? Les droites des trois groupes sont-elles à peu près parallèles?</li>
+  <li>Pour un test formel de l’homogénéité des pentes : <b>Analyse &gt; Modèle linéaire général &gt; Univarié</b>, avec <i>Score</i> comme variable dépendante, <i>Groupe</i> comme facteur fixe et <i>QI</i> comme covariable. Dans <b>Modèle</b>, choisissez <b>Construire des termes</b> (ou <b>Personnalisé</b>) et ajoutez <i>Groupe</i>, <i>QI</i> et l’interaction <i>Groupe × QI</i>. Une interaction non significative est compatible avec le postulat. Revenez ensuite au modèle factoriel complet pour l’étape 2.</li>
+</ol>
+
+<h3 id="spss-ancova">Étape 2 : l’analyse de la covariance</h3>
+<ol>
+  <li><b>Analyse &gt; Modèle linéaire général &gt; Univarié</b>. <i>Score</i> dans <b>Variable dépendante</b>, <i>Groupe</i> dans <b>Facteurs fixes</b>, <i>QI</i> dans <b>Covariables</b>.</li>
+  <li><b>Moyennes marginales estimées</b> (ou <b>Options</b> dans les versions plus anciennes) : placez <i>Groupe</i> dans <b>Afficher les moyennes pour</b>, cochez <b>Comparer les effets principaux</b> et choisissez <b>Bonferroni</b> comme ajustement des intervalles de confiance.</li>
+  <li><b>Options</b> : cochez <b>Estimations de la taille d’effet</b> et <b>Tests d’homogénéité</b> (test de Levene).</li>
+  <li><b>Tracés</b> : placez <i>Groupe</i> dans <b>Axe horizontal</b>, cliquez sur <b>Ajouter</b>, et ajoutez des barres d’erreur (IC à 95 %). Le graphique produit illustre les moyennes <em>ajustées</em>.</li>
+</ol>
+
+<h3 id="spss-sortie">Lire la sortie</h3>
+<ul>
+  <li><b>Tests des effets intersujets</b> : la ligne <i>QI</i> teste la covariable (\(H_0 : \beta = 0\)); la ligne <i>Groupe</i> teste l’effet de la méthode ajusté pour le QI, avec \(k - 1 = 2\) et \(N - k - 1 = 146\) degrés de liberté. La ligne <i>Constante</i> teste l’ordonnée à l’origine (score prédit pour un QI de 0) et n’a aucun intérêt ici.</li>
+  <li><b>Estimations</b> : les moyennes ajustées de chaque groupe. La note sous le tableau indique la valeur de la covariable à laquelle elles sont évaluées (le QI moyen de l’échantillon).</li>
+  <li><b>Comparaisons par paires</b> : les différences entre moyennes ajustées, leur erreur standard, la valeur <i>p</i> corrigée par la procédure de Bonferroni et l’intervalle de confiance de chaque différence.</li>
+</ul>
+<p>Pour obtenir les moyennes brutes, refaites l’analyse sans covariable, ou utilisez <b>Analyse &gt; Statistiques descriptives &gt; Explorer</b>.</p>
+<p>La simulation suivante génère un jeu de données semblable à celui de l’atelier et présente les résultats sous la forme des tableaux de SPSS. Elle permet de s’exercer à lire la sortie et de voir comment elle change lorsque l’assignation aléatoire échoue.</p>
+</div>
+
+<div class="wide" id="d-atelier" data-num="7" data-title="Atelier simulé : trois méthodes de mémorisation"></div>
+
+<div class="prose">
+<div class="exo">
+  <span class="tag">À explorer</span>
+  <ol>
+    <li>Avec l’assignation aléatoire, comparez les moyennes brutes et ajustées. Diffèrent-elles beaucoup? Pourquoi?
+      <details class="sol"><summary>solution</summary><div><p>Non, elles diffèrent de quelques dixièmes de point au plus. Les QI moyens des groupes sont semblables grâce à l’assignation aléatoire; l’ajustement \(b_w(\bar{Z}_j - \bar{Z})\) est donc faible. En revanche, les intervalles de confiance des moyennes ajustées sont plus étroits : l’erreur a diminué.</p></div></details></li>
+    <li>Choisissez « QI plus élevé dans le groupe A ». Que deviennent les moyennes brutes, les moyennes ajustées et les comparaisons par paires?
+      <details class="sol"><summary>solution</summary><div><p>La moyenne brute du groupe A augmente, puisque ces personnes ont un QI plus élevé et que le QI est lié au score. La moyenne ajustée du groupe A, elle, reste proche de sa valeur réelle : l’ajustement corrige ici la différence parce que tous les postulats sont respectés dans la simulation (relation linéaire, pentes égales, QI mesuré sans erreur). Avec de vraies données, rien ne le garantit (simulations 5 et 6).</p></div></details></li>
+    <li>Réglez l’effet de la méthode à 0. La ligne <i>Groupe</i> du tableau est-elle significative?
+      <details class="sol"><summary>solution</summary><div><p>Elle ne l’est que rarement (environ une fois sur 20), alors que la ligne <i>QI</i> reste très significative tant que la corrélation est appréciable. Comme pour une variable de blocage, la signification de la covariable n’est pas l’objet de l’étude.</p></div></details></li>
+  </ol>
+</div>
+
+<div class="exo">
+  <span class="tag">Exercice · SPSS</span>
+  <p>À l’aide du fichier de l’atelier :</p>
+  <ol>
+    <li>Vérifiez les postulats d’homogénéité des droites de régression et de relation linéaire entre la VD et la covariable. Ces postulats semblent-ils respectés?</li>
+    <li>Testez l’effet de la méthode d’apprentissage en ajustant pour le QI. La covariable est-elle significativement liée à la VD? L’effet de la méthode sur le score ajusté pour le QI est-il significatif?</li>
+    <li>Faites une figure illustrant les moyennes ajustées et les moyennes brutes. Les moyennes ajustées diffèrent-elles beaucoup des moyennes brutes? Pourquoi?</li>
+    <li>Comparez les moyennes ajustées entre elles à l’aide de comparaisons par paires corrigées par la procédure de Bonferroni. Interprétez les résultats de l’expérience.</li>
+  </ol>
+</div>
+
+<div class="exo">
+  <span class="tag">Exercice · SPSS et discussion</span>
+  <p><b>Exercice 2.</b> Nous voulons tester l’effet de trois méthodes de mémorisation (facteur <b>methode</b> : A, B, C) d’une liste de mots sur le nombre de mots retenus (variable <b>Score</b>). On pose l’hypothèse que la méthode A sera plus efficace que les méthodes B et C, particulièrement avec les mots concrets (par exemple, <i>table</i>, <i>pomme</i>) comparativement aux mots abstraits (par exemple, <i>amour</i>, <i>imaginaire</i>) (facteur <b>type_mots</b> : abstrait, concret). Nous recrutons 120 personnes et les assignons aléatoirement à chacune des combinaisons des facteurs <i>methode</i> × <i>type_mots</i>. On mesure aussi l’âge (en années) et le niveau de scolarité (en années) pour les utiliser comme covariables potentielles.</p>
+  <ol>
+    <li>Analysez les résultats de ce plan d’expérience en incluant l’âge et le niveau de scolarité comme covariables. Vérifiez tous les postulats de cette analyse.</li>
+    <li>L’âge et le niveau de scolarité sont-ils de bonnes covariables ici?</li>
+    <li>L’assignation aléatoire n’a pas été faite correctement dans cette étude. Essayez d’identifier le problème en explorant les statistiques descriptives des covariables.</li>
+  </ol>
+</div>
+
+<hr>
+<h2 id="references" data-toc="Références" style="margin-top:0">Références</h2>
+<p class="small">Keppel, G. et Wickens, T. D. (2004). <i>Design and analysis: A researcher’s handbook</i> (4<sup>e</sup> éd.). Pearson Prentice Hall.</p>
+<p class="small">Kirk, R. E. (2012). <i>Experimental design: Procedures for the behavioral sciences</i> (4<sup>e</sup> éd.). Sage.</p>
+<p class="small">Lawson, J. (2014). <i>Design and analysis of experiments with R</i>. CRC Press.</p>
+<p class="small">Montgomery, D. C. (2017). <i>Design and analysis of experiments</i> (9<sup>e</sup> éd.). John Wiley &amp; Sons.</p>
+<p class="small">Westfall, J. et Yarkoni, T. (2016). Statistically controlling for confounding constructs is harder than you think. <i>PLoS ONE, 11</i>(3), e0152719.</p>
+
+<nav class="pager" aria-label="Navigation entre les cours"></nav>
+<footer class="site">Michel-Pierre Coll, École de psychologie, Université Laval. Projet soutenu par le Programme d’appui à l’innovation pédagogique de l’Université Laval.</footer>
+</div>
+</main>
+<aside class="toc" aria-label="Sur cette page"></aside>
+</div>
+
+<script src="../assets/vendor/katex/katex.min.js"></script>
+<script src="../assets/vendor/katex/auto-render.min.js"></script>
+<script src="../assets/js/site.js"></script>
+<script src="../assets/js/stats.js"></script>
+<script src="../assets/js/plot.js"></script>
+<script src="../assets/js/cours11.js"></script>
+</body>
+</html>

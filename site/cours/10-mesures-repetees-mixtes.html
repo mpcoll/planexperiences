@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="fr" data-root="..">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cours 10 · Plans factoriels à mesures répétées et plans mixtes · PSY-7000</title>
+<meta name="description" content="Cours 10 de PSY-7000 : plans factoriels à mesures répétées et plans mixtes, modèle des effets, termes d’erreur, postulats, tailles d’effet, effets simples et atelier SPSS, avec simulations interactives.">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/site.css">
+<script>try{var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<style>
+  .demo .tbl { padding: 2px 20px 4px; }
+  .demo .tbl h5 { margin: 12px 0 0; font-size: 14px; }
+  .demo table.t.aov, table.t.aov { font-size: 14px; margin: 8px 0 12px; }
+  table.t.aov th, table.t.aov td { padding: 6px 10px; }
+  table.t td.num, table.t.c td { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  table.t.mid td, table.t.mid th { text-align: center; }
+  table.t.aov tr:first-child th:not(:first-child) { text-align: right; }
+  .mini { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px 6px; }
+  .mini svg { display: block; width: 100%; height: auto; }
+  .dg rect.cell { stroke-width: 2; }
+  .dg .lab { font-weight: 400; font-size: 13px; }
+  @media (max-width: 860px) { .demo .tbl { padding: 2px 12px 4px; } }
+</style>
+</head>
+<body data-lesson="10">
+<div class="layout">
+<nav class="sidebar" aria-label="Cours"></nav>
+<main>
+<div class="prose">
+
+<p class="eyebrow">Cours 10</p>
+<h1>Plans factoriels à mesures répétées et plans mixtes</h1>
+<p class="lede">Que se passe-t-il lorsque les mêmes personnes participent à toutes les combinaisons de plusieurs facteurs, ou lorsqu’un facteur est manipulé à l’intérieur des sujets et un autre entre des groupes différents? Tout est dans le choix du bon terme d’erreur.</p>
+
+<div class="box key">
+  <span class="tag">Objectifs</span>
+  <ul>
+    <li>Comprendre l’analyse du plan factoriel à mesures répétées, particulièrement l’utilisation du terme d’erreur approprié pour chaque test <i>F</i>.</li>
+    <li>Pouvoir effectuer une analyse complète d’un plan factoriel à mesures répétées (avec SPSS).</li>
+    <li>Comprendre l’analyse du plan mixte, particulièrement l’utilisation du terme d’erreur approprié pour chaque test <i>F</i>.</li>
+    <li>Pouvoir effectuer une analyse complète d’un plan mixte (avec SPSS).</li>
+  </ul>
+</div>
+
+<details class="box">
+  <summary><b>Concepts clés de ce cours</b></summary>
+  <p style="margin:12px 0 6px"><b>Plan factoriel à mesures répétées</b></p>
+  <ul class="chips"><li>Définition</li><li>Termes d’erreur</li><li>Tailles d’effet</li><li>Postulats</li><li>Contrastes et analyse d’interaction</li></ul>
+  <p style="margin:12px 0 6px"><b>Plan mixte</b></p>
+  <ul class="chips"><li>Définition</li><li>Effet niché</li><li>Termes d’erreur</li><li>Postulats</li><li>Contrastes et analyse d’interaction</li></ul>
+</details>
+
+<p>Ce cours combine deux idées déjà vues : les plans factoriels (cours 6 et 7), qui permettent d’étudier l’interaction entre plusieurs facteurs, et le plan à mesures répétées à un facteur (<a href="09-effets-fixes-aleatoires.html">cours 9</a>), dans lequel chaque unité expérimentale constitue un bloc. Les notions d’effet fixe et d’effet aléatoire, et les postulats d’additivité et de sphéricité, sont présentées au cours 9; nous ne faisons ici que les rappeler.</p>
+
+<!-- =================================================================== PARTIE 1 -->
+<p class="part">Première partie · Le plan factoriel à mesures répétées</p>
+<h2 id="exemple" data-toc="1. Exemple et structure"><span class="n">1</span>Exemple et structure du plan</h2>
+<p>Nous désirons évaluer l’effet d’une stimulation transcrânienne à courant continu du cortex somatosensoriel sur la perception d’une douleur expérimentale, et vérifier si cet effet varie en fonction de l’intensité de la stimulation. Les personnes participantes (\(N = 100\)) reçoivent, lors de six sessions différentes, une stimulation continue du cortex somatosensoriel ou une stimulation du cortex occipital (site contrôle) à une intensité de 1, 2 ou 3 mA. L’ordre des sessions est randomisé pour chaque personne participante.</p>
+
+<figure class="diagram">
+  <svg class="dg" viewBox="0 0 600 300" width="600" role="img" aria-label="Plan 2 × 3 : site de stimulation (somatosensoriel ou occipital) croisé avec l’intensité (1, 2 ou 3 mA); chaque personne passe par les six conditions, puis évalue sa douleur">
+    <defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--ink-2)"/></marker></defs>
+    <text x="235" y="22">Site de stimulation</text>
+    <path class="arrow" d="M120 38H350" marker-start="url(#ah)" marker-end="url(#ah)"/>
+    <text class="lab" x="0" y="0" transform="translate(30 172) rotate(-90)">Intensité de la stimulation</text>
+    <path class="arrow" d="M52 64V280" marker-start="url(#ah)" marker-end="url(#ah)"/>
+    <rect class="cell n-x" x="80" y="58" width="150" height="62" rx="6"/><text class="lab" x="155" y="94">Somatosensoriel 1 mA</text>
+    <rect class="cell n-x" x="80" y="138" width="150" height="62" rx="6"/><text class="lab" x="155" y="174">Somatosensoriel 2 mA</text>
+    <rect class="cell n-x" x="80" y="218" width="150" height="62" rx="6"/><text class="lab" x="155" y="254">Somatosensoriel 3 mA</text>
+    <rect class="cell n-y" x="245" y="58" width="150" height="62" rx="6"/><text class="lab" x="320" y="94">Occipital 1 mA</text>
+    <rect class="cell n-y" x="245" y="138" width="150" height="62" rx="6"/><text class="lab" x="320" y="174">Occipital 2 mA</text>
+    <rect class="cell n-y" x="245" y="218" width="150" height="62" rx="6"/><text class="lab" x="320" y="254">Occipital 3 mA</text>
+    <path class="arrow" d="M410 169H460" marker-end="url(#ah)"/>
+    <rect x="468" y="138" width="126" height="62" rx="6" fill="var(--surface-2)" stroke="var(--axis)"/><text class="lab" x="531" y="166">Évaluation</text><text class="lab" x="531" y="184">de la douleur</text>
+  </svg>
+  <figcaption>Plan factoriel 2 × 3 à mesures répétées : chaque personne participe aux six conditions.</figcaption>
+</figure>
+
+<p>Chaque personne fournit donc six observations. On peut représenter ses données comme un petit graphique d’interaction individuel; le graphique d’interaction habituel résume les moyennes de toutes les personnes.</p>
+</div>
+
+<div class="wide" id="d-participants" data-num="1" data-title="Des personnes participantes aux moyennes du groupe"></div>
+
+<div class="prose">
+<div class="exo">
+  <span class="tag">À explorer</span>
+  <ol>
+    <li>Observez les neuf personnes du panneau A. Ont-elles toutes le même niveau de douleur? Le même profil?
+      <details class="sol"><summary>solution</summary><div><p>Non. Les courbes sont décalées vers le haut ou vers le bas : certaines personnes sont, en moyenne, plus sensibles à la douleur que d’autres (variabilité <b>inter-sujets</b>). Les profils diffèrent aussi un peu d’une personne à l’autre : l’effet de l’intensité n’est pas exactement le même pour tout le monde (réponse <b>idiosyncrasique</b>, ou interaction facteur × sujets). Enfin, les points sont bruités (variabilité des observations).</p></div></details></li>
+    <li>Augmentez les différences individuelles jusqu’à 25. Qu’arrive-t-il aux courbes individuelles et aux intervalles de confiance du panneau B? L’effet de l’intensité, mesuré à l’intérieur de chaque personne, change-t-il?
+      <details class="sol"><summary>solution</summary><div><p>Les courbes individuelles s’éloignent les unes des autres verticalement, sans changer de forme, et les intervalles de confiance du panneau B s’élargissent, puisqu’ils sont calculés séparément dans chaque condition et incluent donc les différences entre les personnes. L’effet de 1 à 3 mA et son écart-type entre les personnes (sous la figure) ne changent pas : chaque personne sert de contrôle à elle-même. C’est l’avantage du plan à mesures répétées, et c’est aussi pourquoi les barres d’erreur d’un graphique de moyennes donnent une idée trompeuse de la précision des comparaisons intra-sujets.</p></div></details></li>
+    <li>Mettez la variabilité de l’effet et l’erreur à 0. À quoi ressemblent les données? Est-ce réaliste?
+      <details class="sol"><summary>solution</summary><div><p>Toutes les courbes deviennent parallèles : seules les personnes diffèrent quant à leur niveau moyen. C’est la situation d’additivité parfaite (aucune interaction facteur × sujets), qui n’est pas réaliste : en pratique, l’effet d’une manipulation varie toujours un peu d’une personne à l’autre.</p></div></details></li>
+  </ol>
+</div>
+
+<h3 id="structure">Structure des données</h3>
+<p>Dans le tableau de données, chaque ligne correspond à une personne participante et chaque colonne à une combinaison des niveaux des deux facteurs (ici, A est le site de stimulation et B, l’intensité) :</p>
+<div class="scroll-x">
+<table class="t c mid">
+  <tr><th rowspan="2"></th><th colspan="3">\(a_1\)</th><th colspan="3">\(a_2\)</th></tr>
+  <tr><th>\(a_1b_1\)</th><th>\(a_1b_2\)</th><th>\(a_1b_3\)</th><th>\(a_2b_1\)</th><th>\(a_2b_2\)</th><th>\(a_2b_3\)</th></tr>
+  <tr><th>Part. 1</th><td>70</td><td>72</td><td>75</td><td>65</td><td>50</td><td>32</td></tr>
+  <tr><th>Part. 2</th><td>68</td><td>65</td><td>70</td><td>55</td><td>40</td><td>28</td></tr>
+  <tr><th>Part. 3</th><td>74</td><td>72</td><td>71</td><td>50</td><td>55</td><td>42</td></tr>
+  <tr><th>…</th><td>…</td><td>…</td><td>…</td><td>…</td><td>…</td><td>…</td></tr>
+  <tr><th>Part. <i>s</i></th><td>71</td><td>69</td><td>68</td><td>40</td><td>54</td><td>27</td></tr>
+</table>
+</div>
+
+<h3 id="description">Description</h3>
+<ul>
+  <li>Le plan factoriel à mesures répétées est une extension naturelle du plan à mesures répétées, à laquelle on ajoute des facteurs.</li>
+  <li>Deux facteurs <b>intra-sujets</b> ou plus sont utilisés : les mêmes unités expérimentales prennent part à <em>toutes</em> les combinaisons des niveaux des facteurs.</li>
+  <li>Il présente les mêmes avantages et inconvénients que le plan à mesures répétées et que le plan factoriel complètement aléatoire : il permet d’étudier l’<span class="k k-green">interaction</span> et il est <span class="k k-green">efficient</span> (chaque personne fournit des données dans toutes les conditions et sert de contrôle à elle-même), mais il est plus <span class="k k-red">complexe</span>, et la passation successive des conditions expose aux effets de <span class="k k-red">séquence et de contamination</span> (d’où la randomisation ou le contrebalancement de l’ordre des sessions).</li>
+  <li>Il peut techniquement comprendre un nombre illimité de facteurs (par exemple, un plan 3 × 3 × 3 comporte 27 conditions par personne). Nous nous limiterons au cas à deux facteurs, mais la logique est la même au-delà.</li>
+</ul>
+
+<h2 id="modele" data-toc="2. Modèle des effets"><span class="n">2</span>Modèle des effets</h2>
+<h3 id="rappel">Rappel : les sources d’erreur du plan à mesures répétées à un facteur</h3>
+<div class="math-block">$$Y_{ij} = \mu_{\cdot\cdot} + S_i + \alpha_j + (\alpha S)_{ij} + \epsilon_{ij}$$</div>
+<p>Il existe trois sources de variation aléatoire dans le plan à mesures répétées :</p>
+<ul>
+  <li><span class="k k-teal">La variabilité inter-sujets</span> (\(S_i\)). Certaines personnes ont, en moyenne, une réponse plus ou moins élevée. Par exemple, avant toute intervention, certaines personnes sont plus sensibles à la douleur que d’autres.</li>
+  <li><span class="k k-blue">La réponse idiosyncrasique de chaque sujet à chaque condition</span> (\((\alpha S)_{ij}\), l’interaction facteur × sujets). Des différences individuelles amènent certaines personnes à répondre plus ou moins à certaines conditions. Par exemple, des différences anatomiques pourraient influencer l’effet de la stimulation somatosensorielle.</li>
+  <li><span class="k k-orange">La variabilité des observations</span> (\(\epsilon_{ij}\)). Même dans les mêmes conditions, une même personne ne produira pas toujours exactement le même résultat, en raison de l’erreur de mesure ou d’autres variables nuisibles.</li>
+</ul>
+<p>Avec une seule observation par personne et par condition, on ne peut pas distinguer la réponse idiosyncrasique de la variabilité des observations. Ces deux sources d’erreur sont réunies dans le terme d’erreur, et on pose le postulat que la réponse idiosyncrasique y contribue peu (postulat d’<b>additivité</b>, voir le <a href="09-effets-fixes-aleatoires.html">cours 9</a>) :</p>
+<div class="math-block">$$Y_{ij} = \mu_{\cdot\cdot} + S_i + \alpha_j + \epsilon_{ij}$$</div>
+
+<h3 id="modele-factoriel">Le modèle du plan factoriel à mesures répétées</h3>
+<div class="math-block">$$Y_{ijk} = \mu_{\cdot\cdot\cdot} + S_i + \alpha_j + \tau_k + (\alpha\tau)_{jk} + \epsilon_{ijk}$$</div>
+<p>L’observation \(Y_{ijk}\) de la personne participante <i>i</i> dans la combinaison de niveaux <i>jk</i> est prédite par :</p>
+<dl class="terms">
+  <dt>\(\mu_{\cdot\cdot\cdot}\)</dt><dd>la grande moyenne des observations;</dd>
+  <dt>\(S_i\)</dt><dd>l’effet de l’unité expérimentale (la personne participante, un effet aléatoire);</dd>
+  <dt>\(\alpha_j\)</dt><dd>l’effet du facteur A (site de stimulation, <i>p</i> niveaux);</dd>
+  <dt>\(\tau_k\)</dt><dd>l’effet du facteur B (intensité de la stimulation, <i>q</i> niveaux);</dd>
+  <dt>\((\alpha\tau)_{jk}\)</dt><dd>l’interaction A × B (site × intensité);</dd>
+  <dt>\(\epsilon_{ijk}\)</dt><dd>l’erreur, normalement distribuée. Elle inclut l’erreur aléatoire et toutes les interactions possibles entre les unités expérimentales et les facteurs : \(\epsilon_{ijk} = (\alpha S)_{ij} + (\tau S)_{ik} + (\alpha\tau S)_{ijk} + e_{ijk}\).</dd>
+</dl>
+
+<h3 id="hypotheses">Hypothèses</h3>
+<p>Comme dans le plan factoriel complètement aléatoire, on teste trois paires d’hypothèses.</p>
+<p><b>Effet principal du site de stimulation (facteur A)</b></p>
+<div class="math-block">$$H_0 : \mu_{1\cdot} = \mu_{2\cdot} = \cdots = \mu_{p\cdot} \quad\text{ou}\quad \alpha_j = 0 \text{ pour } j = 1, \ldots, p$$
+$$H_1 : \mu_{j\cdot} \neq \mu_{j'\cdot} \text{ pour certains } j \text{ et } j' \quad\text{ou}\quad \alpha_j \neq 0 \text{ pour certains } j$$</div>
+<p><b>Effet principal de l’intensité de la stimulation (facteur B)</b></p>
+<div class="math-block">$$H_0 : \mu_{\cdot 1} = \mu_{\cdot 2} = \cdots = \mu_{\cdot q} \quad\text{ou}\quad \tau_k = 0 \text{ pour } k = 1, \ldots, q$$
+$$H_1 : \mu_{\cdot k} \neq \mu_{\cdot k'} \text{ pour certains } k \text{ et } k' \quad\text{ou}\quad \tau_k \neq 0 \text{ pour certains } k$$</div>
+<p><b>Interaction site × intensité (A × B)</b></p>
+<div class="math-block">$$H_0 : (\mu_{jk} - \mu_{j'k}) - (\mu_{jk'} - \mu_{j'k'}) = 0 \text{ pour tous les } j, j', k, k' \quad\text{ou}\quad (\alpha\tau)_{jk} = 0 \text{ pour tous les } j \text{ et } k$$
+$$H_1 : (\mu_{jk} - \mu_{j'k}) - (\mu_{jk'} - \mu_{j'k'}) \neq 0 \text{ pour certains } j, j', k, k' \quad\text{ou}\quad (\alpha\tau)_{jk} \neq 0 \text{ pour certains } j \text{ et } k$$</div>
+
+<h2 id="anova" data-toc="3. Analyse de la variance"><span class="n">3</span>Analyse de la variance</h2>
+<p>Reprenons l’exemple : le facteur A (site de stimulation) a \(p = 2\) niveaux (\(j = 1, 2\)), le facteur B (intensité de la stimulation) a \(q = 3\) niveaux (\(k = 1, 2, 3\)), et il y a \(s = 100\) unités expérimentales (\(i = 1, \ldots, 100\)). La somme des carrés totale se décompose en sept parties :</p>
+<div class="scroll-x">
+<table class="t">
+  <tr><th>Source</th><th>Somme des carrés</th><th>Degrés de liberté</th><th>Exemple</th></tr>
+  <tr><td>Facteur A</td><td>\(SCM_A\)</td><td>\(p - 1\)</td><td>\(2 - 1 = 1\)</td></tr>
+  <tr><td>Facteur B</td><td>\(SCM_B\)</td><td>\(q - 1\)</td><td>\(3 - 1 = 2\)</td></tr>
+  <tr><td>Interaction A × B</td><td>\(SCM_{A \times B}\)</td><td>\((p - 1)(q - 1)\)</td><td>\(1 \times 2 = 2\)</td></tr>
+  <tr><td>Sujets</td><td>\(SCS\)</td><td>\(s - 1\)</td><td>\(99\)</td></tr>
+  <tr><td>Erreur A × S</td><td>\(SCR_{A \times S}\)</td><td>\((p - 1)(s - 1)\)</td><td>\(1 \times 99 = 99\)</td></tr>
+  <tr><td>Erreur B × S</td><td>\(SCR_{B \times S}\)</td><td>\((q - 1)(s - 1)\)</td><td>\(2 \times 99 = 198\)</td></tr>
+  <tr><td>Erreur A × B × S</td><td>\(SCR_{A \times B \times S}\)</td><td>\((p - 1)(q - 1)(s - 1)\)</td><td>\(1 \times 2 \times 99 = 198\)</td></tr>
+  <tr><th>Total</th><th>\(SCT\)</th><th>\(pqs - 1\)</th><th>\(2 \times 3 \times 100 - 1 = 599\)</th></tr>
+</table>
+</div>
+<p>Comme dans le plan à mesures répétées à un facteur, les termes d’erreur combinent deux sources de variation : la réponse idiosyncrasique de chaque sujet (interaction facteur × unité expérimentale) et la variabilité des observations. Toutefois, la réponse idiosyncrasique de chaque unité expérimentale est <em>spécifique</em> à chaque facteur et à chaque interaction, et ces réponses peuvent être distinguées les unes des autres : la réponse d’une personne au site de stimulation n’est pas la même chose que sa réponse à l’intensité.</p>
+<div class="box key">
+  <p><b>Un terme d’erreur différent doit être utilisé pour le test de chaque facteur et de chaque interaction</b> : l’interaction entre ce facteur et les sujets.</p>
+</div>
+
+<div class="scroll-x">
+<table class="t">
+  <tr><th>Source</th><th>dl</th><th>Somme des carrés</th><th>Moyenne des carrés</th><th><i>F</i></th></tr>
+  <tr><td>Sujets</td><td>\(s - 1\)</td><td>\(SCS\)</td><td></td><td></td></tr>
+  <tr><td>Facteur A</td><td>\(p - 1\)</td><td>\(SCM_A\)</td><td>\(MCM_A = SCM_A / (p - 1)\)</td><td>\(MCM_A / MCR_{A \times S}\)</td></tr>
+  <tr><td>Erreur A × S</td><td>\((p - 1)(s - 1)\)</td><td>\(SCR_{A \times S}\)</td><td>\(MCR_{A \times S} = SCR_{A \times S} / (p - 1)(s - 1)\)</td><td></td></tr>
+  <tr><td>Facteur B</td><td>\(q - 1\)</td><td>\(SCM_B\)</td><td>\(MCM_B = SCM_B / (q - 1)\)</td><td>\(MCM_B / MCR_{B \times S}\)</td></tr>
+  <tr><td>Erreur B × S</td><td>\((q - 1)(s - 1)\)</td><td>\(SCR_{B \times S}\)</td><td>\(MCR_{B \times S} = SCR_{B \times S} / (q - 1)(s - 1)\)</td><td></td></tr>
+  <tr><td>Interaction A × B</td><td>\((p - 1)(q - 1)\)</td><td>\(SCM_{A \times B}\)</td><td>\(MCM_{A \times B} = SCM_{A \times B} / (p - 1)(q - 1)\)</td><td>\(MCM_{A \times B} / MCR_{A \times B \times S}\)</td></tr>
+  <tr><td>Erreur A × B × S</td><td>\((p - 1)(q - 1)(s - 1)\)</td><td>\(SCR_{A \times B \times S}\)</td><td>\(MCR_{A \times B \times S} = SCR_{A \times B \times S} / (p - 1)(q - 1)(s - 1)\)</td><td></td></tr>
+  <tr><th>Total</th><th>\(pqs - 1\)</th><th>\(SCT\)</th><th></th><th></th></tr>
+</table>
+</div>
+
+<details class="box">
+  <summary><b>Formules des sommes des carrés</b> <span class="badge">Hors examen</span></summary>
+  <p style="margin-top:12px">Le point remplace un indice sur lequel on a fait la moyenne : \(\bar{Y}_{i\cdot\cdot}\) est la moyenne de la personne <i>i</i>, \(\bar{Y}_{\cdot jk}\) la moyenne de la condition <i>jk</i>, \(\bar{Y}_{ij\cdot}\) la moyenne de la personne <i>i</i> au niveau <i>j</i> de A, etc.</p>
+  <div class="math-block">$$SCS = pq\sum_i(\bar{Y}_{i\cdot\cdot} - \bar{Y}_{\cdot\cdot\cdot})^2 \qquad SCM_A = sq\sum_j(\bar{Y}_{\cdot j\cdot} - \bar{Y}_{\cdot\cdot\cdot})^2 \qquad SCM_B = sp\sum_k(\bar{Y}_{\cdot\cdot k} - \bar{Y}_{\cdot\cdot\cdot})^2$$</div>
+  <div class="math-block">$$SCM_{A \times B} = s\sum_j\sum_k(\bar{Y}_{\cdot jk} - \bar{Y}_{\cdot j\cdot} - \bar{Y}_{\cdot\cdot k} + \bar{Y}_{\cdot\cdot\cdot})^2$$</div>
+  <div class="math-block">$$SCR_{A \times S} = q\sum_i\sum_j(\bar{Y}_{ij\cdot} - \bar{Y}_{\cdot j\cdot})^2 - pq\sum_i(\bar{Y}_{i\cdot\cdot} - \bar{Y}_{\cdot\cdot\cdot})^2 \qquad SCR_{B \times S} = p\sum_i\sum_k(\bar{Y}_{i\cdot k} - \bar{Y}_{\cdot\cdot k})^2 - pq\sum_i(\bar{Y}_{i\cdot\cdot} - \bar{Y}_{\cdot\cdot\cdot})^2$$</div>
+  <div class="math-block">$$SCR_{A \times B \times S} = \sum_i\sum_j\sum_k(Y_{ijk} - \bar{Y}_{\cdot jk})^2 + pq\sum_i(\bar{Y}_{i\cdot\cdot} - \bar{Y}_{\cdot\cdot\cdot})^2 - q\sum_i\sum_j(\bar{Y}_{ij\cdot} - \bar{Y}_{\cdot j\cdot})^2 - p\sum_i\sum_k(\bar{Y}_{i\cdot k} - \bar{Y}_{\cdot\cdot k})^2$$</div>
+  <div class="math-block">$$SCT = \sum_i\sum_j\sum_k(Y_{ijk} - \bar{Y}_{\cdot\cdot\cdot})^2$$</div>
+  <p class="small">\(SCR_{A \times B \times S}\) s’obtient aussi par soustraction : \(SCT - SCS - SCM_A - SCM_B - SCM_{A \times B} - SCR_{A \times S} - SCR_{B \times S}\).</p>
+</details>
+
+<p>La simulation suivante analyse les mêmes données de deux façons : correctement, comme un plan factoriel à mesures répétées, et à tort, comme si chaque observation provenait d’une personne différente (plan factoriel complètement aléatoire). On peut y faire varier séparément chaque source de variation du modèle.</p>
+</div>
+
+<div class="wide" id="d-partition" data-num="2" data-title="Partition de la variance et termes d’erreur"></div>
+
+<div class="prose">
+<div class="exo">
+  <span class="tag">Exercice</span>
+  <ol>
+    <li>Augmentez les différences individuelles (σ des sujets). Comment évoluent le terme d’erreur du plan complètement aléatoire et ceux du plan à mesures répétées? Et les valeurs <i>F</i>?
+      <details class="sol"><summary>solution</summary><div><p>L’erreur du plan complètement aléatoire augmente fortement, puisque les différences entre les personnes y sont comptées comme de l’erreur; ses valeurs <i>F</i> diminuent. Les trois termes d’erreur du plan à mesures répétées ne changent pas (à la variabilité d’échantillonnage près) : la variation due aux personnes est isolée dans \(SCS\), qui n’est utilisée dans aucun test. Les résidus du modèle à mesures répétées (panneau A, en bleu) restent aussi resserrés, alors que ceux du modèle complètement aléatoire s’étalent.</p></div></details></li>
+    <li>Ramenez σ des sujets à une valeur moyenne, puis augmentez la variabilité « sujets × site ». Quel terme d’erreur augmente? Faites de même avec « sujets × intensité ».
+      <details class="sol"><summary>solution</summary><div><p>Avec la variabilité sujets × site, seule \(MCR_{A \times S}\), le terme d’erreur du test du site, augmente : le test de l’effet du site perd de la puissance, mais pas les autres tests. Avec la variabilité sujets × intensité (une pente propre à chaque personne), c’est \(MCR_{B \times S}\) qui augmente. Chaque réponse idiosyncrasique ne contamine que le terme d’erreur de l’effet correspondant : c’est pourquoi chaque effet a son propre terme d’erreur. Dans le plan complètement aléatoire, toutes ces sources sont confondues dans une seule erreur.</p></div></details></li>
+    <li>Vérifiez que la somme des sommes des carrés du tableau du plan à mesures répétées donne bien \(SCT\), et que \(SCS + SCR_{A \times S} + SCR_{B \times S} + SCR_{A \times B \times S}\) égale la somme des carrés de l’erreur du plan complètement aléatoire. Comparez aussi les degrés de liberté.
+      <details class="sol"><summary>solution</summary><div><p>Les deux analyses décomposent la même variation totale. Les sommes des carrés des effets (A, B et A × B) sont identiques dans les deux tableaux. Ce que le plan complètement aléatoire appelle « erreur » est, dans le plan à mesures répétées, découpé en quatre parties : les sujets et les trois interactions avec les sujets. Il en va de même des degrés de liberté : \(pq(s - 1) = (s - 1) + (p - 1)(s - 1) + (q - 1)(s - 1) + (p - 1)(q - 1)(s - 1)\). Avec \(s = 12\) : \(66 = 11 + 11 + 22 + 22\).</p></div></details></li>
+  </ol>
+</div>
+
+<h2 id="postulats" data-toc="4. Postulats"><span class="n">4</span>Postulats</h2>
+<p>Les mêmes postulats que pour le plan à mesures répétées à un facteur (<a href="09-effets-fixes-aleatoires.html">cours 9</a>) doivent être respectés :</p>
+<ul>
+  <li>l’indépendance des unités expérimentales;</li>
+  <li>la normalité des erreurs;</li>
+  <li>l’additivité des effets (absence d’interaction bloc × facteur);</li>
+  <li>la sphéricité (homogénéité des variances des différences entre les niveaux).</li>
+</ul>
+<div class="box key">
+  <p><b>L’additivité et la sphéricité sont vérifiées indépendamment pour chaque facteur et chaque interaction</b> (A, B et A × B). La correction de Greenhouse-Geisser, de Huynh-Feldt ou de la borne inférieure est donc appliquée indépendamment à chaque test, avec son propre ε.</p>
+</div>
+<ul>
+  <li>Un facteur à <b>deux niveaux</b> respecte toujours la sphéricité : il n’y a qu’une seule différence entre niveaux, donc une seule variance de différences. Son ε vaut 1. C’est aussi le cas de toute interaction dont les degrés de liberté valent 1.</li>
+  <li>La <b>borne inférieure</b> de ε est \(1 / dl\) de l’effet, soit \(1/(p - 1)\) pour le facteur A, \(1/(q - 1)\) pour le facteur B et \(1/[(p - 1)(q - 1)]\) pour l’interaction A × B.</li>
+</ul>
+<div class="exo">
+  <span class="tag">Exercice · simulation 2</span>
+  <ol>
+    <li>Dans la simulation 2, augmentez l’hétérogénéité (la variabilité de l’erreur à 3 mA pour la stimulation somatosensorielle). Que deviennent les valeurs ε<sub>GG</sub> du site, de l’intensité et de l’interaction?
+      <details class="sol"><summary>solution</summary><div><p>ε<sub>GG</sub> diminue sous 1 pour l’intensité et pour l’interaction : les variances des différences entre les niveaux ne sont plus homogènes. Il ne peut pas descendre sous la borne inférieure, ici \(1/2\) pour ces deux effets. ε du site reste égal à 1, puisque ce facteur n’a que deux niveaux. Les valeurs <i>p</i> corrigées (colonne « <i>p</i> GG ») sont alors un peu plus grandes que les valeurs non corrigées. Avec de petits échantillons, ε<sub>GG</sub> fluctue aussi d’un échantillon à l’autre même lorsque la sphéricité est respectée.</p></div></details></li>
+  </ol>
+</div>
+
+<h2 id="taille" data-toc="5. Taille d’effet"><span class="n">5</span>Taille d’effet</h2>
+<p>Les tailles d’effet des facteurs et de l’interaction se calculent de la même façon que pour le plan à mesures répétées à un facteur, en utilisant le terme d’erreur approprié.</p>
+<p><b>Si la sphéricité est respectée</b> : êta carré partiel (rapporté par SPSS).</p>
+<div class="math-block">$$\eta^2_{p,A} = \frac{SCM_A}{SCM_A + SCR_{A \times S}} \qquad \eta^2_{p,B} = \frac{SCM_B}{SCM_B + SCR_{B \times S}} \qquad \eta^2_{p,A \times B} = \frac{SCM_{A \times B}}{SCM_{A \times B} + SCR_{A \times B \times S}}$$</div>
+<p><b>Si la sphéricité n’est pas respectée</b> : êta carré « borne inférieure », qui inclut aussi la variation due aux sujets au dénominateur et est donc plus conservateur.</p>
+<div class="math-block">$$\eta^2_{L,A} = \frac{SCM_A}{SCM_A + SCS + SCR_{A \times S}} \qquad \eta^2_{L,B} = \frac{SCM_B}{SCM_B + SCS + SCR_{B \times S}} \qquad \eta^2_{L,A \times B} = \frac{SCM_{A \times B}}{SCM_{A \times B} + SCS + SCR_{A \times B \times S}}$$</div>
+<p class="small">L’êta carré partiel est affiché dans le tableau de la simulation 2. Remarquez qu’il ne dépend pas de l’ampleur des différences individuelles, puisque \(SCS\) n’apparaît pas à son dénominateur.</p>
+
+<h2 id="contrastes" data-toc="6. Contrastes et interaction"><span class="n">6</span>Contrastes et analyse d’interaction</h2>
+<ul>
+  <li>Comme pour le plan à mesures répétées à un facteur, les contrastes, y compris les tests d’effets simples, utilisent le terme d’erreur <b>spécifique aux observations impliquées</b>. Par exemple, l’effet simple du site à 3 mA est testé avec l’interaction site × sujets calculée seulement sur les données à 3 mA.</li>
+  <li>SPSS calcule automatiquement le terme d’erreur propre à chaque comparaison ou effet simple dans le module « Mesures répétées ».</li>
+  <li>Outre cette particularité, l’analyse d’interaction s’effectue comme dans un plan complètement aléatoire (cours 6) : on teste l’interaction, puis, si elle est significative, les effets simples d’un facteur à chaque niveau de l’autre, avec une correction pour comparaisons multiples.</li>
+</ul>
+</div>
+
+<div class="wide" id="d-simples" data-num="3" data-title="Tests d’effets simples dans un plan factoriel à mesures répétées"></div>
+
+<div class="prose">
+<div class="exo">
+  <span class="tag">Exercice</span>
+  <ol>
+    <li>Avec les valeurs par défaut, l’interaction est-elle significative? Testez l’effet du site à chaque intensité. À quelle(s) intensité(s) la stimulation somatosensorielle réduit-elle la douleur par rapport au site contrôle?
+      <details class="sol"><summary>solution</summary><div><p>L’interaction est nettement significative : l’écart entre les sites augmente avec l’intensité. L’effet simple du site est très grand à 2 et à 3 mA. À 1 mA, la différence dans la population n’est que de 6 points : avec 20 personnes et cette erreur, l’effet simple n’est que rarement significatif après la correction de Bonferroni (relancez quelques fois). Ne pas le détecter ne démontre pas pour autant l’absence d’effet à 1 mA. Les degrés de liberté de chaque effet simple sont 1 et \(s - 1 = 19\).</p></div></details></li>
+    <li>Comparez les trois termes d’erreur des effets simples (sous la figure) à \(MCR_{A \times B \times S}\) de l’analyse omnibus. Sont-ils identiques? Pourquoi utiliser un terme d’erreur spécifique?
+      <details class="sol"><summary>solution</summary><div><p>Ils diffèrent d’un effet simple à l’autre et de l’erreur de l’omnibus, parce que chacun est calculé à partir des seules observations impliquées dans la comparaison. Si la sphéricité n’est pas parfaite, la variabilité des réponses individuelles peut être plus grande dans certaines conditions que dans d’autres; un terme d’erreur commun serait alors trop petit pour certaines comparaisons (risque accru d’erreur de type I) et trop grand pour d’autres. Le terme d’erreur spécifique ne dépend pas du postulat de sphéricité.</p></div></details></li>
+    <li>Passez aux effets de l’intensité pour chaque site. Puis réglez les trois moyennes somatosensorielles à 70 : que deviennent l’interaction et les effets simples?
+      <details class="sol"><summary>solution</summary><div><p>Avec les valeurs par défaut, l’effet de l’intensité est très net pour la stimulation somatosensorielle, mais faible ou absent pour la stimulation occipitale (les moyennes de la population y varient de 68 à 74). Si les trois moyennes somatosensorielles valent 70, le profil des deux sites devient semblable : l’interaction et les effets simples de l’intensité ne sont généralement plus significatifs.</p></div></details></li>
+    <li>Augmentez les différences individuelles jusqu’à 25. Les effets simples changent-ils? Et l’allure du panneau A?
+      <details class="sol"><summary>solution</summary><div><p>Les points et les intervalles de confiance du panneau A s’étalent, mais les tests d’effets simples ne changent pas : ce sont des comparaisons intra-sujets, desquelles les différences individuelles de niveau sont retirées. Un graphique de moyennes avec des intervalles calculés condition par condition peut donc sembler montrer des intervalles qui se chevauchent alors que la comparaison intra-sujets est très significative.</p></div></details></li>
+  </ol>
+</div>
+
+<!-- =================================================================== PARTIE 2 -->
+<p class="part">Deuxième partie · Le plan mixte</p>
+<h2 id="mixte" data-toc="7. Exemple et structure"><span class="n">7</span>Exemple et structure du plan mixte</h2>
+<p>Nous désirons évaluer l’effet d’une stimulation transcrânienne à courant continu du cortex somatosensoriel sur la perception d’une douleur expérimentale, et vérifier si cet effet varie en fonction des <b>attentes</b> des personnes participantes. Les personnes participantes (\(N = 100\)) reçoivent, lors de deux sessions différentes, une stimulation du cortex somatosensoriel ou une stimulation du cortex occipital (site contrôle) à une intensité de 2 mA. L’ordre des sessions est contrebalancé. La moitié des personnes sont assignées aléatoirement à une condition dans laquelle on leur indique que la stimulation transcrânienne est une technique dont l’efficacité pour diminuer la douleur est démontrée. L’autre moitié se fait dire qu’il s’agit d’une technique expérimentale qui n’a pas encore fait ses preuves.</p>
+
+<figure class="diagram">
+  <svg class="dg" viewBox="0 0 600 270" width="600" role="img" aria-label="Plan mixte : le site de stimulation est un facteur à mesures répétées; les attentes (fortes ou faibles) sont un facteur inter-sujets; chaque groupe passe par les deux sites">
+    <text x="250" y="22">Site de stimulation (mesures répétées)</text>
+    <path class="arrow" d="M140 38H360" marker-start="url(#ah)" marker-end="url(#ah)"/>
+    <text class="lab" x="0" y="0" transform="translate(22 160) rotate(-90)">Attentes (inter-sujets)</text>
+    <path class="arrow" d="M40 64V256" marker-start="url(#ah)" marker-end="url(#ah)"/>
+    <rect x="96" y="58" width="296" height="88" rx="8" fill="none" stroke="var(--s1)" stroke-width="2" stroke-dasharray="7 5"/>
+    <text class="lab" x="0" y="0" transform="translate(76 102) rotate(-90)">Fortes</text>
+    <rect class="cell n-x" x="108" y="70" width="130" height="64" rx="6"/><text class="lab" x="173" y="107">Somatosensoriel</text>
+    <rect class="cell n-y" x="250" y="70" width="130" height="64" rx="6"/><text class="lab" x="315" y="107">Occipital</text>
+    <rect x="96" y="166" width="296" height="88" rx="8" fill="none" stroke="var(--s2)" stroke-width="2" stroke-dasharray="7 5"/>
+    <text class="lab" x="0" y="0" transform="translate(76 210) rotate(-90)">Faibles</text>
+    <rect class="cell n-x" x="108" y="178" width="130" height="64" rx="6"/><text class="lab" x="173" y="215">Somatosensoriel</text>
+    <rect class="cell n-y" x="250" y="178" width="130" height="64" rx="6"/><text class="lab" x="315" y="215">Occipital</text>
+    <path class="arrow" d="M402 156H452" marker-end="url(#ah)"/>
+    <rect x="460" y="125" width="130" height="62" rx="6" fill="var(--surface-2)" stroke="var(--axis)"/><text class="lab" x="525" y="153">Évaluation</text><text class="lab" x="525" y="171">de la douleur</text>
+  </svg>
+  <figcaption>Plan mixte 2 × 2 : le site varie à l’intérieur des personnes; les attentes varient entre deux groupes de personnes.</figcaption>
+</figure>
+
+<h3 id="structure-mixte">Structure des données</h3>
+<p>Chaque personne fournit une observation par niveau du facteur à mesures répétées (A), mais n’appartient qu’à un seul niveau du facteur inter-sujets (B) :</p>
+<div class="scroll-x">
+<table class="t c mid" style="max-width:520px">
+  <tr><th rowspan="2"></th><th colspan="2">Facteur A <small>(mesures répétées)</small></th><th rowspan="2">Facteur B <small>(inter-sujets)</small></th></tr>
+  <tr><th>\(a_1\)</th><th>\(a_2\)</th></tr>
+  <tr><th>Part. 1</th><td>70</td><td>72</td><td>\(b_1\)</td></tr>
+  <tr><th>Part. 2</th><td>68</td><td>65</td><td>\(b_1\)</td></tr>
+  <tr><th>Part. 3</th><td>74</td><td>72</td><td>\(b_1\)</td></tr>
+  <tr><th>Part. 4</th><td>50</td><td>55</td><td>\(b_2\)</td></tr>
+  <tr><th>Part. 5</th><td>50</td><td>55</td><td>\(b_2\)</td></tr>
+  <tr><th>Part. 6</th><td>40</td><td>54</td><td>\(b_2\)</td></tr>
+</table>
+</div>
+<p>Les niveaux du facteur à mesures répétées sont <b>croisés</b> avec les groupes : chaque groupe passe par les deux sites. Les personnes, elles, sont <b>nichées</b> dans les groupes : chaque personne appartient à un seul groupe.</p>
+
+<figure class="diagram">
+  <svg class="dg" viewBox="0 0 600 300" width="600" role="img" aria-label="Structure nichée : les deux sites de stimulation sont croisés avec les deux groupes d’attentes; les personnes 1 à 3 sont nichées dans le groupe aux fortes attentes et les personnes 4 à 6 dans le groupe aux faibles attentes">
+    <line x1="190" y1="62" x2="190" y2="132" stroke="var(--ink-2)" stroke-width="2"/><line x1="190" y1="62" x2="410" y2="132" stroke="var(--ink-2)" stroke-width="2"/>
+    <line x1="410" y1="62" x2="190" y2="132" stroke="var(--ink-2)" stroke-width="2"/><line x1="410" y1="62" x2="410" y2="132" stroke="var(--ink-2)" stroke-width="2"/>
+    <line x1="190" y1="182" x2="70" y2="252" stroke="var(--ink-2)" stroke-width="2"/><line x1="190" y1="182" x2="160" y2="252" stroke="var(--ink-2)" stroke-width="2"/><line x1="190" y1="182" x2="250" y2="252" stroke="var(--ink-2)" stroke-width="2"/><line x1="410" y1="182" x2="350" y2="252" stroke="var(--ink-2)" stroke-width="2"/><line x1="410" y1="182" x2="440" y2="252" stroke="var(--ink-2)" stroke-width="2"/><line x1="410" y1="182" x2="530" y2="252" stroke="var(--ink-2)" stroke-width="2"/>
+    <ellipse class="node n-y" cx="190" cy="40" rx="78" ry="28" style="stroke-width:2.5"/><text class="lab" x="190" y="45">Somatosensoriel</text>
+    <ellipse class="node n-y" cx="410" cy="40" rx="78" ry="28" style="stroke-width:2.5"/><text class="lab" x="410" y="45">Occipital</text>
+    <ellipse class="node n-u" cx="190" cy="157" rx="74" ry="28" style="stroke-width:2.5"/><text class="lab" x="190" y="162">Fortes attentes</text>
+    <ellipse class="node n-u" cx="410" cy="157" rx="74" ry="28" style="stroke-width:2.5"/><text class="lab" x="410" y="162">Faibles attentes</text>
+    <ellipse class="node n-x" cx="70" cy="272" rx="40" ry="22" style="stroke-width:2.5"/><text class="lab" x="70" y="277">Part. 1</text>
+    <ellipse class="node n-x" cx="160" cy="272" rx="40" ry="22" style="stroke-width:2.5"/><text class="lab" x="160" y="277">Part. 2</text>
+    <ellipse class="node n-x" cx="250" cy="272" rx="40" ry="22" style="stroke-width:2.5"/><text class="lab" x="250" y="277">Part. 3</text>
+    <ellipse class="node n-x" cx="350" cy="272" rx="40" ry="22" style="stroke-width:2.5"/><text class="lab" x="350" y="277">Part. 4</text>
+    <ellipse class="node n-x" cx="440" cy="272" rx="40" ry="22" style="stroke-width:2.5"/><text class="lab" x="440" y="277">Part. 5</text>
+    <ellipse class="node n-x" cx="530" cy="272" rx="40" ry="22" style="stroke-width:2.5"/><text class="lab" x="530" y="277">Part. 6</text>
+  </svg>
+  <figcaption>Les sites sont croisés avec les groupes; les personnes sont nichées dans les groupes.</figcaption>
+</figure>
+
+<h3 id="description-mixte">Description</h3>
+<ul>
+  <li>Le plan mixte est utile lorsqu’un des facteurs ne peut pas être manipulé à l’intérieur des sujets, ou difficilement. Ici, on ne peut pas dire à la même personne que la technique est éprouvée, puis qu’elle ne l’est pas.</li>
+  <li>Au moins deux facteurs sont utilisés : au moins un facteur à mesures répétées (<b>intra-sujets</b>) et au moins un facteur manipulé entre des groupes différents (<b>inter-sujets</b>).</li>
+  <li>Il présente une partie des avantages du plan à mesures répétées, mais il est moins puissant qu’un plan à mesures répétées complet : le test du facteur inter-sujets ne profite pas du retrait des différences individuelles (voir la simulation 5).</li>
+  <li>Il peut techniquement inclure un nombre illimité de facteurs intra-sujets ou inter-sujets.</li>
+</ul>
+
+<h2 id="modele-mixte" data-toc="8. Modèle des effets"><span class="n">8</span>Modèle des effets du plan mixte</h2>
+<div class="math-block">$$Y_{ijk} = \mu_{\cdot\cdot\cdot} + S_{i(k)} + \alpha_j + \tau_k + (\alpha\tau)_{jk} + \epsilon_{ijk}$$</div>
+<p>L’observation \(Y_{ijk}\) de la personne <i>i</i>, au niveau <i>j</i> du facteur à mesures répétées et dans le groupe <i>k</i>, est prédite par :</p>
+<dl class="terms">
+  <dt>\(\mu_{\cdot\cdot\cdot}\)</dt><dd>la grande moyenne des observations;</dd>
+  <dt>\(S_{i(k)}\)</dt><dd>l’effet de l’unité expérimentale <b>dans son niveau du facteur inter-sujets</b> : un <b>effet niché</b>. La notation \(i(k)\) se lit « sujet <i>i</i> niché dans le groupe <i>k</i> »;</dd>
+  <dt>\(\alpha_j\)</dt><dd>l’effet du facteur A, à mesures répétées (site de stimulation);</dd>
+  <dt>\(\tau_k\)</dt><dd>l’effet du facteur B, inter-sujets (instructions : attentes fortes ou faibles);</dd>
+  <dt>\((\alpha\tau)_{jk}\)</dt><dd>l’interaction A × B (site × attentes);</dd>
+  <dt>\(\epsilon_{ijk}\)</dt><dd>l’erreur, normalement distribuée. Elle inclut l’erreur aléatoire et l’interaction entre les unités expérimentales et le facteur à mesures répétées <b>à l’intérieur de chaque niveau du facteur inter-sujets</b> : \(\epsilon_{ijk} = (\alpha S)_{ij(k)} + e_{ijk}\).</dd>
+</dl>
+
+<h2 id="anova-mixte" data-toc="9. Analyse de la variance"><span class="n">9</span>Sommes des carrés et analyse de la variance</h2>
+<p>La somme des carrés totale se décompose en cinq parties :</p>
+<div class="math-block">$$SCT = SCS_{S/B} + SCM_A + SCM_B + SCM_{A \times B} + SCR_{A \times S/B}$$</div>
+<ul>
+  <li>Pour les facteurs et l’interaction, les sommes des carrés et leurs degrés de liberté se calculent exactement comme dans un plan factoriel complètement aléatoire (ou à mesures répétées).</li>
+  <li>Pour l’effet de l’unité expérimentale et pour l’interaction entre le facteur à mesures répétées et l’unité expérimentale, il faut tenir compte du fait que ces effets sont <b>nichés</b> dans chaque groupe du facteur inter-sujets. La barre oblique se lit « dans » : \(S/B\) désigne les sujets nichés dans les niveaux de B.</li>
+</ul>
+
+<h3 id="erreur-inter">L’erreur inter-sujets : \(SCS_{S/B}\)</h3>
+<div class="math-block">$$SCS_{S/B} = p\sum_k\sum_i(\bar{Y}_{i\cdot k} - \bar{Y}_{\cdot\cdot k})^2 \qquad\qquad dl_{S/B} = N - q$$</div>
+<ul>
+  <li>Chaque unité expérimentale est mesurée plusieurs fois; on utilise donc la moyenne de ses observations, \(\bar{Y}_{i\cdot k}\).</li>
+  <li>Puisque les unités expérimentales sont nichées dans les groupes, on mesure leur écart à la moyenne de <em>leur</em> groupe, \(\bar{Y}_{\cdot\cdot k}\). Comme on estime <i>q</i> moyennes de groupe, on perd <i>q</i> degrés de liberté (<i>N</i> étant le nombre total d’unités expérimentales).</li>
+  <li>Ce terme mesure la variabilité entre les unités expérimentales à l’intérieur des groupes : il est l’équivalent du terme d’erreur d’un plan complètement aléatoire (calculé sur les moyennes des personnes). <b>On l’utilise comme dénominateur du test <i>F</i> du facteur inter-sujets.</b></li>
+</ul>
+
+<h3 id="erreur-intra">L’erreur intra-sujets : \(SCR_{A \times S/B}\)</h3>
+<div class="math-block">$$SCR_{A \times S/B} = SCT - SCS_{S/B} - SCM_A - SCM_B - SCM_{A \times B} \qquad\qquad dl_{A \times S/B} = (N - q)(p - 1)$$</div>
+<ul>
+  <li>Ce terme inclut l’erreur aléatoire restante et l’interaction entre le facteur intra-sujets et les unités expérimentales.</li>
+  <li>Encore une fois, puisque les unités expérimentales sont nichées dans les groupes, cette interaction est calculée à l’intérieur de chaque groupe, puis additionnée sur les groupes; on perd les degrés de liberté correspondants.</li>
+  <li><b>Il constitue le terme d’erreur du test du facteur à mesures répétées et de celui de l’interaction entre le facteur à mesures répétées et le facteur inter-sujets.</b></li>
+</ul>
+
+<h3 id="tableau-mixte">Tableau de l’analyse de la variance</h3>
+<p>Avec <i>N</i> unités expérimentales au total (ici 100), <i>n</i> unités par groupe (50), <i>p</i> niveaux du facteur intra-sujets A (2) et <i>q</i> niveaux du facteur inter-sujets B (2) :</p>
+<div class="scroll-x">
+<table class="t">
+  <tr><th>Source</th><th>dl</th><th>Exemple</th><th>Moyenne des carrés</th><th><i>F</i></th></tr>
+  <tr><th colspan="5" style="text-align:center">Intra-sujets</th></tr>
+  <tr><td>Facteur A</td><td>\(p - 1\)</td><td>1</td><td>\(MCM_A = SCM_A / (p - 1)\)</td><td>\(MCM_A / MCR_{A \times S/B}\)</td></tr>
+  <tr><td>Interaction A × B</td><td>\((p - 1)(q - 1)\)</td><td>1</td><td>\(MCM_{A \times B} = SCM_{A \times B} / (p - 1)(q - 1)\)</td><td>\(MCM_{A \times B} / MCR_{A \times S/B}\)</td></tr>
+  <tr><td>Erreur A × S/B</td><td>\((N - q)(p - 1)\)</td><td>98</td><td>\(MCR_{A \times S/B} = SCR_{A \times S/B} / (N - q)(p - 1)\)</td><td></td></tr>
+  <tr><th colspan="5" style="text-align:center">Inter-sujets</th></tr>
+  <tr><td>Facteur B</td><td>\(q - 1\)</td><td>1</td><td>\(MCM_B = SCM_B / (q - 1)\)</td><td>\(MCM_B / MCS_{S/B}\)</td></tr>
+  <tr><td>Sujets dans les groupes (S/B)</td><td>\(N - q\)</td><td>98</td><td>\(MCS_{S/B} = SCS_{S/B} / (N - q)\)</td><td></td></tr>
+  <tr><th>Total</th><th>\(pN - 1 = pqn - 1\)</th><th>199</th><th></th><th></th></tr>
+</table>
+</div>
+
+<details class="box">
+  <summary><b>Formules des sommes des carrés du plan mixte</b> <span class="badge">Hors examen</span></summary>
+  <div class="math-block" style="margin-top:12px">$$SCM_A = nq\sum_j(\bar{Y}_{\cdot j\cdot} - \bar{Y}_{\cdot\cdot\cdot})^2 \qquad SCM_B = np\sum_k(\bar{Y}_{\cdot\cdot k} - \bar{Y}_{\cdot\cdot\cdot})^2$$</div>
+  <div class="math-block">$$SCM_{A \times B} = n\sum_j\sum_k(\bar{Y}_{\cdot jk} - \bar{Y}_{\cdot j\cdot} - \bar{Y}_{\cdot\cdot k} + \bar{Y}_{\cdot\cdot\cdot})^2$$</div>
+  <div class="math-block">$$SCS_{S/B} = p\sum_k\sum_i(\bar{Y}_{i\cdot k} - \bar{Y}_{\cdot\cdot k})^2 \qquad SCR_{A \times S/B} = \sum_k\sum_i\sum_j(Y_{ijk} - \bar{Y}_{i\cdot k} - \bar{Y}_{\cdot jk} + \bar{Y}_{\cdot\cdot k})^2$$</div>
+  <div class="math-block">$$SCT = \sum_k\sum_i\sum_j(Y_{ijk} - \bar{Y}_{\cdot\cdot\cdot})^2$$</div>
+</details>
+
+<p>Les tailles d’effet se calculent selon la même logique que pour le plan factoriel à mesures répétées : l’êta carré partiel de chaque effet utilise son propre terme d’erreur, \(SCS_{S/B}\) pour le facteur inter-sujets et \(SCR_{A \times S/B}\) pour le facteur intra-sujets et l’interaction.</p>
+</div>
+
+<div class="wide" id="d-mixte" data-num="4" data-title="Analyse de la variance d’un plan mixte"></div>
+
+<div class="prose">
+<div class="exo">
+  <span class="tag">Exercice</span>
+  <ol>
+    <li>Avec les valeurs par défaut, interprétez le graphique : l’effet de la stimulation somatosensorielle dépend-il des attentes?
+      <details class="sol"><summary>solution</summary><div><p>Oui. Chez les personnes à qui on a présenté la technique comme éprouvée (fortes attentes), la douleur est beaucoup plus faible avec la stimulation somatosensorielle qu’avec la stimulation occipitale. Chez les personnes aux faibles attentes, la réduction est bien plus modeste. L’interaction site × attentes est significative. Les deux groupes ont des niveaux de douleur semblables avec la stimulation occipitale (site contrôle).</p></div></details></li>
+    <li>Vérifiez les degrés de liberté avec \(n = 10\) personnes par groupe.
+      <details class="sol"><summary>solution</summary><div><p>\(N = 20\). Facteur A : \(p - 1 = 1\); interaction : \((p - 1)(q - 1) = 1\); erreur A × S/B : \((N - q)(p - 1) = 18 \times 1 = 18\); facteur B : \(q - 1 = 1\); sujets dans les groupes : \(N - q = 18\). Total : \(pN - 1 = 39 = 1 + 1 + 18 + 1 + 18\).</p></div></details></li>
+    <li>Augmentez les différences individuelles. Quel terme d’erreur augmente? Quelle valeur <i>F</i> diminue?
+      <details class="sol"><summary>solution</summary><div><p>Seul \(MCS_{S/B}\), le terme d’erreur inter-sujets, augmente : il contient la variabilité entre les personnes d’un même groupe. Le test des attentes (B) perd donc de la puissance. \(MCR_{A \times S/B}\) ne bouge pas, et les tests du site (A) et de l’interaction ne sont pas touchés, puisque les différences individuelles de niveau sont retirées des comparaisons intra-sujets.</p></div></details></li>
+    <li>Mettez l’effet du site et l’interaction à 0, et l’effet des attentes à −12. Avec des différences individuelles de 15, l’effet des attentes est-il souvent détecté? Et si l’on avait pu manipuler les attentes à l’intérieur des sujets?
+      <details class="sol"><summary>solution</summary><div><p>Avec 10 personnes par groupe, l’effet des attentes n’est détecté que dans environ un échantillon sur trois, puisque son terme d’erreur inclut les différences individuelles. Un facteur intra-sujets de même taille serait testé avec \(MCR_{A \times S/B}\), qui exclut ces différences : il serait détecté beaucoup plus souvent. La simulation suivante compare directement les deux situations.</p></div></details></li>
+  </ol>
+</div>
+
+<h3 id="puissance">Facteur intra-sujets ou inter-sujets : la puissance</h3>
+<p>Dans un plan mixte 2 × 2, les tests du facteur intra-sujets et du facteur inter-sujets ont exactement les mêmes degrés de liberté, 1 et \(N - 2\). Lorsque les deux effets ont la même taille, la seule différence entre eux est leur terme d’erreur. La simulation répète l’expérience un grand nombre de fois pour estimer la puissance de chaque test.</p>
+</div>
+
+<div class="wide" id="d-puissance" data-num="5" data-title="Puissance du test intra-sujets et du test inter-sujets"></div>
+
+<div class="prose">
+<div class="exo">
+  <span class="tag">Exercice</span>
+  <ol>
+    <li>Lorsque les différences individuelles sont nulles (σ = 0), lequel des deux tests est le plus puissant?
+      <details class="sol"><summary>solution</summary><div><p>Ils ont la même puissance (à la variabilité de la simulation près). Sans différences individuelles, \(MCS_{S/B}\) et \(MCR_{A \times S/B}\) estiment la même quantité, la variance de l’erreur, et les deux tests sont équivalents.</p></div></details></li>
+    <li>Que se passe-t-il lorsque les différences individuelles augmentent? Pourquoi?
+      <details class="sol"><summary>solution</summary><div><p>La puissance du test intra-sujets reste constante, alors que celle du test inter-sujets chute rapidement. \(MCS_{S/B}\) estime \(\sigma^2_\epsilon + p\,\sigma^2_S\) : il augmente avec les différences individuelles, alors que \(MCR_{A \times S/B}\) n’estime que \(\sigma^2_\epsilon\). En psychologie, les différences individuelles sont souvent importantes; c’est pourquoi, lorsque c’est possible, manipuler un facteur à l’intérieur des sujets est beaucoup plus efficient. Le plan mixte est un compromis lorsqu’un facteur ne peut pas être manipulé ainsi.</p></div></details></li>
+    <li>Avec σ des sujets à 12, combien de personnes par groupe faut-il environ pour que le test inter-sujets atteigne une puissance de 80 %? Comparez avec le test intra-sujets.
+      <details class="sol"><summary>solution</summary><div><p>Avec un effet de 6 points et une erreur de 10, le test intra-sujets atteint environ 80 % de puissance avec une vingtaine de personnes par groupe (environ 22, soit 44 personnes au total). Le test inter-sujets, lui, n’atteint qu’environ 50 % avec 40 personnes par groupe, le maximum de la simulation : il faudrait plusieurs fois plus de personnes pour détecter le même effet entre des groupes indépendants.</p></div></details></li>
+  </ol>
+</div>
+
+<h2 id="postulats-mixte" data-toc="10. Postulats"><span class="n">10</span>Postulats du plan mixte</h2>
+<p>L’analyse de la variance du plan mixte nécessite le respect des mêmes postulats que le plan complètement aléatoire (pour le facteur inter-sujets) et que le plan à mesures répétées (pour le facteur à mesures répétées et l’interaction).</p>
+<div class="cols">
+  <div class="box">
+    <h4>Facteur inter-sujets</h4>
+    <ul><li>Indépendance des observations</li><li>Normalité</li><li>Homogénéité des variances entre les groupes</li></ul>
+  </div>
+  <div class="box">
+    <h4>Facteur à mesures répétées et interaction</h4>
+    <ul><li>Indépendance des unités expérimentales</li><li>Normalité</li><li>Additivité</li><li>Sphéricité</li></ul>
+  </div>
+</div>
+<ul>
+  <li>Pour l’interaction mixte, on applique la correction (Greenhouse-Geisser, Huynh-Feldt ou borne inférieure) si la sphéricité du facteur à mesures répétées n’est pas respectée. Comme pour un plan à mesures répétées, un facteur intra-sujets à deux niveaux respecte toujours la sphéricité.</li>
+  <li>Le terme d’erreur intra-sujets additionne les interactions facteur × sujets de tous les groupes. Il faut donc aussi que la structure des variances et des covariances des mesures répétées soit la même dans tous les groupes (homogénéité des matrices de variances-covariances, parfois appelée sphéricité multiéchantillon). SPSS la vérifie avec le test <i>M</i> de Box, qui est très sensible avec de grands échantillons et à la non-normalité; on l’interprète habituellement avec un seuil strict (par exemple, α = 0.001).</li>
+</ul>
+
+<h2 id="contrastes-mixte" data-toc="11. Contrastes et interaction"><span class="n">11</span>Contrastes et analyse d’interaction</h2>
+<ul>
+  <li>Les contrastes et les tests d’effets simples s’effectuent comme vu précédemment, selon leur nature (intra-sujets ou inter-sujets).</li>
+  <li>Il est habituellement plus facile de tester l’effet simple du facteur intra-sujets <b>à l’intérieur de chaque niveau du facteur inter-sujets</b> : par exemple, l’effet du site chez les personnes aux fortes attentes, puis chez celles aux faibles attentes. Chacun de ces tests est une analyse à mesures répétées réalisée dans un seul groupe, avec son propre terme d’erreur.</li>
+  <li>Tout test impliquant le facteur à mesures répétées nécessite le calcul d’un terme d’erreur spécifique à ce test.</li>
+  <li>L’effet simple du facteur inter-sujets à un niveau donné du facteur intra-sujets (par exemple, l’effet des attentes avec la stimulation somatosensorielle) est une comparaison entre groupes indépendants : son terme d’erreur est la variabilité entre les personnes de chaque groupe, dans cette condition seulement.</li>
+</ul>
+
+<!-- =================================================================== PARTIE 3 -->
+<p class="part">Troisième partie · Atelier pratique</p>
+<h2 id="atelier" data-toc="12. Atelier SPSS"><span class="n">12</span>Atelier SPSS : stimulation transcrânienne et excitabilité corticale</h2>
+<p>L’atelier utilise les données de l’étude de Mosayebi Samani et ses collègues (2019), publiée dans <i>Cortex</i> : <i>Titrating the neuroplastic effects of cathodal transcranial direct current stimulation (tDCS) over the primary motor cortex</i>. Les données sont disponibles sur le site du cours; l’article est accessible avec un compte de l’Université Laval.</p>
+
+<h3 id="etude">Présentation de l’étude</h3>
+<p><b>Question de recherche</b> : une stimulation transcrânienne plus longue ou plus intense mène-t-elle à un plus grand changement de l’excitabilité corticale?</p>
+<ul>
+  <li><b>Avant la stimulation</b> : l’excitabilité du cortex moteur primaire est mesurée par stimulation magnétique transcrânienne (SMT) à impulsion unique, qui produit des potentiels évoqués moteurs (PEM) de base.</li>
+  <li><b>Stimulation</b> : stimulation cathodale (électrode de 35 cm² sur le cortex moteur primaire et électrode de référence de 35 cm²), ou stimulation factice, à une intensité de 1, 2 ou 3 mA pendant 15, 20 ou 30 minutes. L’ordre des sessions est randomisé, et 7 jours séparent chaque condition.</li>
+  <li><b>Après la stimulation</b> : 25 PEM sont enregistrés à chaque temps de mesure, soit toutes les 5 minutes jusqu’à 30 minutes, puis à 60, 90 et 120 minutes, le soir même, le lendemain matin, le lendemain midi et le lendemain soir.</li>
+</ul>
+
+<h3 id="exercice1">Exercice 1 : plan factoriel à mesures répétées</h3>
+<p>Les variables sont nommées selon le format <code>INTENSITÉ_DURÉE_TEMPS</code>, qui identifie la condition (par exemple, <code>1mA_15min_1min</code>).</p>
+<div class="exo">
+  <span class="tag">Exercice · SPSS</span>
+  <ol>
+    <li>Reproduisez l’analyse de la variance à trois facteurs à mesures répétées 3 <b>Intensité</b> (1, 2, 3 mA) × 3 <b>Durée</b> (15, 20, 30 min) × 15 <b>Temps</b> (base, 1, 5, 10, 15, 20, 25, 30, 60, 90 et 120 min, soir, matin suivant, midi suivant, soir suivant) rapportée dans le tableau 1 A, à la page 354 de l’article.</li>
+    <li>Dans cette analyse, pour quels facteurs et quelles interactions le postulat de sphéricité est-il respecté?</li>
+    <li>Quel est l’effet de la correction de Greenhouse-Geisser sur l’interprétation du test de l’interaction Intensité × Temps?</li>
+    <li>Combien de termes d’erreur différents SPSS produit-il pour cette analyse de la variance?
+      <details class="sol"><summary>solution</summary><div><p>Sept : un par effet testé. Un plan à trois facteurs comporte trois effets principaux (Intensité, Durée, Temps), trois interactions doubles (Intensité × Durée, Intensité × Temps, Durée × Temps) et une interaction triple. Chaque effet est testé avec sa propre interaction avec les sujets, qui apparaît dans la sortie sous la forme d’une ligne « Erreur(…) ».</p></div></details></li>
+    <li>Effectuez toutes les comparaisons par paires entre les niveaux du facteur Intensité en utilisant une correction de Bonferroni. Quel terme d’erreur est utilisé pour ces comparaisons?
+      <details class="sol"><summary>solution</summary><div><p>Un terme d’erreur spécifique à chaque comparaison : pour comparer deux niveaux d’intensité, SPSS utilise seulement la variabilité, entre les personnes, de la différence entre ces deux niveaux (moyennée sur la durée et le temps). Chaque comparaison équivaut à un test <i>t</i> pour échantillons appariés; ce n’est pas l’erreur Intensité × Sujets de l’analyse omnibus.</p></div></details></li>
+  </ol>
+</div>
+
+<h4>Procédure dans SPSS</h4>
+<ol>
+  <li><b>Analyse › Modèle linéaire général › Mesures répétées…</b></li>
+  <li>Dans la fenêtre « Définir le(s) facteur(s) », créez les facteurs intra-sujets dans l’ordre suivant : <code>Intensite</code> (3 niveaux), <code>Duree</code> (3 niveaux) et <code>Temps</code> (15 niveaux). Cliquez sur <b>Ajouter</b> après chaque facteur, puis sur <b>Définir</b>.</li>
+  <li>Placez les 135 variables dans la liste « Variables intra-sujets ». SPSS fait varier le <em>dernier</em> facteur défini le plus rapidement : l’ordre attendu est (1,1,1), (1,1,2), …, (1,1,15), (1,2,1), etc. Vérifiez que chaque variable correspond à la bonne combinaison d’intensité, de durée et de temps.</li>
+  <li><b>Options…</b> (ou <b>Moyennes marginales estimées…</b>) : cochez <b>Statistiques descriptives</b> et <b>Estimations de la taille de l’effet</b>. Placez <code>Intensite</code> dans « Afficher les moyennes pour », cochez <b>Comparer les effets principaux</b> et choisissez l’ajustement <b>Bonferroni</b>.</li>
+  <li><b>Graphiques…</b> (facultatif) : par exemple, <code>Temps</code> en abscisse et <code>Intensite</code> en courbes séparées.</li>
+</ol>
+<h4>Ce qu’il faut lire dans la sortie</h4>
+<ul>
+  <li><b>Test de sphéricité de Mauchly</b> : une ligne par effet comportant au moins 2 degrés de liberté, avec le <i>W</i> de Mauchly, sa valeur <i>p</i> et les ε de Greenhouse-Geisser, de Huynh-Feldt et de la borne inférieure. Une valeur <i>p</i> significative indique que la sphéricité n’est pas respectée pour cet effet. Lorsque le nombre de personnes participantes est faible par rapport aux degrés de liberté d’un effet (c’est le cas des interactions avec le Temps), le test de Mauchly ne peut pas être calculé correctement; on se fie alors aux ε et on applique la correction.</li>
+  <li><b>Tests des effets intra-sujets</b> : pour chaque effet, quatre lignes (Sphéricité supposée, Greenhouse-Geisser, Huynh-Feldt, Borne inférieure), suivies de la ligne « Erreur(effet) » qui lui sert de dénominateur. Les corrections modifient les degrés de liberté et la valeur <i>p</i>, mais pas la valeur <i>F</i>.</li>
+  <li><b>Comparaisons par paires</b> : différences entre les moyennes marginales des niveaux d’intensité, erreurs standards, valeurs <i>p</i> ajustées par Bonferroni et intervalles de confiance.</li>
+</ul>
+
+<h3 id="exercice2">Exercice 2 : plan mixte</h3>
+<p>Variables : <code>INTENSITÉ_MEAN</code> (la condition, moyennée sur les durées et les temps : <code>Sham</code>, <code>1mA_mean</code>, <code>2mA_mean</code>, <code>3mA_mean</code>) et <code>Ismale</code> (le sexe des personnes participantes).</p>
+<div class="exo">
+  <span class="tag">Exercice · SPSS</span>
+  <ol>
+    <li>Effectuez une analyse de la variance pour un plan mixte afin de tester si l’effet de l’intensité de la stimulation (factice, 1, 2, 3 mA) varie en fonction du sexe des personnes participantes (homme, femme).
+      <ol type="a">
+        <li>L’effet principal du sexe est-il significatif?</li>
+        <li>L’interaction entre les facteurs est-elle significative?</li>
+      </ol></li>
+    <li>Effectuez les tests d’effets simples permettant de tester l’effet du sexe à chaque niveau du facteur Intensité.</li>
+  </ol>
+</div>
+<h4>Procédure dans SPSS</h4>
+<ol>
+  <li><b>Analyse › Modèle linéaire général › Mesures répétées…</b> Définissez le facteur intra-sujets <code>Intensite</code> à 4 niveaux et placez les quatre variables dans l’ordre (factice, 1, 2, 3 mA).</li>
+  <li>Placez <code>Ismale</code> dans la liste <b>Facteurs inter-sujets</b>.</li>
+  <li><b>Options…</b> : cochez <b>Statistiques descriptives</b>, <b>Estimations de la taille de l’effet</b> et <b>Tests d’homogénéité</b> (test de Levene et test <i>M</i> de Box).</li>
+  <li>Pour les effets simples du sexe à chaque intensité, placez <code>Ismale*Intensite</code> dans les moyennes marginales estimées, puis cliquez sur <b>Coller</b> et ajoutez <code>COMPARE(Ismale) ADJ(BONFERRONI)</code> à la ligne correspondante de la syntaxe :
+    <div class="math-block"><code>/EMMEANS=TABLES(Ismale*Intensite) COMPARE(Ismale) ADJ(BONFERRONI)</code></div></li>
+</ol>
+<h4>Ce qu’il faut lire dans la sortie</h4>
+<ul>
+  <li><b>Tests des effets inter-sujets</b> : l’effet principal du sexe, testé avec l’erreur inter-sujets (\(MCS_{S/B}\)).</li>
+  <li><b>Tests des effets intra-sujets</b> : l’effet de l’intensité et l’interaction Intensité × Sexe, testés avec l’erreur intra-sujets (« Erreur(Intensite) », soit \(MCR_{A \times S/B}\)). Consultez d’abord le test de Mauchly pour choisir la ligne à interpréter.</li>
+  <li><b>Test de Levene</b> (homogénéité des variances entre les groupes, une ligne par niveau d’intensité) et <b>test <i>M</i> de Box</b> (homogénéité des matrices de variances-covariances).</li>
+  <li><b>Comparaisons par paires</b> issues de la commande <code>COMPARE(Ismale)</code> : la différence entre les hommes et les femmes à chaque niveau d’intensité, avec un terme d’erreur propre à chaque niveau.</li>
+</ul>
+
+<h2 id="references" data-toc="Références">Références</h2>
+<p class="small">Mosayebi Samani, M., Agboada, D., Jamil, A., Kuo, M.-F. et Nitsche, M. A. (2019). Titrating the neuroplastic effects of cathodal transcranial direct current stimulation (tDCS) over the primary motor cortex. <i>Cortex, 119</i>, 350-361.</p>
+
+<nav class="pager" aria-label="Navigation entre les cours"></nav>
+<footer class="site">Michel-Pierre Coll, École de psychologie, Université Laval. Projet soutenu par le Programme d’appui à l’innovation pédagogique de l’Université Laval.</footer>
+</div>
+</main>
+<aside class="toc" aria-label="Sur cette page"></aside>
+</div>
+
+<script src="../assets/vendor/katex/katex.min.js"></script>
+<script src="../assets/vendor/katex/auto-render.min.js"></script>
+<script src="../assets/js/site.js"></script>
+<script src="../assets/js/stats.js"></script>
+<script src="../assets/js/plot.js"></script>
+<script src="../assets/js/cours10.js"></script>
+</body>
+</html>

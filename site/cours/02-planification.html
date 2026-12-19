@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="fr" data-root="..">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cours 2 · Planification de l’expérience et expériences comparatives simples · PSY-7000</title>
+<meta name="description" content="Cours 2 de PSY-7000 : analyse de puissance a priori, taille d’effet, taille d’échantillon pour la précision, assignation aléatoire, choix de l’analyse, tests t pour échantillons indépendants et dépendants et leurs postulats, avec simulations interactives.">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/site.css">
+<script>try{var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<style>
+  ol.steps { list-style: none; counter-reset: st; padding: 0; margin: 24px 0; }
+  ol.steps li { counter-increment: st; position: relative; margin: 0 0 6px; padding: 8px 14px 8px 46px; background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; }
+  ol.steps li::before { content: counter(st); position: absolute; left: 12px; top: 8px; width: 22px; text-align: center; font-weight: 650; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+  ol.steps li.on { border-color: var(--accent); background: var(--accent-wash); font-weight: 600; }
+  ol.steps li.on::before { color: var(--accent); }
+  .dg .lab { font-size: 13px; font-weight: 600; }
+  .demo .seg { flex-wrap: wrap; max-width: 100%; }
+</style>
+</head>
+<body data-lesson="2">
+<div class="layout">
+<nav class="sidebar" aria-label="Cours"></nav>
+<main>
+<div class="prose">
+
+<p class="eyebrow">Cours 2</p>
+<h1>Planification de l’expérience et expériences comparatives simples</h1>
+<p class="lede">Combien d’unités expérimentales faut-il, comment les assigner aux conditions, comment choisir l’analyse avant de voir les données, et comment comparer deux conditions avec un test <i>t</i>?</p>
+
+<div class="box key">
+  <span class="tag">Objectifs</span>
+  <ul>
+    <li>Être en mesure d’effectuer une analyse de puissance <i>a priori</i> et comprendre l’influence des différents paramètres sur la puissance d’un plan.</li>
+    <li>Comprendre la justification clinique ou pratique d’une taille d’effet.</li>
+    <li>Comprendre les conséquences d’un manque de puissance statistique sur l’inférence.</li>
+    <li>Comprendre l’utilisation de l’intervalle de confiance pour choisir une taille d’échantillon en fonction de la précision voulue.</li>
+    <li>Connaître et comprendre les principes généraux du choix d’une analyse statistique.</li>
+    <li>Connaître l’expérience comparative simple et son analyse avec le test <i>t</i>.</li>
+    <li>Pouvoir effectuer un test <i>t</i>, vérifier ses postulats et choisir le type de test approprié.</li>
+  </ul>
+</div>
+
+<details class="box">
+  <summary><b>Concepts clés de ce cours</b></summary>
+  <ul class="chips" style="margin-top:12px">
+    <li>Choix du nombre d’unités expérimentales</li><li>Analyse de puissance <i>a priori</i></li><li>Précision de l’estimation de la taille d’effet</li><li>Erreurs de type I, II, M et S</li><li>Puissance statistique</li><li>Taille d’effet</li><li>Taille d’effet standardisée</li><li>Assignation aléatoire (techniques)</li><li>Choix du type d’analyse</li><li>Surajustement procédural (<i lang="en">p-hacking</i>)</li><li>Préenregistrement</li><li>Expérience comparative simple</li><li>Test <i>t</i> pour échantillons indépendants</li><li>Test <i>t</i> pour échantillons dépendants</li><li>Postulat d’indépendance des observations</li><li>Postulat de distribution normale</li><li>Postulat d’égalité des variances</li><li>Conséquences du non-respect des postulats</li><li>Vérification visuelle des postulats</li><li>Formule du <i>d</i> de Cohen pour échantillons indépendants</li><li>Formules des tests <i>t</i> de Student et de Welch</li><li>Degrés de liberté du test <i>t</i> de Student</li>
+  </ul>
+</details>
+
+<blockquote class="quote">
+  Consulter une statisticienne ou un statisticien après avoir effectué une expérience, c’est lui demander de faire un examen post-mortem. Elle ou il peut seulement dire de quoi l’expérience est morte.
+  <footer>Ronald A. Fisher</footer>
+</blockquote>
+
+<!-- =================================================================== PARTIE 1 -->
+<p class="part">Première partie · Planification de l’expérience</p>
+<h2 id="etapes" data-toc="1. Les étapes de la planification"><span class="n">1</span>Les étapes de la planification <span class="badge">Hors examen</span></h2>
+<p>La planification d’une expérience suit plusieurs étapes précises qui assurent son succès (Lawson, 2014). L’exécution de plusieurs de ces étapes est propre à chaque domaine de recherche et ne sera pas abordée dans le cours. Le choix d’un <b>type de plan d’expérience</b> sera discuté tout au long de la session. Ce cours-ci porte sur les trois étapes surlignées : le choix du <b>nombre d’unités expérimentales</b>, leur <b>assignation aléatoire</b> aux conditions et les principes généraux du <b>choix d’une procédure d’analyse</b>.</p>
+<ol class="steps">
+  <li>Définir les objectifs et la question de recherche.</li>
+  <li>Identifier les unités expérimentales.</li>
+  <li>Définir la variable dépendante.</li>
+  <li>Définir la variable indépendante et les variables nuisibles.</li>
+  <li>Effectuer des tests pilotes.</li>
+  <li>Établir une procédure standardisée.</li>
+  <li>Choisir un type de plan d’expérience.</li>
+  <li class="on">Déterminer le nombre d’unités expérimentales.</li>
+  <li class="on">Assigner aléatoirement les unités aux conditions.</li>
+  <li class="on">Choisir une procédure pour l’analyse des données.</li>
+  <li>Établir un échéancier et un budget.</li>
+  <li>Faire l’expérience!</li>
+</ol>
+
+<h2 id="nombre" data-toc="2. Combien d’unités expérimentales?"><span class="n">2</span>Combien d’unités expérimentales?</h2>
+<p>Le choix du nombre d’unités expérimentales est une étape cruciale de la planification :</p>
+<ul>
+  <li>un nombre <span class="k k-orange">trop petit</span> peut <b>empêcher l’expérience de répondre correctement à la question de recherche</b>, et donc gaspiller des ressources;</li>
+  <li>un nombre <span class="k k-blue">trop élevé</span> peut mener à l’<b>utilisation inutile de ressources limitées</b> (temps, argent, animaux, etc.), ralentir le progrès scientifique et, dans certains cas, imposer un fardeau inutile aux personnes participantes.</li>
+</ul>
+<p>Il importe donc de faire un choix qui tient compte à la fois des considérations <b>scientifiques, éthiques et pratiques</b>, et de <b>justifier</b> ce choix. Selon Lakens (2022), cette justification peut prendre plusieurs formes :</p>
+<div class="scroll-x">
+<table class="t">
+  <tr><th>Justification</th><th>Commentaire</th></tr>
+  <tr><td>1. Collecter les données de (presque) toute la population</td><td>Par exemple, si on étudie une petite population (les employés d’une entreprise). Statistiquement idéal, mais souvent impossible, et peut entraîner un investissement inutile de ressources.</td></tr>
+  <tr><td><b>2. Une analyse de puissance <i>a priori</i></b></td><td>Choisir <i>n</i> pour avoir une probabilité suffisante de détecter un effet d’une taille donnée (sections 3 à 5).</td></tr>
+  <tr><td><b>3. La précision désirée</b></td><td>Choisir <i>n</i> pour estimer l’effet avec une précision donnée (section 6).</td></tr>
+  <tr><td>4. Les ressources disponibles</td><td>Les ressources sont toujours limitées et ce choix peut se justifier dans certains contextes, mais l’interprétation des résultats devrait tenir compte de la puissance statistique atteinte.</td></tr>
+  <tr><td>5. Les normes, les traditions ou la littérature antérieure</td><td>Problématique : peut perpétuer des pratiques inadéquates.</td></tr>
+  <tr><td>6. Indiquer clairement que la taille d’échantillon n’a pas été choisie <i>a priori</i></td><td>Problématique, mais il vaut mieux être transparent que de prétendre <i>a posteriori</i> que la taille d’échantillon avait été choisie <i>a priori</i>.</td></tr>
+</table>
+</div>
+
+<h2 id="puissance" data-toc="3. L’analyse de puissance a priori"><span class="n">3</span>L’analyse de puissance <i>a priori</i></h2>
+<p>Au cours 1, nous avons vu que l’<b>erreur de type II</b> consiste à ne pas rejeter l’hypothèse nulle alors qu’elle est fausse : on passe à côté d’un effet réellement présent. Sa probabilité est notée β.</p>
+<div class="box def">
+  <span class="tag">Définition</span>
+  <p>La <b>puissance statistique</b> est la probabilité qu’une expérience rejette l’hypothèse nulle lorsqu’il existe un véritable effet d’une taille donnée. C’est le <b>complément</b> de la probabilité d’une erreur de type II :</p>
+  <div class="math-block">$$\text{Puissance} = 1 - \beta$$</div>
+</div>
+<p>Pour un test statistique donné, la puissance dépend principalement de trois paramètres de l’expérience :</p>
+<ol>
+  <li>la <b>taille de l’effet</b> qu’on veut détecter. On l’exprime généralement sous forme standardisée, par exemple le <i>d</i> de Cohen, soit la différence entre les moyennes divisée par l’écart-type : \(d = (\mu_1 - \mu_2)/\sigma\). Cette mesure intègre donc déjà la variabilité des observations (voir la section 4);</li>
+  <li>le <b>seuil α</b>, la probabilité acceptée de faire une erreur de type I;</li>
+  <li>la <b>taille de l’échantillon</b>, soit le nombre d’unités expérimentales.</li>
+</ol>
+<p>L’<b>analyse de puissance <i>a priori</i></b> consiste à choisir ou à estimer ces paramètres <em>avant</em> la collecte des données, afin d’obtenir la puissance voulue. En pratique, elle sert surtout à déterminer la <b>taille d’échantillon minimale</b> nécessaire pour détecter un effet de taille <i>d</i> avec une probabilité donnée. Traditionnellement, on vise en psychologie une puissance de 80 % (β ≤ 0.20), mais il y a de plus en plus de pression pour adopter des plans dont la puissance dépasse 90 % (p. ex. Chambers, 2013).</p>
+
+<h3 id="aiguille">La métaphore de l’aiguille dans une botte de foin</h3>
+<p>On cherche une aiguille dans une botte de foin, en sachant qu’il est possible qu’il n’y en ait pas. On planifie la recherche.</p>
+<dl class="terms">
+  <dt>Taille de l’échantillon : le temps passé à chercher</dt><dd>Si on ne trouve pas l’aiguille dans le temps alloué alors qu’elle était présente, c’est une erreur de type II. <em>Ce paramètre est sous le contrôle de l’équipe de recherche.</em></dd>
+  <dt>Taille d’effet : la taille anticipée de l’aiguille</dt><dd>Une grande aiguille se trouve rapidement; une toute petite aiguille exige de passer presque tous les brins de foin. <em>Elle doit être estimée par l’équipe de recherche.</em></dd>
+  <dt>Seuil α : le degré de certitude exigé</dt><dd>À quel point l’équipe veut-elle être certaine que ce qu’elle a trouvé est bien une aiguille et non un brin de foin qui y ressemble? Conclure qu’on a trouvé l’aiguille alors que c’est un brin de foin est une erreur de type I. <em>Il doit être choisi par l’équipe de recherche.</em></dd>
+</dl>
+
+<h3 id="manque">Les conséquences d’un manque de puissance</h3>
+<ul>
+  <li>La puissance statistique <b>n’influence pas</b> la probabilité de faire une erreur de type I : celle-ci est fixée par α.</li>
+  <li>Toutefois, un plan peu puissant a une <b>forte probabilité de mener à une erreur de type M ou de type S</b>, c’est-à-dire une erreur sur la magnitude ou sur le signe de l’effet (Button et al., 2013; Gelman et Carlin, 2014).</li>
+  <li>Une expérience qui manque de puissance a donc peu de chances de répondre adéquatement à la question de recherche :
+    <ul>
+      <li>si le résultat est <b>non significatif</b>, on ne peut pas exclure que l’effet réel soit simplement plus petit que ce que l’expérience pouvait détecter (erreur de type II);</li>
+      <li>si le résultat est <b>significatif</b>, l’estimation de la taille de l’effet est imprécise et probablement exagérée (erreur de type M, parfois de type S).</li>
+    </ul>
+  </li>
+  <li>Pour cette raison, les analyses de puissance <i>a posteriori</i>, qui utilisent la taille d’effet observée, sont rarement utiles : elles ne font que reformuler la valeur <i>p</i> obtenue.</li>
+</ul>
+<p>La simulation suivante répète 5000 fois une expérience comparant deux groupes indépendants avec un test <i>t</i>, pour la taille d’échantillon, la taille d’effet et le seuil α choisis.</p>
+</div>
+
+<div class="wide" id="d-puiss" data-num="1" data-title="Puissance statistique d’une comparaison de deux groupes"></div>
+
+<div class="prose">
+<div class="exo">
+  <span class="tag">Exercice</span>
+  <ol>
+    <li>Avec un très petit échantillon (\(n = 5\)), un petit effet (\(d = 0.1\)) et α = 0.05, quelle est la puissance du plan? Que signifie ce nombre, et serait-il souhaitable de faire une expérience avec ces paramètres?
+      <details class="sol"><summary>solution</summary><div><p>La puissance est d’environ 5 % (5.2 % exactement), à peine plus que α : le test rejette l’hypothèse nulle presque aussi rarement que si l’effet était nul. Environ 95 % des expériences menées avec ce plan feraient une erreur de type II, et les rares résultats significatifs surestimeraient énormément l’effet, voire auraient le mauvais signe. Il ne serait pas souhaitable de faire cette expérience.</p></div></details></li>
+    <li>Environ quelle taille d’échantillon faut-il pour détecter ce petit effet (\(d = 0.1\)) avec une puissance de 90 % et α = 0.05?
+      <details class="sol"><summary>solution</summary><div><p>Environ 2100 personnes par groupe (2103 exactement), soit plus de 4200 au total. Vous pouvez obtenir la valeur exacte avec la simulation 2.</p></div></details></li>
+    <li>Une chercheuse décide d’utiliser un seuil α de 0.20. Quel effet cela aura-t-il sur la puissance de son plan, et quel autre effet important cela aura-t-il sur l’interprétation des résultats?
+      <details class="sol"><summary>solution</summary><div><p>Un seuil plus libéral augmente la puissance (par exemple, pour \(n = 20\) et \(d = 0.4\), elle passe d’environ 23 % à 49 %). En contrepartie, la probabilité de faire une erreur de type I passe à 20 % : lorsque l’hypothèse nulle est vraie, une expérience sur cinq produira un résultat significatif. Un résultat significatif est donc une preuve beaucoup moins convaincante de l’existence d’un effet.</p></div></details></li>
+    <li>Avec \(n = 20\), \(d = 0.4\) et α = 0.05, comparez l’effet moyen observé lorsque le résultat est significatif à l’effet réel. Que concluez-vous?
+      <details class="sol"><summary>solution</summary><div><p>La puissance n’est que d’environ 23 %, et l’effet moyen observé parmi les résultats significatifs est d’environ 0.8, soit le double de l’effet réel. Avec un plan peu puissant, seules les expériences qui surestiment l’effet par hasard franchissent le seuil : c’est l’erreur de type M.</p></div></details></li>
+  </ol>
+</div>
+
+<h3 id="litterature">Un problème persistant <span class="badge">Hors examen</span></h3>
+<p>Le manque de puissance statistique est un problème persistant dans la littérature scientifique et une des principales menaces à la crédibilité et à la robustesse des résultats. Cohen (1962) le signalait déjà pour la recherche en psychologie sociale et clinique; Maxwell (2004) a montré qu’il persistait plus de quarante ans plus tard. Button et ses collègues (2013) ont estimé que la puissance médiane des études en neurosciences était très faible, et Szucs et Ioannidis (2017) ont fait un constat semblable pour la littérature récente en neurosciences cognitives et en psychologie : la majorité des études n’avaient qu’une faible puissance pour détecter des effets de petite taille.</p>
+
+<h3 id="parametres">Les paramètres de l’analyse de puissance</h3>
+<h4>Le seuil α</h4>
+<ul>
+  <li>Le seuil α détermine le niveau de confiance de l’intervalle de confiance (1 − α). Plus il est élevé, plus il est facile de rejeter l’hypothèse nulle et plus le plan est puissant, mais plus la probabilité de faire une erreur de type I est grande.</li>
+  <li>Traditionnellement, le seuil α est fixé à 0.05 en psychologie et dans plusieurs autres disciplines. Rien n’empêche toutefois de choisir un seuil plus libéral ou plus conservateur en fonction des objectifs de recherche, des ressources disponibles et des conséquences d’une erreur de type I ou de type II (Lakens et al., 2018).</li>
+  <li>Selon les hypothèses et la question de recherche, un <b>test unilatéral</b> peut aussi augmenter la puissance, à condition d’avoir été choisi <i>a priori</i>.</li>
+  <li>Le choix du seuil doit aussi tenir compte des ajustements pour les comparaisons multiples, s’il y a lieu.</li>
+</ul>
+<h4>La taille d’effet</h4>
+<ul>
+  <li>Une plus grande taille d’effet est plus facile à détecter et augmente donc la puissance.</li>
+  <li>L’équipe de recherche a un contrôle limité sur la taille d’effet d’une variable indépendante : elle dépend du phénomène étudié et doit être estimée (voir la section 4). On peut toutefois l’augmenter avec un plan qui :
+    <ul>
+      <li>optimise la mesure de la variable dépendante (réduit le bruit, donc l’écart-type);</li>
+      <li>augmente la différence entre les conditions (manipulation plus forte, mesure plus sensible);</li>
+      <li>contrôle mieux les différentes sources d’erreur expérimentale (par exemple, un plan à mesures répétées).</li>
+    </ul>
+  </li>
+</ul>
+<h4>La taille de l’échantillon</h4>
+<p>C’est généralement le paramètre sur lequel l’équipe de recherche a le plus de contrôle; c’est donc lui qu’on calcule pour obtenir la puissance voulue. Le panneau B de la simulation 1 montre que la relation n’est pas linéaire : la puissance augmente rapidement, puis plafonne près de 100 %.</p>
+
+<h2 id="effet" data-toc="4. La taille d’effet"><span class="n">4</span>La taille d’effet</h2>
+<h3 id="standardisee">Tailles d’effet brutes et standardisées</h3>
+<p>Une taille d’effet peut être présentée sous sa forme <b>brute</b> (non standardisée) ou <b>standardisée</b>.</p>
+<ul>
+  <li>La forme brute conserve les unités de la variable dépendante et permet une interprétation rapide. Par exemple : une intervention visant à améliorer la mémoire mène à une rétention moyenne de 10 mots de plus que dans le groupe contrôle.</li>
+  <li>La forme brute limite toutefois les comparaisons entre les études qui utilisent des variables ou des unités différentes. On utilise donc souvent une taille d’effet standardisée par la variabilité des observations. Si l’écart-type combiné de l’exemple précédent est de 12 mots, le <i>d</i> de Cohen vaut \(10/12 = 0.83\).</li>
+</ul>
+<div class="cols">
+  <div class="box">
+    <h4>Différence entre deux moyennes indépendantes</h4>
+    <p>Le \(d_s\) de Cohen divise la différence entre les moyennes par l’écart-type combiné (le même qu’au cours 1) :</p>
+    <div class="math-block">$$d_s = \frac{\bar{Y}_1 - \bar{Y}_2}{\sqrt{\dfrac{(n_1-1)S_1^2 + (n_2-1)S_2^2}{n_1+n_2-2}}}$$</div>
+  </div>
+  <div class="box">
+    <h4>Relation entre deux variables</h4>
+    <p>La corrélation de Pearson :</p>
+    <div class="math-block">$$r = \frac{\sum (x_i-\bar{x})(y_i-\bar{y})}{\sqrt{\sum (x_i-\bar{x})^2 \sum (y_i-\bar{y})^2}}$$</div>
+  </div>
+</div>
+<div class="scroll-x">
+<table class="t">
+  <tr><th>Description typique (Cohen)</th><th>\(|d_s|\)</th><th>\(|r|\)</th></tr>
+  <tr><td>Petit</td><td>0.2</td><td>0.1 à 0.3</td></tr>
+  <tr><td>Moyen</td><td>0.5</td><td>0.3 à 0.5</td></tr>
+  <tr><td>Grand</td><td>0.8</td><td>0.5 à 1</td></tr>
+</table>
+</div>
+<p>Plusieurs autres tailles d’effet standardisées existent selon le plan d’expérience; Lakens (2013) présente les principales.</p>
+<p>Comparer la taille d’effet obtenue à celle d’autres phénomènes connus aide aussi à juger de la plausibilité d’un résultat. Les exemples suivants sont tirés de la page <a href="https://www.psy.gla.ac.uk/~steve/best/effect.html">Effect sizes</a> de l’Université de Glasgow.</p>
+<div class="scroll-x">
+<table class="t">
+  <tr><th>Description</th><th>\(|d_s|\)</th><th>Exemple</th></tr>
+  <tr><td>Très petit</td><td>≈ 0.05</td><td>Effet du moment de la journée sur les résultats d’un test cognitif (0.03)</td></tr>
+  <tr><td>Petit</td><td>≈ 0.2 à 0.4</td><td>Différence de taille entre les filles de 15 et de 16 ans; différence entre antidépresseurs et placebo dans le traitement de la dépression</td></tr>
+  <tr><td>Moyen</td><td>≈ 0.5</td><td>Différences d’habiletés visuospatiales ou verbales entre hommes et femmes</td></tr>
+  <tr><td>Grand</td><td>≈ 0.8</td><td>Différence de taille entre les filles de 13 et de 18 ans</td></tr>
+  <tr><td>Énorme</td><td>≈ 2</td><td>Différence de taille entre hommes et femmes</td></tr>
+  <tr><td>Gigantesque</td><td>≈ 5 et plus</td><td>Préférence pour le chocolat plutôt que pour des matières fécales (<i>d</i> = 4.52; Balcetis et al., 2009); préférence pour des personnes « aimables » plutôt que « racistes » (<i>d</i> = 7.97; Britz et al., 2023)</td></tr>
+</table>
+</div>
+
+<h3 id="choixeffet">Choisir la taille d’effet de l’analyse de puissance</h3>
+<p>Le choix de la taille d’effet sur laquelle calibrer l’analyse est un des principaux défis de l’analyse de puissance <i>a priori</i>. Plusieurs stratégies sont possibles :</p>
+<ol type="a">
+  <li><b>Se baser sur la taille d’effet observée dans une expérience pilote.</b> Problématique : les études pilotes sont généralement petites, et l’estimation de la taille d’effet sera donc peu précise.</li>
+  <li><b>Se baser sur une méta-analyse ou sur des études antérieures.</b> Problématique en raison du biais de publication bien connu (les études non significatives, donc aux effets plus petits, sont moins souvent publiées), et lorsque les études antérieures sont petites, puisque leur estimation est alors imprécise et probablement exagérée.</li>
+  <li><b>Utiliser la plus petite taille d’effet considérée comme pertinente sur le plan pratique ou clinique.</b> C’est la stratégie généralement recommandée (Lakens, 2022).</li>
+</ol>
+<p>Avec un échantillon assez grand, on pourrait détecter n’importe quelle taille d’effet. Or, sous un certain seuil, un effet peut n’avoir aucun intérêt pratique ou clinique :</p>
+<ul>
+  <li>un traitement qui diminue en moyenne les symptômes dépressifs de 0.01 point sur une échelle de 100 par rapport au groupe contrôle;</li>
+  <li>un nouvel entraînement à la course qui réduit en moyenne de 10 secondes le temps d’un marathon par rapport à l’entraînement standard;</li>
+  <li>une stratégie cognitive qui améliore de 120 ms le temps de réponse à une tâche de Stroop.</li>
+</ul>
+<p>Il revient donc à l’équipe de recherche de choisir la taille d’effet minimale qui a un intérêt clinique ou pratique, et d’utiliser cette taille d’effet dans l’analyse de puissance. Deux notions aident à faire ce choix.</p>
+
+<h4>La différence cliniquement importante minimale (DCIM)</h4>
+<p>Lorsqu’une étude vise à déterminer l’effet d’un traitement sur une variable clinique, on peut utiliser une estimation de la <b>différence cliniquement importante minimale</b> comme taille d’effet :</p>
+<blockquote class="quote">Le plus petit changement de score dans le domaine d’intérêt que le patient perçoit comme bénéfique et qui l’amènerait, en l’absence d’effets secondaires et de coûts excessifs, à modifier la gestion de sa maladie.<footer>Jayadevappa et al., 2017</footer></blockquote>
+<p>Ces valeurs sont estimées empiriquement et peuvent varier beaucoup. Par exemple, pour le soulagement de la douleur chronique, les estimations de la DCIM recensées par Olsen et ses collègues (2018) vont d’environ 20 % à plus de 50 % de réduction par rapport à la valeur initiale, selon l’étude et la méthode.</p>
+
+<h4>La différence minimalement détectable (DMD)</h4>
+<p>Une variable dépendante est toujours mesurée avec une certaine erreur, et on ne peut pas détecter de façon fiable un changement plus petit que cette erreur de mesure (estimée par la fidélité test-retest, l’accord interjuges ou la corrélation intraclasse, par exemple). L’analyse de puissance ne devrait donc pas être calibrée pour détecter un effet plus petit que l’erreur de mesure de l’instrument.</p>
+<div class="box def">
+  <span class="tag">Définition</span>
+  <p>La <b>différence minimalement détectable</b> est le plus petit changement qui dépasse l’erreur de mesure de l’instrument utilisé pour mesurer la variable dépendante (Kovacs et al., 2008).</p>
+</div>
+<figure class="diagram">
+  <svg class="dg" viewBox="0 0 620 150" width="620" role="img" aria-label="Continuum du changement : sous la DMD, aucun changement détectable; entre la DMD et la DCIM, changement réel mais peu important; au-delà de la DCIM, changement réel et important">
+    <defs><marker id="ah2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--ink-2)"/></marker></defs>
+    <rect x="20" y="62" width="180" height="20" fill="var(--surface-2)"/>
+    <rect x="200" y="62" width="200" height="20" fill="color-mix(in srgb, var(--s1) 22%, var(--surface))"/>
+    <rect x="400" y="62" width="190" height="20" fill="color-mix(in srgb, var(--s3) 30%, var(--surface))"/>
+    <path class="arrow" d="M20 92H598" marker-end="url(#ah2)"/>
+    <line x1="200" x2="200" y1="40" y2="100" stroke="var(--ink)" stroke-width="2.5"/><line x1="400" x2="400" y1="40" y2="100" stroke="var(--ink)" stroke-width="2.5"/>
+    <text x="200" y="30">DMD</text><text class="sm" x="200" y="16">seuil de l’erreur de mesure</text>
+    <text x="400" y="30">DCIM</text><text class="sm" x="400" y="16">seuil du changement important</text>
+    <text class="sm" x="110" y="76">aucun changement détectable</text><text class="sm" x="300" y="76">réel, mais peu important</text><text class="sm" x="495" y="76">réel et important</text>
+    <text class="sm" x="40" y="118">aucun changement</text><text class="sm" x="560" y="118">grand changement</text>
+    <text class="lab" x="310" y="140">Continuum du changement</text>
+  </svg>
+  <figcaption>D’après Beninato et Portney (2011).</figcaption>
+</figure>
+<p>En l’absence de justification pratique ou clinique, la différence minimalement détectable peut être une taille d’effet pertinente pour l’analyse de puissance.</p>
+
+<h3 id="medias">Les médias sociaux, pires que les patates? <span class="badge">Hors examen</span></h3>
+<p>Twenge et ses collègues (2018) ont rapporté une baisse du bien-être psychologique des adolescents américains après 2012, associée au temps passé devant les écrans. Orben et Przybylski (2019) ont réanalysé de grandes bases de données en comparant la taille de cette association à celle d’autres facteurs : l’association entre l’utilisation des technologies numériques et le bien-être auto-rapporté était du même ordre que celle de manger des pommes de terre, et bien plus faible que celle de l’intimidation, de la consommation de cannabis ou du fait de manger un déjeuner. Une taille d’effet ne prend son sens que lorsqu’on la compare à des repères.</p>
+
+<h2 id="calcul" data-toc="5. Calculer la taille d’échantillon"><span class="n">5</span>Calculer la taille d’échantillon</h2>
+<p>On veut généralement calculer la taille d’échantillon nécessaire à partir d’une taille d’effet et d’une puissance données. Pour un plan simple comme la comparaison de deux groupes indépendants, la puissance se calcule exactement à partir des distributions théoriques. La simulation suivante permet d’obtenir, en fixant les deux autres paramètres et α :</p>
+<ul>
+  <li>la taille d’échantillon <i>n</i> nécessaire pour atteindre la puissance visée pour une taille d’effet <i>d</i>;</li>
+  <li>la plus petite taille d’effet pouvant être détectée avec une puissance et une taille d’échantillon données;</li>
+  <li>la puissance obtenue pour une taille d’échantillon et une taille d’effet données.</li>
+</ul>
+</div>
+
+<div class="wide" id="d-calc" data-num="2" data-title="Calculateur de puissance pour deux groupes indépendants"></div>
+
+<div class="prose">
+<div class="exo">
+  <span class="tag">Exercice</span>
+  <ol>
+    <li>Vous planifiez une expérience comparant deux groupes indépendants. Vous voulez détecter un effet minimal de \(d = 0.3\) avec une puissance de 0.9 et α = 0.05. Quelle taille d’échantillon par groupe devrez-vous utiliser?
+      <details class="sol"><summary>solution</summary><div><p>235 personnes par groupe (470 au total). Le calcul donne 234.5 : on arrondit toujours vers le haut, sinon la puissance visée n’est pas tout à fait atteinte.</p></div></details></li>
+    <li>En raison de contraintes pratiques, vous ne pouvez recruter que 10 personnes par groupe. Quelle est la plus petite taille d’effet que vous pourrez détecter avec une puissance de 90 %?
+      <details class="sol"><summary>solution</summary><div><p>Environ \(d = 1.53\), un effet énorme selon les repères de la section 4. Seul un effet de cette ampleur aurait de bonnes chances d’être détecté.</p></div></details></li>
+    <li>En raison de contraintes pratiques, vous menez une expérience très peu puissante (puissance de 0.20) pour détecter un effet minimal de \(d = 0.5\) avec α = 0.05. Quelle sera la taille d’échantillon? Vous obtenez une différence significative entre les groupes. Avez-vous fait une erreur de type II? Quel autre type d’erreur avez-vous probablement faite?
+      <details class="sol"><summary>solution</summary><div><p>Environ 11 personnes par groupe. Si le résultat est significatif, on a rejeté l’hypothèse nulle : une erreur de type II est donc impossible. Par contre, une erreur de type M est très probable : avec ce plan, les résultats significatifs surestiment en moyenne l’effet réel d’un facteur d’environ 2. Une erreur de type S (effet significatif de signe opposé) est possible, mais rare pour cet effet (environ 0.5 % des résultats significatifs). Vous pouvez le vérifier avec la simulation 1.</p></div></details></li>
+  </ol>
+</div>
+
+<h3 id="logiciels">En pratique <span class="badge">Hors examen</span></h3>
+<p>La puissance de plusieurs plans qui utilisent des tests paramétriques se calcule à partir des distributions théoriques. La plupart des logiciels statistiques le permettent :</p>
+<ul>
+  <li>SPSS : <i>Analyse → Analyse de puissance</i> (à partir de la version 27);</li>
+  <li>jamovi : module <i>jpower</i>;</li>
+  <li>G*Power;</li>
+  <li>Python : <code>statsmodels.stats.power</code>;</li>
+  <li>R : progiciel <code>pwr</code>.</li>
+</ul>
+<p>Pour les plans plus complexes et ceux qui utilisent une approche non paramétrique, il faut généralement simuler un grand nombre d’expériences afin d’estimer la puissance, exactement comme le fait la simulation 1 (Lakens et Caldwell, 2021).</p>
+
+<h3 id="resume-puiss">Résumé</h3>
+<div class="scroll-x">
+<table class="t">
+  <tr><th>Puissance statistique</th><th>≈ f( seuil α,</th><th>taille d’effet,</th><th>taille d’échantillon )</th></tr>
+  <tr>
+    <td>Probabilité que l’étude rejette l’hypothèse nulle s’il existe un véritable effet de taille <i>d</i>. Traditionnellement fixée à 0.80, mais on recommande souvent de viser plus de 0.90.</td>
+    <td><b>Augmenter le seuil α augmente la puissance.</b> Traditionnellement fixé à 0.05, mais rien n’empêche de choisir un seuil plus libéral ou plus conservateur selon les objectifs de recherche et les conséquences d’une erreur de type I ou II.</td>
+    <td><b>Une taille d’effet plus grande augmente la puissance.</b> Elle doit être estimée par l’équipe de recherche et dépend du phénomène; on recommande d’utiliser la plus petite taille d’effet pertinente sur le plan scientifique, pratique ou clinique.</td>
+    <td><b>Augmenter la taille d’échantillon augmente la puissance.</b> C’est généralement le paramètre que l’équipe de recherche contrôle le mieux; on la calcule pour obtenir la puissance voulue.</td>
+  </tr>
+</table>
+</div>
+<div class="box key">
+  <ul>
+    <li>L’analyse de puissance <i>a priori</i> détermine la probabilité de détecter un effet <i>d</i> avec un plan d’expérience donné; on vise généralement une puissance de 80 à 90 % ou plus.</li>
+    <li>La puissance devrait être choisie de façon à détecter la plus petite taille d’effet qui a un intérêt clinique ou pratique.</li>
+    <li>On peut augmenter la puissance en <b>augmentant la taille de l’échantillon</b>, en utilisant un seuil α plus libéral, en augmentant la taille de l’effet par un plan plus sensible ou plus fiable, ou en utilisant un test paramétrique lorsque ses postulats sont respectés.</li>
+    <li>Un manque de puissance limite la capacité d’une expérience à répondre adéquatement à la question de recherche.</li>
+  </ul>
+</div>
+
+<h2 id="precision" data-toc="6. Planifier pour la précision"><span class="n">6</span>Choisir la taille d’échantillon pour atteindre une précision voulue</h2>
+<p>Augmenter la puissance accroît la probabilité de rejeter l’hypothèse nulle lorsqu’elle est fausse. Pour plusieurs questions scientifiques et pratiques, cependant, la décision dichotomique de rejeter ou non l’hypothèse nulle ne suffit pas : on veut une <b>estimation précise</b> de l’effet de la manipulation. Par exemple, si un traitement améliore significativement les symptômes par rapport à un groupe contrôle, son implantation en clinique dépendra de l’ampleur de cet effet : un petit effet, même significatif, pourrait ne pas justifier les coûts.</p>
+<p>On choisit alors la taille d’échantillon qui donne un intervalle de confiance d’une largeur choisie <i>a priori</i>. Il faut pour cela estimer à l’avance l’<b>écart-type des observations</b> dans chaque groupe. On utilise ensuite la formule de l’intervalle de confiance d’une différence vue au cours 1 :</p>
+<div class="math-block">$$IC_{1-\alpha} = d \pm t_{(n_1+n_2-2),\,\alpha/2} \times ES_{\bar{Y}_1-\bar{Y}_2} \qquad ES_{\bar{Y}_1-\bar{Y}_2} = S_{combiné}\sqrt{\frac{1}{n_1} + \frac{1}{n_2}}$$</div>
+<p>La largeur totale de l’intervalle (borne supérieure moins borne inférieure) est donc :</p>
+<div class="math-block">$$\text{Largeur} = 2 \times t_{(n_1+n_2-2),\,\alpha/2} \times S_{combiné}\sqrt{\frac{1}{n_1} + \frac{1}{n_2}}$$</div>
+<div class="box">
+  <span class="tag">Exemple</span>
+  <p>On veut estimer l’effet d’un traitement avec un intervalle de confiance à 95 % d’une largeur totale de 5 points (soit ± 2.5 points). On anticipe un écart-type de 20 points dans chacun des deux groupes, de même taille <i>n</i> :</p>
+  <div class="math-block">$$2 \times t_{(2n-2),\,0.025} \times 20 \times \sqrt{\frac{2}{n}} = 5$$</div>
+  <p>Seul <i>n</i> est inconnu. Comme la valeur <i>t</i> dépend elle-même de <i>n</i>, on cherche la solution par essais successifs (avec un logiciel ou la simulation ci-dessous) : il faut \(n = 493\) personnes par groupe.</p>
+</div>
+<p>Cette approche se complique lorsque l’étude comporte plus de deux conditions, puisqu’il y a alors plusieurs différences à estimer.</p>
+</div>
+
+<div class="wide" id="d-prec" data-num="3" data-title="Précision de l’estimation et puissance selon la taille d’échantillon"></div>
+
+<div class="prose">
+<div class="exo">
+  <span class="tag">Exercice</span>
+  <ol>
+    <li>Vérifiez l’exemple : avec σ = 20, un niveau de confiance de 95 % et une largeur visée de 5, quelle taille d’échantillon obtenez-vous? Que se passe-t-il si l’écart-type anticipé est deux fois plus petit?
+      <details class="sol"><summary>solution</summary><div><p>On obtient 493 personnes par groupe. Avec σ = 10, il n’en faut plus qu’environ 125 : la taille requise est à peu près proportionnelle au carré de l’écart-type. Une erreur dans l’estimation de σ a donc des conséquences importantes.</p></div></details></li>
+    <li>Quelle est la relation entre la largeur de l’intervalle de confiance (panneau A) et la puissance statistique (panneau B)?
+      <details class="sol"><summary>solution</summary><div><p>Plus la précision augmente (intervalle plus étroit), plus la puissance augmente, jusqu’à atteindre presque 100 %. La précision continue toutefois d’augmenter avec <i>n</i> même lorsque la puissance est déjà maximale.</p></div></details></li>
+    <li>Tous les plans qui ont une puissance suffisante ont-ils la même précision?
+      <details class="sol"><summary>solution</summary><div><p>Non. Pour un effet de 0.5 σ, la puissance est déjà de plus de 99 % avec 200 personnes par groupe, mais l’intervalle de confiance est encore deux fois plus étroit avec 1000 personnes par groupe. Un plan suffisamment puissant pour détecter un effet n’est pas forcément assez précis pour en estimer l’ampleur.</p></div></details></li>
+  </ol>
+</div>
+
+<h2 id="assignation" data-toc="7. L’assignation aléatoire"><span class="n">7</span>L’assignation aléatoire aux conditions</h2>
+<p>Après avoir déterminé le nombre d’unités expérimentales et constitué un échantillon représentatif de la population à l’étude, il faut les assigner aléatoirement aux conditions expérimentales. Comme nous l’avons vu au cours 1, l’assignation aléatoire élimine les biais de sélection, neutralise en moyenne les variables confondantes connues et inconnues et permet l’inférence causale.</p>
+<p>Pour être valide, l’assignation aléatoire doit <b>théoriquement</b> donner à chaque unité expérimentale la même probabilité de se retrouver dans chacune des conditions.</p>
+
+<div class="exo">
+  <span class="tag">Exercice · discussion</span>
+  <p>Pour chacune des mises en situation suivantes : cette approche est-elle aléatoire? Quel problème pose-t-elle?</p>
+  <ol>
+    <li><b>Randomisation simple.</b> Une chercheuse recrute un échantillon de 40 personnes. Elle tire à pile ou face l’assignation de chaque personne : « pile » l’assigne au groupe expérimental, qui reçoit la nouvelle méthode d’apprentissage, et « face » au groupe contrôle, qui utilise la méthode traditionnelle. Chaque personne a ainsi une probabilité égale (0.5) d’être assignée à l’une ou l’autre des conditions.</li>
+    <li><b>Alternance.</b> Une chercheuse dispose d’un échantillon de 40 personnes. La première personne est assignée au groupe expérimental (nouvelle méthode), la deuxième au groupe contrôle (méthode traditionnelle), la troisième au groupe expérimental, et ainsi de suite en alternant systématiquement.</li>
+    <li><b>Permutation aléatoire.</b> Une chercheuse dispose d’un échantillon de 40 personnes. Elle crée une liste de 20 assignations au groupe expérimental (A) et de 20 assignations au groupe contrôle (B), puis mélange cette liste aléatoirement avant le début de l’étude. Chaque personne reçoit l’assignation qui correspond à son rang d’arrivée dans cette liste préétablie.</li>
+    <li><b>Permutation aléatoire par blocs.</b> Une chercheuse dispose d’un échantillon de 40 personnes. Elle forme des blocs séquentiels de 6 personnes selon l’ordre d’arrivée, puis, à l’intérieur de chaque bloc, elle assigne aléatoirement 3 personnes au groupe expérimental (A) et 3 au groupe contrôle (B).</li>
+  </ol>
+</div>
+
+<div class="box key">
+  <span class="tag">Conclusion</span>
+  <ul>
+    <li>Pour être valide, l’assignation aléatoire doit donner à chaque unité expérimentale la même probabilité de se retrouver dans chacune des conditions.</li>
+    <li>En pratique, on utilise généralement une <b>randomisation contrainte</b>, qui n’est pas parfaitement aléatoire, pour obtenir un <b>équilibre</b> entre les conditions, une <b>répartition temporelle</b> des conditions et une <b>imprévisibilité</b> des assignations.</li>
+    <li>Plusieurs autres techniques d’assignation aléatoire contraintes existent et peuvent être préférées selon les objectifs de l’expérience et les contraintes pratiques; elles sont particulièrement utilisées dans les essais cliniques à double insu (voir la <a href="https://online.stat.psu.edu/stat509/lesson/8">leçon 8 du cours STAT 509</a> de la Pennsylvania State University).</li>
+  </ul>
+</div>
+<p>La simulation suivante compare les quatre méthodes des mises en situation sur ces trois critères.</p>
+</div>
+
+<div class="wide" id="d-assign2" data-num="4" data-title="Équilibre, répartition temporelle et imprévisibilité des méthodes d’assignation"></div>
+
+<div class="prose">
+<div class="exo">
+  <span class="tag">À explorer</span>
+  <ol>
+    <li>Avec la méthode à pile ou face et 40 personnes, les deux groupes sont-ils habituellement de même taille?
+      <details class="sol"><summary>solution</summary><div><p>Rarement. Environ 64 % des assignations produisent un écart d’au moins 4 personnes entre les groupes (par exemple, 18 contre 22 ou pire), et des écarts de 10 personnes ou plus surviennent parfois. Des groupes déséquilibrés réduisent la puissance et aggravent les conséquences d’une inégalité des variances (section 11).</p></div></details></li>
+    <li>Comparez la permutation aléatoire et la permutation par blocs. Laquelle répartit le mieux les conditions dans le temps? Laquelle est la plus prévisible?
+      <details class="sol"><summary>solution</summary><div><p>Les deux méthodes donnent des groupes parfaitement équilibrés. La permutation par blocs répartit mieux les conditions dans le temps : la plus longue série dans la même condition est plus courte, ce qui protège contre les variables qui changent au cours de l’étude (saison, fatigue de l’expérimentatrice ou de l’expérimentateur, etc.). En contrepartie, elle est plus prévisible : une personne qui connaît la taille des blocs peut deviner environ 70 % des assignations (contre environ 58 % pour la permutation simple et 50 % pour le tirage à pile ou face), notamment la dernière de chaque bloc. C’est pourquoi on varie souvent la taille des blocs dans les essais cliniques.</p></div></details></li>
+    <li>Que vous apprend la simulation au sujet de l’alternance?
+      <details class="sol"><summary>solution</summary><div><p>Les groupes sont parfaitement équilibrés et bien répartis dans le temps, mais toutes les assignations sont prévisibles dès qu’on connaît la première. Les personnes qui recrutent ou qui évaluent peuvent alors, consciemment ou non, influencer qui entre dans quelle condition.</p></div></details></li>
+  </ol>
+</div>
+
+<h2 id="analyse" data-toc="8. Choisir l’analyse statistique"><span class="n">8</span>Choisir l’analyse statistique</h2>
+<p>Le choix d’une analyse appropriée dépend du plan d’expérience choisi. Certains principes généraux s’appliquent toutefois à toutes les expériences :</p>
+<ul>
+  <li>la procédure utilisée pour tester les hypothèses principales devrait être choisie <b><i>a priori</i></b>, permettre de répondre à la question de recherche et être applicable aux variables choisies;</li>
+  <li>cette procédure devrait décrire toutes les opérations à appliquer aux données (transformations, exclusions, tests statistiques, etc.);</li>
+  <li>elle devrait être validée sur des données pilotes ou à l’aide de simulations;</li>
+  <li>toutes les décisions qui seront prises sur la base des données devraient être explicitées à l’avance. Par exemple : « si la distribution de l’échantillon est normale, on utilisera le test A; sinon, le test B ».</li>
+</ul>
+
+<div class="exo">
+  <span class="tag">Exercice · discussion</span>
+  <p>Maxime utilise un test <i>t</i> pour échantillons indépendants sur sa variable principale et obtient \(t = 1.67\), \(p = 0.098\). Déçu d’être si près du seuil, il exclut d’abord trois personnes du groupe contrôle qui semblaient peu motivées : il obtient \(p = 0.064\). Il applique ensuite une transformation logarithmique pour « améliorer la normalité » et obtient \(p = 0.056\). Il passe finalement à un test unilatéral, puisque son hypothèse « était directionnelle depuis le début » : il obtient \(p = 0.028\) et choisit de publier cette analyse, puisqu’elle est significative.</p>
+  <ul>
+    <li>Cette approche est-elle correcte?</li>
+    <li>Quel problème pose-t-elle?</li>
+  </ul>
+</div>
+
+<h3 id="phacking">Le surajustement procédural (<i lang="en">p-hacking</i>)</h3>
+<ul>
+  <li>Le choix d’une analyse ne devrait <b>jamais</b> être fait en fonction de la valeur <i>p</i> obtenue.</li>
+  <li>Cette pratique, qui consiste à choisir une procédure d’analyse en fonction de la valeur <i>p</i>, se nomme <b>surajustement procédural</b> ou <i lang="en">p-hacking</i>. Il s’agit d’une pratique de recherche douteuse, voire frauduleuse (Simmons et al., 2011).</li>
+  <li>Elle dénature la signification de la valeur <i>p</i> et augmente la probabilité d’une erreur de type I : chaque analyse supplémentaire est une nouvelle chance d’obtenir \(p < 0.05\) par hasard. Gelman et Loken (2013) parlent du « jardin des sentiers qui bifurquent » : même sans essayer consciemment plusieurs analyses, choisir l’analyse après avoir vu les données revient à emprunter un chemin parmi plusieurs possibles.</li>
+  <li>Lorsqu’elle est utilisée systématiquement, cette pratique mène à des domaines entiers de recherche fondés sur des erreurs de type I (faux positifs).</li>
+</ul>
+</div>
+
+<div class="wide" id="d-phack" data-num="5" data-title="Le surajustement procédural gonfle le taux de faux positifs"></div>
+
+<div class="prose">
+<div class="exo">
+  <span class="tag">À explorer</span>
+  <ol>
+    <li>Avec une seule stratégie (le test prévu), quelle proportion des expériences donne \(p < 0.05\)? Pourquoi?
+      <details class="sol"><summary>solution</summary><div><p>Environ 5 % : l’hypothèse nulle est vraie dans toutes les expériences, et la seule analyse prévue respecte le seuil α. La distribution des valeurs <i>p</i> est à peu près uniforme (panneau B).</p></div></details></li>
+    <li>Ajoutez une à une les stratégies de Maxime. Que devient le taux de faux positifs? Et la distribution des valeurs <i>p</i> rapportées?
+      <details class="sol"><summary>solution</summary><div><p>Le taux de faux positifs augmente à chaque stratégie, pour atteindre environ 30 %, soit six fois le taux annoncé de 5 %, lorsque les cinq stratégies sont combinées. Le passage <i>a posteriori</i> au test unilatéral double à lui seul le taux. La distribution des valeurs <i>p</i> rapportées n’est plus uniforme : elle se concentre vers les petites valeurs, et la proportion sous 0.05 dépasse largement α. Une valeur <i>p</i> obtenue ainsi n’a plus la signification qu’on lui prête.</p></div></details></li>
+  </ol>
+</div>
+
+<h3 id="crise">La crise de la reproductibilité et la science ouverte</h3>
+<p>Pendant longtemps, le surajustement procédural a été la norme dans plusieurs disciplines scientifiques, dont la psychologie. Un guide de rédaction largement utilisé conseillait même d’examiner les données « sous tous les angles », d’analyser les sexes séparément, de créer de nouveaux indices composites et d’écarter temporairement les participants « qui ne plaisent pas » (Bem, 2004). Dans les années 2010, plusieurs communautés scientifiques ont pris conscience de l’ampleur de ces pratiques, notamment après la publication d’expériences rapportant des effets de « précognition » (Bem, 2011). Ceci a mené à la remise en question de décennies de recherche : c’est la <b>crise de la reproductibilité</b>, en raison de l’incapacité à reproduire de nombreux résultats obtenus par surajustement procédural. Cette crise a entraîné un changement des pratiques et de la culture scientifique, parfois appelé mouvement pour la <b>science ouverte</b> (Munafò et al., 2017).</p>
+
+<h3 id="preenregistrement">Le préenregistrement des études</h3>
+<ul>
+  <li>Une des solutions proposées par le mouvement pour la science ouverte afin de limiter le surajustement procédural est le <b>préenregistrement</b> des études.</li>
+  <li>Cette pratique consiste à déposer un plan d’analyse détaillé <b>avant</b> de faire l’expérience. Elle augmente la transparence des analyses et la crédibilité des résultats. Les analyses choisies <i>a posteriori</i> peuvent toujours être rapportées, mais comme analyses exploratoires.</li>
+  <li>Depuis 2000, les grands essais cliniques financés par le National Heart, Lung, and Blood Institute aux États-Unis doivent enregistrer leur résultat principal à l’avance. La proportion d’essais rapportant un bénéfice du traitement a alors chuté de façon spectaculaire : 57 % des essais publiés avant 2000 rapportaient un effet bénéfique, contre 8 % après (Kaplan et Irvin, 2015).</li>
+</ul>
+
+<!-- =================================================================== PARTIE 2 -->
+<p class="part">Deuxième partie · Expériences comparatives simples</p>
+<h2 id="ecs" data-toc="9. L’expérience comparative simple"><span class="n">9</span>L’expérience comparative simple</h2>
+<div class="box def">
+  <span class="tag">Définition</span>
+  <p>L’<b>expérience comparative simple</b> est un plan d’expérience qui compare deux conditions auxquelles les unités expérimentales ont été assignées aléatoirement. Elle comporte un seul facteur à deux niveaux.</p>
+</div>
+<figure class="diagram">
+  <svg class="dg" viewBox="0 0 560 170" width="560" role="img" aria-label="Un échantillon aléatoire est tiré de la population, puis ses unités sont assignées aléatoirement à la condition A ou à la condition B">
+    <defs><marker id="ah3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--ink-2)"/></marker></defs>
+    <ellipse cx="80" cy="85" rx="68" ry="62" fill="var(--surface-2)" stroke="var(--axis)"/>
+    <g fill="var(--s1)"><circle cx="50" cy="55" r="6"/><circle cx="92" cy="45" r="6"/><circle cx="70" cy="80" r="6"/><circle cx="110" cy="95" r="6"/><circle cx="45" cy="105" r="6"/><circle cx="85" cy="122" r="6"/><circle cx="120" cy="62" r="6"/></g>
+    <g fill="var(--s2)"><circle cx="72" cy="52" r="6"/><circle cx="40" cy="80" r="6"/><circle cx="98" cy="72" r="6"/><circle cx="62" cy="108" r="6"/><circle cx="108" cy="120" r="6"/><circle cx="130" cy="88" r="6"/></g>
+    <text class="lab" x="80" y="164">Population</text>
+    <path class="arrow" d="M154 85H214" marker-end="url(#ah3)"/><text class="sm" x="184" y="74">échantillon</text><text class="sm" x="184" y="104">aléatoire</text>
+    <ellipse cx="270" cy="85" rx="42" ry="40" fill="var(--surface-2)" stroke="var(--axis)"/>
+    <g fill="var(--s1)"><circle cx="255" cy="70" r="6"/><circle cx="285" cy="95" r="6"/><circle cx="262" cy="104" r="6"/></g>
+    <g fill="var(--s2)"><circle cx="280" cy="66" r="6"/><circle cx="252" cy="88" r="6"/><circle cx="292" cy="78" r="6"/></g>
+    <text class="lab" x="270" y="146">Échantillon</text>
+    <path class="arrow" d="M316 70L400 38" marker-end="url(#ah3)"/><path class="arrow" d="M316 100L400 132" marker-end="url(#ah3)"/>
+    <text class="sm" x="352" y="91">assignation aléatoire</text>
+    <rect x="410" y="12" width="120" height="52" rx="10" fill="var(--surface)" stroke="var(--s3)" stroke-width="2.5"/>
+    <g fill="var(--s1)"><circle cx="440" cy="38" r="6"/></g><g fill="var(--s2)"><circle cx="460" cy="38" r="6"/><circle cx="480" cy="38" r="6"/></g><text class="lab" x="510" y="43">A</text>
+    <rect x="410" y="106" width="120" height="52" rx="10" fill="var(--surface)" stroke="var(--s4)" stroke-width="2.5"/>
+    <g fill="var(--s1)"><circle cx="440" cy="132" r="6"/><circle cx="460" cy="132" r="6"/></g><g fill="var(--s2)"><circle cx="480" cy="132" r="6"/></g><text class="lab" x="510" y="137">B</text>
+  </svg>
+  <figcaption>Les points de deux couleurs représentent des caractéristiques des unités (connues ou non) que l’assignation aléatoire répartit au hasard entre les conditions A et B.</figcaption>
+</figure>
+<p>Ce plan peut être utilisé lorsque la question de recherche vise à contraster deux conditions et que l’assignation aléatoire suffit à éliminer l’influence de la plupart des variables nuisibles. L’expérience comparative simple peut aussi utiliser des mesures répétées (section 13). Elle s’analyse avec le <b>test <i>t</i></b>, un cas particulier du modèle linéaire général (cours 3), ou avec un test non paramétrique.</p>
+
+<h2 id="tind" data-toc="10. Le test t pour échantillons indépendants"><span class="n">10</span>Le test <i>t</i> pour échantillons indépendants</h2>
+<p>Au cours 1, nous avons obtenu la valeur <i>p</i> d’une différence entre deux moyennes à partir de sa distribution d’échantillonnage simulée. Cette distribution d’échantillonnage, exprimée en erreurs standard, correspond à une distribution <i>t</i>. On peut donc utiliser directement cette distribution théorique pour obtenir la valeur <i>p</i> : c’est le test <i>t</i> pour échantillons indépendants.</p>
+<p>La statistique <i>t</i> suit la formule générale :</p>
+<div class="math-block">$$t_{\hat{\beta}} = \frac{\hat{\beta} - \beta_0}{ES(\hat{\beta})}$$</div>
+<dl class="terms">
+  <dt>\(\hat{\beta}\)</dt><dd>L’estimation du paramètre à partir de l’échantillon; ici, la différence observée entre les moyennes, \(\bar{Y}_1 - \bar{Y}_2\).</dd>
+  <dt>\(\beta_0\)</dt><dd>La valeur du paramètre sous l’hypothèse nulle; ici, \(\beta_0 = 0\) (aucune différence).</dd>
+  <dt>\(ES(\hat{\beta})\)</dt><dd>L’erreur standard de l’estimation; ici, l’erreur standard de la différence, \(ES_{\bar{Y}_1-\bar{Y}_2}\).</dd>
+</dl>
+<p>La formule devient donc :</p>
+<div class="math-block">$$t = \frac{\bar{Y}_1 - \bar{Y}_2}{ES_{\bar{Y}_1-\bar{Y}_2}}$$</div>
+<p>L’hypothèse nulle est \(H_0 : \mu_A = \mu_B\), et les hypothèses alternatives possibles sont \(\mu_A \neq \mu_B\) (test bilatéral), \(\mu_A > \mu_B\) ou \(\mu_A < \mu_B\) (tests unilatéraux).</p>
+<p>Deux versions du test <i>t</i> pour échantillons indépendants existent, selon la façon de calculer l’erreur standard de la différence.</p>
+<div class="cols">
+  <div class="box">
+    <h4>Test <i>t</i> de Student <small>(variances égales)</small></h4>
+    <p>Si les variances des deux populations sont égales, on peut les combiner pour obtenir une meilleure estimation :</p>
+    <div class="math-block">$$S_{combiné} = \sqrt{\frac{(n_1-1)S_1^2 + (n_2-1)S_2^2}{n_1+n_2-2}}$$</div>
+    <div class="math-block">$$t_{Student} = \frac{\bar{Y}_1 - \bar{Y}_2}{S_{combiné}\sqrt{\dfrac{1}{n_1} + \dfrac{1}{n_2}}}$$</div>
+    <div class="math-block">$$dl = n_1 + n_2 - 2$$</div>
+  </div>
+  <div class="box">
+    <h4>Test <i>t</i> de Welch <small>(variances inégales)</small></h4>
+    <p>Les variances ne sont pas combinées; chaque groupe contribue séparément à l’erreur standard :</p>
+    <div class="math-block">$$t_{Welch} = \frac{\bar{Y}_1 - \bar{Y}_2}{\sqrt{\dfrac{S_1^2}{n_1} + \dfrac{S_2^2}{n_2}}}$$</div>
+    <p>Les degrés de liberté sont estimés par l’approximation de Welch-Satterthwaite (ils ne sont généralement pas entiers) :</p>
+    <div class="math-block">$$dl = \frac{\left(\dfrac{S_1^2}{n_1} + \dfrac{S_2^2}{n_2}\right)^2}{\dfrac{(S_1^2/n_1)^2}{n_1-1} + \dfrac{(S_2^2/n_2)^2}{n_2-1}}$$</div>
+  </div>
+</div>
+<p>Le test de Student suppose que les variances des deux populations sont égales; des tailles de groupes différentes n’empêchent pas, à elles seules, d’utiliser l’écart-type combiné, mais elles amplifient les conséquences d’une inégalité des variances (section 11). Lorsque les variances sont égales, le test de Student est légèrement plus puissant que le test de Welch, mais la différence est minime (Delacre et al., 2017). Le test de Welch est donc souvent recommandé par défaut : il est plus robuste à l’inégalité des variances et donne des résultats presque identiques à ceux du test de Student lorsque ses conditions sont respectées.</p>
+</div>
+
+<div class="wide" id="d-welch" data-num="6" data-title="Test t de Student et test t de Welch"></div>
+
+<div class="prose">
+<div class="exo">
+  <span class="tag">Exercice</span>
+  <p>Les panneaux A et B montrent la distribution des valeurs <i>p</i> obtenues avec chaque test pour les mêmes 4000 expériences.</p>
+  <ol>
+    <li>Utilisez les paramètres suivants : \(n_1 = 38\), \(n_2 = 22\), un rapport des écarts-types de 1.9 et un effet de 0. Quel test est le plus approprié dans cette situation? Pourquoi?
+      <details class="sol"><summary>solution</summary><div><p>Le test de Welch. L’hypothèse nulle est vraie, et le test de Welch rejette l’hypothèse nulle dans environ 5 % des expériences, conformément au seuil α. Le test de Student la rejette dans environ 9 % des expériences, soit presque deux fois trop souvent. On le voit aussi à la distribution des valeurs <i>p</i> du test de Student, qui n’est pas uniforme sous l’hypothèse nulle. Ici, c’est le plus <em>petit</em> groupe qui a la plus grande variance : l’écart-type combiné, dominé par le grand groupe, sous-estime alors l’erreur standard.</p></div></details></li>
+    <li>Inversez maintenant les tailles des groupes (\(n_1 = 22\), \(n_2 = 38\)) en gardant le même rapport des écarts-types. Que se passe-t-il? Ajoutez ensuite un effet de 0.5.
+      <details class="sol"><summary>solution</summary><div><p>Lorsque c’est le plus <em>grand</em> groupe qui a la plus grande variance, le test de Student devient conservateur : il rejette l’hypothèse nulle dans environ 2 % des expériences seulement lorsqu’elle est vraie. Avec un effet réel, il est alors moins puissant que le test de Welch. Le test de Welch reste près de 5 % dans les deux cas.</p></div></details></li>
+    <li>Lorsque les tailles d’échantillon sont semblables et les variances égales (rapport de 1), les deux tests mènent-ils à des résultats très différents?
+      <details class="sol"><summary>solution</summary><div><p>Non. Les distributions des valeurs <i>p</i> et les proportions de rejets sont pratiquement identiques. Le test de Welch ne coûte presque rien lorsque les variances sont égales.</p></div></details></li>
+  </ol>
+</div>
+
+<h2 id="postulats" data-toc="11. Les postulats du test t"><span class="n">11</span>Les postulats du test <i>t</i> pour échantillons indépendants</h2>
+<p>Le test <i>t</i> est un test paramétrique : sa validité repose sur des postulats concernant la distribution des données dans la population.</p>
+<dl class="terms">
+  <dt>Indépendance des observations</dt><dd>Les observations ne sont pas corrélées entre elles. Ce postulat est respecté grâce à l’assignation aléatoire et à un plan d’expérience approprié (pas de mesures répétées, pas de regroupements non contrôlés).</dd>
+  <dt>Distribution normale</dt><dd>Les données de chaque groupe devraient être distribuées de façon approximativement normale. Avec de grands échantillons, le test <i>t</i> est habituellement robuste aux écarts à la normalité, grâce au théorème central limite (Lumley et al., 2002).</dd>
+  <dt>Égalité des variances (test de Student seulement)</dt><dd>La variance est semblable dans les deux groupes; autrement dit, les deux échantillons proviennent de populations ayant des variances semblables (homoscédasticité). Des tailles d’échantillon inégales aggravent les conséquences de l’hétéroscédasticité, sans la causer. Le test de Welch peut être utilisé lorsque ce postulat n’est pas respecté.</dd>
+</dl>
+<h3 id="consequences">Les conséquences du non-respect des postulats</h3>
+<ul>
+  <li><b>Violation de l’indépendance</b> : invalide les inférences statistiques et peut mener à des conclusions erronées (souvent, un taux d’erreurs de type I bien supérieur à α).</li>
+  <li><b>Violation de la normalité</b> : effet minime avec des échantillons suffisamment grands.</li>
+  <li><b>Violation de l’homoscédasticité</b> (test de Student) : peu d’effet lorsque les groupes sont de même taille. Lorsqu’ils sont de tailles différentes, le test devient <b>libéral</b> (taux d’erreurs de type I gonflé) si le <b>plus petit groupe a la plus grande variance</b>, et <b>conservateur</b> (taux d’erreurs de type I réduit et perte de puissance) si le <b>plus grand groupe a la plus grande variance</b>. Pour cette raison, certains auteurs suggèrent d’utiliser le test de Welch par défaut (Delacre et al., 2017).</li>
+</ul>
+<p>L’effet concret du non-respect des postulats sur les probabilités d’erreur de type I et de type II peut être étudié par simulation.</p>
+</div>
+
+<div class="wide" id="d-postulats" data-num="7" data-title="Effet du non-respect des postulats sur les erreurs de type I et la puissance"></div>
+
+<div class="prose">
+<div class="exo">
+  <span class="tag">Exercice</span>
+  <ol>
+    <li>Si les postulats sont respectés (rapports de 1, asymétrie de 0) et que l’hypothèse nulle est fausse (\(d = 0.5\)), quelle taille d’échantillon faut-il pour obtenir une puissance d’environ 90 %?
+      <details class="sol"><summary>solution</summary><div><p>Environ 85 personnes par groupe (86 exactement, selon le calculateur de la simulation 2).</p></div></details></li>
+    <li>Si les postulats sont respectés et que l’hypothèse nulle est vraie, quelle sera la proportion approximative d’erreurs de type I? À quoi correspond cette proportion?
+      <details class="sol"><summary>solution</summary><div><p>Environ 5 %, quelle que soit la taille d’échantillon : c’est le seuil α.</p></div></details></li>
+    <li>Simulez maintenant des données qui violent les postulats de normalité (asymétrie &gt; 0) ou d’égalité des variances (rapport des écarts-types &gt; 1, avec des groupes de tailles égales ou différentes). Quel est l’effet de ces violations sur l’erreur de type I et sur la puissance? Cet effet est-il le même pour les tests de Student et de Welch?
+      <details class="sol"><summary>solution</summary><div><p><b>Variances inégales</b> : avec des groupes de même taille, les deux tests restent près de 5 %. Avec des groupes de tailles différentes, le test de Student est libéral lorsque le plus petit groupe a la plus grande variance (plus de 10 % d’erreurs de type I avec \(n_2/n_1 = 0.5\) et un rapport des écarts-types de 2) et conservateur dans le cas inverse; le test de Welch reste près de 5 %.</p><p><b>Asymétrie</b> : lorsque les deux populations ont la même forme et la même variance, les deux tests restent près de 5 % ou un peu en dessous (ils deviennent légèrement conservateurs). Lorsque l’asymétrie se combine à des variances inégales, les deux tests peuvent dépasser α avec de petits échantillons, y compris le test de Welch; l’écart diminue lorsque <i>n</i> augmente, comme le prévoit le théorème central limite.</p></div></details></li>
+  </ol>
+</div>
+
+<h2 id="verifier" data-toc="12. Vérifier les postulats"><span class="n">12</span>Vérifier les postulats</h2>
+<p>Des tests formels permettent de tester les postulats de normalité (p. ex. le test de Shapiro-Wilk) et d’égalité des variances (p. ex. le test de Levene). Ces tests examinent l’hypothèse nulle selon laquelle la distribution est normale ou les variances sont égales. Leur utilisation n’est toutefois généralement pas recommandée pour décider du test à utiliser (Delacre et al., 2017; Lumley et al., 2002) :</p>
+<ul>
+  <li>avec de <b>petits échantillons</b>, ils manquent de puissance pour détecter des violations importantes : avec quelques dizaines d’observations, le test de Levene rate souvent un rapport des écarts-types de 2 (Delacre et al., 2017);</li>
+  <li>avec de <b>grands échantillons</b>, ils détectent des écarts triviaux qui n’ont aucun effet pratique sur la validité du test <i>t</i> (Razali et Wah, 2011).</li>
+</ul>
+<p>La vérification visuelle des postulats (histogrammes, figures Q-Q, graphiques des valeurs résiduelles) reste souvent la meilleure approche : elle permet d’évaluer l’<em>ampleur</em> pratique des violations plutôt que leur simple existence statistique.</p>
+
+<h3 id="normalite">Vérification visuelle de la normalité</h3>
+<p>La vérification visuelle de la normalité de la distribution dans chaque groupe s’effectue à partir :</p>
+<ul>
+  <li>d’<b>histogrammes</b> ou de graphiques de densité, pour examiner la symétrie et la forme de la distribution (asymétrie, bimodalité, valeurs aberrantes);</li>
+  <li>de <b>figures quantile-quantile</b> (figures Q-Q), qui comparent les quantiles observés aux quantiles théoriques d’une distribution normale. Une distribution normale produit des points alignés sur la droite de référence; des patrons courbes ou des points très éloignés de la droite indiquent des écarts importants à la normalité.</li>
+</ul>
+</div>
+
+<div class="wide" id="d-normal" data-num="8" data-title="Histogrammes et figures Q-Q de trois distributions"></div>
+
+<div class="prose">
+<div class="exo">
+  <span class="tag">Exercice</span>
+  <ol>
+    <li>Utilisez un petit échantillon (\(n = 5\)), puis passez en mode devinette. Seriez-vous capable de dire quel histogramme ou quelle figure Q-Q provient d’une population normale?
+      <details class="sol"><summary>solution</summary><div><p>Généralement non : avec si peu d’observations, les trois échantillons se ressemblent, et les figures varient beaucoup d’un échantillon à l’autre.</p></div></details></li>
+    <li>Refaites l’exercice avec un grand échantillon (\(n = 500\)).
+      <details class="sol"><summary>solution</summary><div><p>Oui : les figures reflètent bien les distributions sous-jacentes. La distribution log-normale produit une figure Q-Q en forme de courbe convexe (asymétrie positive, longue queue à droite), et la distribution uniforme, une figure en forme de S (queues trop courtes); seule la distribution normale produit des points alignés sur la droite.</p></div></details></li>
+  </ol>
+</div>
+
+<h3 id="variances">Vérification visuelle de l’égalité des variances</h3>
+<p>On peut vérifier visuellement l’égalité des variances à l’aide de figures qui illustrent la dispersion dans chaque échantillon. La distribution des <b>valeurs résiduelles</b> (observation moins moyenne du groupe) permet de comparer les groupes sur une même échelle, centrée à 0. On peut aussi comparer directement le rapport des variances (ou des écarts-types) : lorsque les variances sont parfaitement égales, ce rapport vaut 1.</p>
+</div>
+
+<div class="wide" id="d-var" data-num="9" data-title="Comparer visuellement la dispersion de deux groupes"></div>
+
+<div class="prose">
+<div class="exo">
+  <span class="tag">Exercice</span>
+  <ol>
+    <li>Avec un petit échantillon (\(n = 20\)), augmentez le rapport des écarts-types. À partir de quel rapport pourriez-vous affirmer avec assurance que les variances sont inégales en examinant les valeurs résiduelles (panneau C)? Cliquez plusieurs fois sur « Nouveaux échantillons » pour chaque valeur.
+      <details class="sol"><summary>solution</summary><div><p>Cela dépend de votre perception, mais, à titre indicatif, un rapport d’environ 2 est souvent nécessaire. Avec 20 observations par groupe, le rapport des écarts-types observé varie beaucoup d’un échantillon à l’autre, même lorsque les variances réelles sont égales.</p></div></details></li>
+    <li>Refaites l’exercice avec un plus grand échantillon (\(n = 100\)).
+      <details class="sol"><summary>solution</summary><div><p>Un rapport plus petit, d’environ 1.5, devient détectable. Plus l’échantillon est petit, plus les différences de variance observées peuvent être dues au hasard.</p></div></details></li>
+  </ol>
+</div>
+
+<h3 id="independance">Vérification de l’indépendance des observations</h3>
+<p>L’indépendance des observations n’est pas respectée lorsque les observations sont corrélées entre elles et que la variable qui explique cette corrélation n’est pas prise en compte dans le plan d’expérience ou le modèle statistique. Cela est généralement dû à un problème de plan d’expérience ou d’assignation aléatoire. Par exemple :</p>
+<ul>
+  <li>recruter des élèves dans plusieurs classes;</li>
+  <li>permettre des interactions entre les personnes d’un même groupe;</li>
+  <li>un effet temporel ou spatial dans l’assignation aux groupes;</li>
+  <li>une proximité spatiale ou temporelle entre les unités d’une même condition.</li>
+</ul>
+<p>La vérification de ce postulat se fait principalement en analysant le plan d’expérience et la façon dont les observations ont été échantillonnées et assignées aléatoirement aux conditions.</p>
+
+<h3 id="nonrespect">Que faire lorsque les postulats ne sont pas respectés?</h3>
+<p>Le test <i>t</i> est robuste au non-respect des postulats de normalité et d’égalité des variances avec de grands échantillons. Lors d’une violation importante, toutefois :</p>
+<div class="scroll-x">
+<table class="t">
+  <tr><th>Violation</th><th>Solutions possibles</th></tr>
+  <tr><td>Variances inégales</td><td>Utiliser le test <i>t</i> de Welch; utiliser un test non paramétrique qui ne postule pas l’égalité des variances.</td></tr>
+  <tr><td>Distribution non normale</td><td>Transformer les données pour obtenir une distribution plus normale (logarithme, Box-Cox, racine carrée); utiliser un test non paramétrique qui ne postule pas la normalité des données.</td></tr>
+  <tr><td>Observations non indépendantes</td><td>Revoir le plan d’expérience; utiliser des analyses appropriées (tests pour échantillons appariés, modèles à effets mixtes, corrections pour les grappes).</td></tr>
+</table>
+</div>
+<div class="box warn">
+  <p>La procédure qui sera suivie en cas de non-respect des postulats devrait être choisie <b><i>a priori</i></b>. La choisir après avoir vu quelle option donne le résultat significatif est une forme de surajustement procédural (section 8).</p>
+</div>
+
+<h2 id="tdep" data-toc="13. Le test t pour échantillons dépendants"><span class="n">13</span>Le test <i>t</i> pour échantillons dépendants</h2>
+<p>Selon ses objectifs, l’expérience comparative simple peut mesurer les mêmes personnes dans les deux conditions (mesures répétées), ou utiliser des unités expérimentales naturellement appariées (jumeaux, couples, etc.). On utilise alors le <b>test <i>t</i> pour échantillons dépendants</b> (ou appariés), qui examine si la moyenne des différences entre les paires est significativement différente de zéro.</p>
+<p>Les plans à mesures répétées sont généralement plus puissants, puisqu’ils contrôlent la variabilité interindividuelle : chaque personne sert de son propre contrôle.</p>
+<p>Puisque les observations \(Y_{i1}\) et \(Y_{i2}\) de chaque personne <i>i</i> sont appariées, on peut calculer leur différence, \(d_i = Y_{i2} - Y_{i1}\). La statistique d’intérêt est la moyenne des différences :</p>
+<div class="math-block">$$\bar{d} = \frac{\sum_{i=1}^{n} (Y_{i2} - Y_{i1})}{n} \qquad\qquad S_d = \sqrt{\frac{\sum (d_i - \bar{d})^2}{n-1}}$$</div>
+<p>L’erreur standard est celle de la distribution d’échantillonnage d’une moyenne, \(ES_{\bar{d}} = S_d/\sqrt{n}\). En appliquant la formule générale, avec \(\beta_0 = 0\) :</p>
+<div class="math-block">$$t_{dép} = \frac{\bar{d}}{S_d/\sqrt{n}} \qquad\qquad dl = n - 1$$</div>
+<p>Puisque le calcul de l’erreur standard n’implique l’estimation que d’une seule moyenne (celle des différences), on ne perd qu’un seul degré de liberté. Il s’agit en fait du test <i>t</i> pour un seul échantillon, appliqué aux différences. L’hypothèse nulle est \(H_0 : \mu_{diff} = 0\); les hypothèses alternatives possibles sont \(\mu_{diff} \neq 0\), \(\mu_{diff} > 0\) ou \(\mu_{diff} < 0\).</p>
+<p>Les postulats du test <i>t</i> pour échantillons dépendants sont :</p>
+<ul>
+  <li><b>l’indépendance des paires</b> : les paires ne sont pas corrélées entre elles (les deux mesures d’une même paire, elles, le sont généralement);</li>
+  <li><b>la normalité des différences</b> : la distribution des différences \(Y_{i2} - Y_{i1}\) est approximativement normale.</li>
+</ul>
+</div>
+
+<div class="wide" id="d-paired" data-num="10" data-title="Test t pour échantillons dépendants"></div>
+
+<div class="prose">
+<div class="exo">
+  <span class="tag">Exercice</span>
+  <ol>
+    <li>Pourquoi, selon vous, le postulat d’égalité des variances entre les conditions n’est-il pas nécessaire pour le test <i>t</i> pour échantillons dépendants?
+      <details class="sol"><summary>solution</summary><div><p>Parce que l’analyse porte sur une seule variable, la différence entre les conditions. Il n’y a qu’une seule variance à estimer, celle des différences; une différence de variance entre les conditions n’a donc pas d’influence sur la validité du test.</p></div></details></li>
+    <li>Faites varier l’écart-type des différences entre les conditions (σ<sub>diff</sub>). Quel est l’effet de cette variation sur la différence moyenne observée, sur la valeur <i>t</i> et sur la décision?
+      <details class="sol"><summary>solution</summary><div><p>La différence moyenne observée reste centrée sur l’effet réel : σ<sub>diff</sub> ne change pas l’effet en moyenne. Par contre, les différences individuelles sont plus dispersées (plus d’erreur expérimentale), \(S_d\) augmente, la valeur <i>t</i> diminue et l’hypothèse nulle est rejetée moins souvent : la puissance diminue.</p></div></details></li>
+    <li>Avec un σ<sub>diff</sub> faible (p. ex. 0.3) et un effet de 0.3, comparez la valeur <i>p</i> du test pour échantillons dépendants à celle d’un test pour échantillons indépendants appliqué aux mêmes données. Que remarquez-vous?
+      <details class="sol"><summary>solution</summary><div><p>Le test pour échantillons dépendants donne généralement une valeur <i>p</i> beaucoup plus petite. Les deux mesures d’une même personne sont fortement corrélées, et le test apparié retire la variabilité entre les personnes de l’erreur. Le test indépendant serait de toute façon inapproprié ici, puisque les observations des deux conditions ne sont pas indépendantes.</p></div></details></li>
+  </ol>
+</div>
+
+<!-- =================================================================== ATELIER -->
+<p class="part">Troisième partie · Atelier pratique</p>
+<h2 id="atelier" data-toc="14. Atelier SPSS"><span class="n">14</span>Atelier SPSS : la « posture de pouvoir »</h2>
+<h3 id="article">L’article</h3>
+<p>Ranehill, E., Dreber, A., Johannesson, M., Leiberg, S., Sul, S. et Weber, R. A. (2015). Assessing the robustness of power posing: No effect on hormones and risk tolerance in a large sample of men and women. <i>Psychological Science, 26</i>(5), 653-656. <a href="https://doi.org/10.1177/0956797614553946">https://doi.org/10.1177/0956797614553946</a></p>
+<ul>
+  <li>Des études antérieures suggéraient que l’adoption d’une posture de forte « puissance » (debout, jambes écartées, mains sur les hanches, par exemple) augmente le sentiment de puissance, la prise de risque et la testostérone, et diminue le stress (cortisol), par rapport à une posture de faible puissance (Carney et al., 2010, avec 42 personnes, soit 21 par groupe).</li>
+  <li>L’étude de Ranehill et ses collègues vise à répliquer ces résultats dans un plus grand échantillon.</li>
+  <li>Il s’agit d’une expérience comparative simple : les personnes sont assignées aléatoirement à un groupe « posture de forte puissance » ou à un groupe « posture de faible puissance ».</li>
+  <li>Plusieurs variables dépendantes sont analysées séparément.</li>
+</ul>
+<p><b>Données</b> : les données ouvertes de l’article sont fournies dans le fichier <code>data_Ranehill_et_al_2014.dta</code> (format Stata). Pour les importer dans SPSS : <i>Fichier → Ouvrir → Données</i>, puis choisissez le type de fichier Stata (*.dta).</p>
+
+<h3 id="atelier1">Exercice 1 : description du plan</h3>
+<div class="exo">
+  <span class="tag">Exercice · discussion</span>
+  <ol>
+    <li>Quelle est la variable indépendante, et quels sont ses niveaux?</li>
+    <li>Quelles sont les variables dépendantes?</li>
+    <li>Comment les unités expérimentales ont-elles été assignées aux conditions?</li>
+    <li>S’agit-il d’une expérience?</li>
+  </ol>
+</div>
+
+<h3 id="atelier2">Exercice 2 : réplication des résultats</h3>
+<p>La posture assignée est codée dans la variable <code>hp_condition</code>. Quatre tests <i>t</i> pour échantillons indépendants ont été effectués sur les variables suivantes :</p>
+<div class="scroll-x">
+<table class="t">
+  <tr><th>Variable dépendante</th><th>Nom de la variable</th></tr>
+  <tr><td>Sentiment de puissance</td><td><code>powerful</code></td></tr>
+  <tr><td>Prise de risque</td><td><code>num_risky_gain_pc</code></td></tr>
+  <tr><td>Changement de testostérone</td><td><code>testosterone_diff</code></td></tr>
+  <tr><td>Changement de cortisol</td><td><code>cortisol_diff</code></td></tr>
+</table>
+</div>
+<p>Pour <b>deux</b> de ces variables, au choix :</p>
+<ol type="A">
+  <li><b>Vérifiez visuellement les postulats du test.</b> <i>Analyse → Statistiques descriptives → Explorer</i>. Placez la variable dépendante dans la liste des variables dépendantes et <code>hp_condition</code> dans la liste des facteurs. Sous <i>Diagrammes</i>, cochez <i>Histogramme</i> et <i>Diagrammes de répartition gaussiens avec tests</i>. Examinez, pour chaque groupe, l’histogramme et la figure Q-Q (diagramme gaussien), ainsi que les boîtes à moustaches côte à côte pour comparer la dispersion. Comparez aussi les écarts-types des deux groupes dans le tableau des descriptives.</li>
+  <li><b>Répliquez les résultats rapportés dans le texte</b> (section <i>Results</i>, paragraphes 1 et 2). <i>Analyse → Comparer les moyennes → Test T pour échantillons indépendants</i>. Placez la variable dépendante dans <i>Variables à tester</i> et <code>hp_condition</code> comme <i>Variable de regroupement</i>; cliquez sur <i>Définir les groupes</i> pour indiquer les codes des deux conditions. Cochez l’estimation des tailles d’effet si votre version le propose. Dans la sortie :
+    <ul>
+      <li>le tableau <i>Statistiques de groupe</i> donne le <i>n</i>, la moyenne et l’écart-type de chaque groupe;</li>
+      <li>le tableau <i>Test des échantillons indépendants</i> comporte deux lignes : <i>Hypothèse de variances égales</i> (test de Student) et <i>Hypothèse de variances inégales</i> (test de Welch, avec des degrés de liberté non entiers). Pour chaque ligne, on y lit <i>t</i>, les degrés de liberté, la valeur <i>p</i> (signification bilatérale), la différence moyenne et son intervalle de confiance à 95 %. Le test de Levene sur l’égalité des variances y est aussi présenté; comme nous l’avons vu, il ne devrait pas servir à choisir la ligne à rapporter;</li>
+      <li>le tableau des tailles d’effet (SPSS 27 et plus) donne le <i>d</i> de Cohen.</li>
+    </ul>
+    Tous les chiffres rapportés dans le texte de l’article devraient se retrouver dans votre sortie, y compris les intervalles de confiance. Notez la façon dont les résultats sont rapportés dans le texte et identifiez quelle version du test les auteurs ont utilisée.</li>
+  <li><b>Produisez des figures semblables à la figure 1 de l’article</b> pour chacune des variables. <i>Graphiques → Générateur de diagrammes</i>, par exemple un diagramme en bâtons des moyennes avec barres d’erreur. Prenez soin de bien identifier les axes (variable, unités) et d’indiquer ce que représentent les barres d’erreur.</li>
+</ol>
+
+<h3 id="atelier3">Exercice 3 : puissance statistique</h3>
+<ol>
+  <li>À partir de la taille d’échantillon de chacun des groupes (<i>Analyse → Statistiques descriptives → Explorer</i>), établissez la puissance de ce plan pour détecter une taille d’effet de \(d = 0.8\), de \(d = 0.5\) et de \(d = 0.2\) (<i>Analyse → Analyse de puissance → Moyennes → Test T pour échantillons indépendants</i>). <b>Note</b> : SPSS demande la différence entre les moyennes et les écarts-types plutôt que la taille d’effet. Pour obtenir une taille d’effet <i>d</i>, fixez les écarts-types à 1 et utilisez une différence de moyennes égale à <i>d</i>. Vous pouvez vérifier vos résultats avec la simulation 2 (avec des groupes de même taille, en utilisant la taille moyenne des groupes).</li>
+  <li>Comparez cette puissance à celle de l’étude originale de Carney et ses collègues (2010), qui comptait 21 personnes par groupe.</li>
+  <li>Considérant la taille d’effet et la différence de moyennes brute observées pour l’effet de la posture sur le sentiment de puissance auto-rapporté (<code>powerful</code>; <i>Results</i>, paragraphe 1), estimez-vous que cette intervention a un effet important sur cette variable?</li>
+</ol>
+
+<hr>
+<h2 id="references" data-toc="Références" style="margin-top:0">Références</h2>
+<p class="small">Bem, D. J. (2004). Writing the empirical journal article. Dans J. M. Darley, M. P. Zanna et H. L. Roediger III (dir.), <i>The compleat academic: A career guide</i> (2<sup>e</sup> éd., p. 185-219). American Psychological Association.</p>
+<p class="small">Bem, D. J. (2011). Feeling the future: Experimental evidence for anomalous retroactive influences on cognition and affect. <i>Journal of Personality and Social Psychology, 100</i>(3), 407-425.</p>
+<p class="small">Beninato, M. et Portney, L. G. (2011). Applying concepts of responsiveness to patient management in neurologic physical therapy. <i>Journal of Neurologic Physical Therapy, 35</i>(2), 75-81.</p>
+<p class="small">Button, K. S., Ioannidis, J. P. A., Mokrysz, C., Nosek, B. A., Flint, J., Robinson, E. S. J. et Munafò, M. R. (2013). Power failure: Why small sample size undermines the reliability of neuroscience. <i>Nature Reviews Neuroscience, 14</i>(5), 365-376.</p>
+<p class="small">Carney, D. R., Cuddy, A. J. C. et Yap, A. J. (2010). Power posing: Brief nonverbal displays affect neuroendocrine levels and risk tolerance. <i>Psychological Science, 21</i>(10), 1363-1368.</p>
+<p class="small">Chambers, C. D. (2013). Registered reports: A new publishing initiative at Cortex. <i>Cortex, 49</i>(3), 609-610.</p>
+<p class="small">Cohen, J. (1962). The statistical power of abnormal-social psychological research: A review. <i>Journal of Abnormal and Social Psychology, 65</i>(3), 145-153.</p>
+<p class="small">Delacre, M., Lakens, D. et Leys, C. (2017). Why psychologists should by default use Welch’s <i>t</i>-test instead of Student’s <i>t</i>-test. <i>International Review of Social Psychology, 30</i>(1), 92-101.</p>
+<p class="small">Gelman, A. et Carlin, J. (2014). Beyond power calculations: Assessing type S (sign) and type M (magnitude) errors. <i>Perspectives on Psychological Science, 9</i>(6), 641-651.</p>
+<p class="small">Gelman, A. et Loken, E. (2013). <i>The garden of forking paths: Why multiple comparisons can be a problem, even when there is no “fishing expedition” or “p-hacking” and the research hypothesis was posited ahead of time</i> [manuscrit]. Department of Statistics, Columbia University.</p>
+<p class="small">Jayadevappa, R., Cook, R. et Chhatre, S. (2017). Minimal important difference to infer changes in health-related quality of life — a systematic review. <i>Journal of Clinical Epidemiology, 89</i>, 188-198.</p>
+<p class="small">Kaplan, R. M. et Irvin, V. L. (2015). Likelihood of null effects of large NHLBI clinical trials has increased over time. <i>PLoS ONE, 10</i>(8), e0132382.</p>
+<p class="small">Lakens, D. (2013). Calculating and reporting effect sizes to facilitate cumulative science: A practical primer for <i>t</i>-tests and ANOVAs. <i>Frontiers in Psychology, 4</i>, 863.</p>
+<p class="small">Lakens, D. (2022). Sample size justification. <i>Collabra: Psychology, 8</i>(1), 33267.</p>
+<p class="small">Lakens, D., Adolfi, F. G., Albers, C. J., Anvari, F., Apps, M. A. J., Argamon, S. E., … Zwaan, R. A. (2018). Justify your alpha. <i>Nature Human Behaviour, 2</i>(3), 168-171.</p>
+<p class="small">Lakens, D. et Caldwell, A. R. (2021). Simulation-based power analysis for factorial analysis of variance designs. <i>Advances in Methods and Practices in Psychological Science, 4</i>(1), 2515245920951503.</p>
+<p class="small">Lawson, J. (2014). <i>Design and analysis of experiments with R</i>. CRC Press.</p>
+<p class="small">Lumley, T., Diehr, P., Emerson, S. et Chen, L. (2002). The importance of the normality assumption in large public health data sets. <i>Annual Review of Public Health, 23</i>, 151-169.</p>
+<p class="small">Maxwell, S. E. (2004). The persistence of underpowered studies in psychological research: Causes, consequences, and remedies. <i>Psychological Methods, 9</i>(2), 147-163.</p>
+<p class="small">Munafò, M. R., Nosek, B. A., Bishop, D. V. M., Button, K. S., Chambers, C. D., Percie du Sert, N., … Ioannidis, J. P. A. (2017). A manifesto for reproducible science. <i>Nature Human Behaviour, 1</i>(1), 0021.</p>
+<p class="small">Olsen, M. F., Bjerre, E., Hansen, M. D., Tendal, B., Hilden, J. et Hróbjartsson, A. (2018). Minimum clinically important differences in chronic pain vary considerably by baseline pain and methodological factors: Systematic review of empirical studies. <i>Journal of Clinical Epidemiology, 101</i>, 87-106.</p>
+<p class="small">Orben, A. et Przybylski, A. K. (2019). The association between adolescent well-being and digital technology use. <i>Nature Human Behaviour, 3</i>(2), 173-182.</p>
+<p class="small">Pennsylvania State University. (s. d.). <i>Lesson 8: Randomization</i>. STAT 509: Design and analysis of clinical trials. <a href="https://online.stat.psu.edu/stat509/lesson/8">https://online.stat.psu.edu/stat509/lesson/8</a></p>
+<p class="small">Ranehill, E., Dreber, A., Johannesson, M., Leiberg, S., Sul, S. et Weber, R. A. (2015). Assessing the robustness of power posing: No effect on hormones and risk tolerance in a large sample of men and women. <i>Psychological Science, 26</i>(5), 653-656.</p>
+<p class="small">Razali, N. M. et Wah, Y. B. (2011). Power comparisons of Shapiro-Wilk, Kolmogorov-Smirnov, Lilliefors and Anderson-Darling tests. <i>Journal of Statistical Modeling and Analytics, 2</i>(1), 21-33.</p>
+<p class="small">Simmons, J. P., Nelson, L. D. et Simonsohn, U. (2011). False-positive psychology: Undisclosed flexibility in data collection and analysis allows presenting anything as significant. <i>Psychological Science, 22</i>(11), 1359-1366.</p>
+<p class="small">Szucs, D. et Ioannidis, J. P. A. (2017). Empirical assessment of published effect sizes and power in the recent cognitive neuroscience and psychology literature. <i>PLoS Biology, 15</i>(3), e2000797.</p>
+<p class="small">Twenge, J. M., Martin, G. N. et Campbell, W. K. (2018). Decreases in psychological well-being among American adolescents after 2012 and links to screen time during the rise of smartphone technology. <i>Emotion, 18</i>(6), 765-780.</p>
+
+<nav class="pager" aria-label="Navigation entre les cours"></nav>
+<footer class="site">Michel-Pierre Coll, École de psychologie, Université Laval. Projet soutenu par le Programme d’appui à l’innovation pédagogique de l’Université Laval.</footer>
+</div>
+</main>
+<aside class="toc" aria-label="Sur cette page"></aside>
+</div>
+
+<script src="../assets/vendor/katex/katex.min.js"></script>
+<script src="../assets/vendor/katex/auto-render.min.js"></script>
+<script src="../assets/js/site.js"></script>
+<script src="../assets/js/stats.js"></script>
+<script src="../assets/js/plot.js"></script>
+<script src="../assets/js/cours02.js"></script>
+</body>
+</html>

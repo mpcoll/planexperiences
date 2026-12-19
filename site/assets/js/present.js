@@ -94,13 +94,15 @@
     const inner = el.querySelector('.slide-inner');
     if (el.classList.contains('slide-solo')) { // simulations : mise à l'échelle globale
       let z = 1; inner.style.zoom = 1;
-      for (let k = 0; k < 4 && el.scrollHeight > el.clientHeight + 1 && z > 0.62; k++) {
-        z = Math.max(0.62, z * (el.clientHeight - 6) / el.scrollHeight); inner.style.zoom = z.toFixed(3);
+      for (let k = 0; k < 8 && el.scrollHeight > el.clientHeight + 1 && z > 0.5; k++) {
+        z = Math.max(0.5, z * (el.clientHeight - 6) / el.scrollHeight); inner.style.zoom = z.toFixed(3);
       }
+      // Trop grand pour tenir lisiblement : on garde une taille lisible et la diapositive défile
+      if (z < 0.6 && el.scrollHeight > el.clientHeight + 1) inner.style.zoom = 0.7;
       return;
     }
     let f = 1; inner.style.setProperty('--fs', f);
-    while (el.scrollHeight > el.clientHeight + 2 && f > 0.72) { f -= 0.04; inner.style.setProperty('--fs', f.toFixed(2)); }
+    while (el.scrollHeight > el.clientHeight + 2 && f > 0.62) { f -= 0.04; inner.style.setProperty('--fs', f.toFixed(2)); }
   }
 
   function go(i) {
@@ -116,7 +118,19 @@
     // Les graphiques se redessinent à la largeur de la diapositive
     window.dispatchEvent(new Event('resize'));
     setTimeout(() => fit(s.el), 350);
+    // Les simulations se dessinent parfois après coup : on réajuste si le contenu déborde
+    setTimeout(() => { if (cur === i && s.el.scrollHeight > s.el.clientHeight + 2) fit(s.el); }, 900);
+    if (window.ResizeObserver) {
+      if (ro) ro.disconnect();
+      let t; ro = new ResizeObserver(() => { clearTimeout(t); t = setTimeout(() => {
+        const inn = s.el.querySelector('.slide-inner');
+        const atFloor = (+inn.style.zoom || 1) <= 0.7 || (+inn.style.getPropertyValue('--fs') || 1) <= 0.62;
+        if (cur === i && !atFloor && s.el.scrollHeight > s.el.clientHeight + 2) fit(s.el);
+      }, 120); });
+      ro.observe(s.el.querySelector('.slide-inner'));
+    }
   }
+  let ro = null;
 
   function onHash() { const m = /^#diapo-(\d+)$/.exec(location.hash); if (m && +m[1] - 1 !== cur) go(+m[1] - 1); }
 
@@ -154,6 +168,7 @@
 
   function exit() {
     if (!deck) return;
+    if (ro) { ro.disconnect(); ro = null; }
     let anchor = null;
     for (let k = cur; k >= 0 && !anchor; k--) { const hs = slides[k].el.querySelectorAll('h2[id], h3[id]'); if (hs.length) anchor = hs[hs.length - 1]; }
     if (document.fullscreenElement) document.exitFullscreen();

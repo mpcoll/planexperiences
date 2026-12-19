@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="fr" data-root="..">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cours 5 · Plans complètement aléatoires II · PSY-7000</title>
+<meta name="description" content="Cours 5 de PSY-7000 : au-delà du test F, contrastes et orthogonalité, analyses confirmatoires et exploratoires, contrôle de l’erreur de type I (Bonferroni, Šidák, Tukey) et analyse de tendance, avec simulations interactives.">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/site.css">
+<script>try{var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<style>
+  .presets { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 14px 20px 0; font-size: 14px; color: var(--ink-2); }
+  .presets button { border: 1px solid var(--axis); background: var(--surface); color: var(--ink); border-radius: 99px; padding: 3px 12px; font: inherit; font-size: 13.5px; cursor: pointer; }
+  .presets button:hover { border-color: var(--accent); color: var(--accent); }
+  .ortho-in { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px 20px; padding: 16px 20px 0; }
+  .ortho-in label { display: grid; gap: 4px; font-size: 14px; color: var(--ink-2); }
+  .ortho-in input { font: inherit; font-variant-numeric: tabular-nums; padding: 6px 10px; border: 1px solid var(--axis); border-radius: 8px; background: var(--surface); color: var(--ink); width: 100%; }
+  .ortho-in p { grid-column: 1 / -1; margin: 0; }
+  table.trend-t { font-size: 14px; margin: 6px 0 12px; font-variant-numeric: tabular-nums; }
+  table.trend-t th, table.trend-t td { padding: 7px 10px; white-space: nowrap; }
+  table.trend-t tr.on td { background: var(--accent-wash); font-weight: 650; }
+  table.t.ctr td, table.t.ctr th { text-align: center; }
+  table.t.ctr td:first-child, table.t.ctr th:first-child { text-align: left; }
+  .nest { border: 2px solid var(--s3); border-radius: 12px; padding: 12px 14px; margin: 24px 0; background: var(--surface); }
+  .nest > .hd, .fam > .hd { font-size: 14.5px; font-weight: 650; margin-bottom: 8px; }
+  .nest .fams { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+  .fam { border: 2px solid var(--s1); border-radius: 10px; padding: 10px 12px; }
+  .ctst { border: 2px solid var(--s2); border-radius: 8px; padding: 2px 10px; margin: 6px 0; text-align: center; background: var(--surface-2); }
+  #d-tendance .seg { flex-wrap: wrap; }
+  .gh { position: relative; display: inline-block; }
+  .gh::after { content: "^"; position: absolute; left: 0.14em; top: -0.55em; font-size: 0.85em; font-weight: 400; }
+  .nest .ft { font-size: 13.5px; color: var(--ink-2); margin: 8px 0 0; }
+</style>
+</head>
+<body data-lesson="5">
+<div class="layout">
+<nav class="sidebar" aria-label="Cours"></nav>
+<main>
+<div class="prose">
+
+<p class="eyebrow">Cours 5</p>
+<h1>Plans complètement aléatoires II</h1>
+<p class="lede">Le test F nous dit qu’au moins une moyenne diffère des autres, mais pas laquelle. Comment tester des hypothèses précises sur les moyennes, et comment le faire sans multiplier les erreurs de type I?</p>
+
+<blockquote class="quote">
+  Il n’existe en ce monde aucune qualité qui ne soit ce qu’elle est que par contraste. Rien n’existe par soi-même.
+  <footer>Herman Melville</footer>
+</blockquote>
+<blockquote class="quote">
+  Torturez les données, et elles avoueront n’importe quoi.
+  <footer>Ronald Coase</footer>
+</blockquote>
+
+<div class="box key">
+  <span class="tag">Objectifs</span>
+  <ul>
+    <li>Être capable d’utiliser des contrastes pour tester différentes hypothèses nulles et comprendre le principe d’orthogonalité.</li>
+    <li>Comprendre la différence entre les analyses exploratoires et confirmatoires et leurs implications pour le choix des tests et le contrôle de l’erreur de type I.</li>
+    <li>Pouvoir choisir et utiliser différentes procédures pour contrôler l’erreur de type I lors de comparaisons <i>a posteriori</i>.</li>
+    <li>Comprendre l’analyse de tendance et son application à l’aide de contrastes polynomiaux.</li>
+  </ul>
+</div>
+
+<details class="box">
+  <summary><b>Concepts clés de ce cours</b></summary>
+  <ul class="chips" style="margin-top:12px">
+    <li>Contrastes</li><li>Coefficients de contraste</li><li>Comparaison pairée et non pairée</li><li>Contrastes orthogonaux</li><li>Analyses exploratoires</li><li>Contrastes <i>a posteriori</i> (<i>post hoc</i>)</li><li>Analyses confirmatoires</li><li>Contrastes <i>a priori</i> (planifiés)</li><li><i>HARKing</i> (théorisation <i>post hoc</i>)</li><li>Erreur de type I au niveau de l’expérience, de la famille et du contraste</li><li>Lien entre la MCR et l’écart-type combiné</li><li>Correction de Bonferroni</li><li>Correction de Šidák</li><li>Procédure de Tukey</li><li>Distribution de l’étendue studentisée</li><li>Facteurs qualitatifs et quantitatifs</li><li>Analyse de tendance</li><li>Régression polynomiale</li><li>Relation linéaire et non linéaire</li><li>Contrastes polynomiaux orthogonaux</li><li>Tendances linéaire, quadratique et cubique</li><li>Inférence pour l’analyse de tendance</li>
+  </ul>
+</details>
+
+<p class="small">Évaluation formative en début de séance (10 minutes) : <a href="https://forms.gle/pd2D6cZyM11KTRnY8" target="_blank" rel="noopener">questionnaire en ligne</a>.</p>
+
+<!-- =================================================================== 1 -->
+<h2 id="anova" data-toc="1. Révision : l’ANOVA"><span class="n">1</span>Révision : l’analyse de la variance</h2>
+<p>Au cours précédent, nous avons vu que l’analyse de la variance décompose la variation totale des observations (\(SCT\)) en une partie expliquée par le facteur, la somme des carrés du modèle (\(SCM\)), et une partie non expliquée, la somme des carrés des résidus (\(SCR\)) :</p>
+<div class="math-block">$$SCT = \sum_{j=1}^{k}\sum_{i=1}^{n_j}(Y_{ij}-\bar{Y})^2 \qquad SCM = \sum_{j=1}^{k} n_j(\bar{Y}_j-\bar{Y})^2 \qquad SCR = \sum_{j=1}^{k}\sum_{i=1}^{n_j}(Y_{ij}-\bar{Y}_j)^2$$</div>
+<p>En divisant chaque somme des carrés par ses degrés de liberté, on obtient les moyennes des carrés, dont le rapport suit une distribution <i>F</i> lorsque l’hypothèse nulle est vraie :</p>
+<div class="math-block">$$MCM = \frac{SCM}{k-1} \qquad MCR = \frac{SCR}{N-k} \qquad F = \frac{MCM}{MCR} \sim F(k-1,\, N-k) \text{ sous } H_0$$</div>
+<p>Par exemple, avec quatre groupes de 20 unités, on pourrait obtenir \(SCT = 1463.38\), \(SCM = 109.86\) et \(SCR = 1353.52\), d’où \(MCM = 109.86/3 = 36.62\), \(MCR = 1353.52/76 = 17.81\) et \(F(3, 76) = 36.62/17.81 = 2.06\), \(p = 0.113\).</p>
+</div>
+
+<div class="wide" id="d-anova" data-num="1" data-title="Décomposition de la variance et test F"></div>
+
+<div class="prose">
+<div class="exo">
+  <span class="tag">À explorer</span>
+  <ol>
+    <li>Fixez l’effet à 0 et refaites l’expérience plusieurs fois. Quelles valeurs de <i>F</i> obtenez-vous le plus souvent?
+      <details class="sol"><summary>solution</summary><div><p>Des valeurs autour de 1 : sans effet, la MCM et la MCR estiment toutes deux la variance de l’erreur, σ². Le <i>F</i> observé dépasse la valeur critique dans environ 5 % des expériences seulement (erreurs de type I).</p></div></details></li>
+    <li>Avec un effet de 1.5, augmentez σ. Qu’arrive-t-il à la SCR, à la MCR et à <i>F</i>?
+      <details class="sol"><summary>solution</summary><div><p>La variation à l’intérieur des groupes augmente : la SCR et la MCR augmentent, et <i>F</i> diminue. Le même écart entre les moyennes devient plus difficile à distinguer du bruit.</p></div></details></li>
+    <li>Toujours avec un effet de 1.5, augmentez <i>n</i>. Pourquoi <i>F</i> augmente-t-il?
+      <details class="sol"><summary>solution</summary><div><p>La SCM est pondérée par <i>n</i> (\(n_j(\bar{Y}_j-\bar{Y})^2\)) : à écart égal entre les moyennes, elle croît avec la taille des groupes, alors que la MCR reste, en moyenne, proche de σ². Les degrés de liberté du dénominateur augmentent aussi, ce qui abaisse légèrement la valeur critique.</p></div></details></li>
+  </ol>
+</div>
+
+<h3 id="audela">Au-delà du test F</h3>
+<p>Pour un plan à quatre niveaux, le test <i>F</i> omnibus confronte deux hypothèses :</p>
+<div class="math-block">$$H_0 : \mu_1 = \mu_2 = \mu_3 = \mu_4 \qquad\qquad H_1 : \text{au moins une des moyennes des populations est différente}$$</div>
+<ul>
+  <li>Un test <i>F</i> significatif permet de rejeter l’hypothèse nulle globale selon laquelle toutes les moyennes des populations sont égales.</li>
+  <li>La manipulation a donc mené à un effet qu’il serait peu probable d’observer si l’hypothèse nulle était vraie.</li>
+  <li>Toutefois, le test <i>F</i> ne dit pas <b>quelles</b> moyennes diffèrent entre elles.</li>
+  <li>Pour tester des différences entre des moyennes particulières, ou entre des groupes de moyennes, on utilise des <span class="k k-blue">contrastes</span>.</li>
+</ul>
+
+<!-- =================================================================== 2 -->
+<h2 id="contrastes" data-toc="2. Les contrastes"><span class="n">2</span>Les contrastes</h2>
+
+<div class="exo">
+  <span class="tag">Exercice · discussion</span>
+  <p>Une expérience compare quatre traitements de l’anxiété sur la diminution des symptômes anxieux : la psychothérapie cognitive-comportementale (TCC), la psychothérapie humaniste (THU), un traitement pharmacologique (PHARMA) et une liste d’attente (ATT). Les moyennes des populations sont \(\mu_{tcc}, \mu_{thu}, \mu_{pharma}, \mu_{att}\). Comment pourrait-on tester les hypothèses suivantes? Revenez à cet exercice après avoir lu la définition des contrastes : quels coefficients utiliseriez-vous?</p>
+  <ol>
+    <li>La thérapie cognitive-comportementale est plus efficace que tous les autres traitements.</li>
+    <li>Les psychothérapies sont plus efficaces que l’approche pharmacologique.</li>
+    <li>Chaque traitement actif (TCC, THU, PHARMA) est plus efficace que la condition contrôle (ATT).</li>
+    <li>Les traitements actifs (TCC, THU, PHARMA), pris ensemble, sont plus efficaces que la condition contrôle (ATT).</li>
+  </ol>
+</div>
+
+<h3 id="definition">Définition</h3>
+<ul>
+  <li>Les contrastes permettent de tester différentes hypothèses nulles portant sur des différences entre les moyennes.</li>
+  <li>Un contraste teste toujours une différence entre <b>deux</b> quantités, qui peuvent elles-mêmes être des combinaisons de moyennes.</li>
+  <li>Un contraste γ est une <b>combinaison linéaire</b> des \(k\) moyennes d’un plan, pondérées par des coefficients \(c_j\) connus. On l’estime en appliquant les mêmes coefficients aux moyennes observées :</li>
+</ul>
+<div class="math-block">$$\gamma = \sum_{j=1}^{k} c_j\mu_j \qquad\qquad \hat{\gamma} = \sum_{j=1}^{k} c_j\bar{Y}_j$$</div>
+<p>Deux exemples pour un plan à quatre niveaux (\(\mu_1, \mu_2, \mu_3, \mu_4\)) :</p>
+<div class="cols">
+  <div class="box">
+    <h4>Comparer \(\mu_1\) et \(\mu_2\)</h4>
+    <p>\(H_0 : \mu_1 - \mu_2 = 0 \qquad H_1 : \mu_1 - \mu_2 \neq 0\)</p>
+    <div class="math-block">$$\begin{aligned}\gamma &= (1)\mu_1 + (-1)\mu_2 + (0)\mu_3 + (0)\mu_4\\ &= (1, -1, 0, 0)\cdot(\mu_1, \mu_2, \mu_3, \mu_4)\end{aligned}$$</div>
+  </div>
+  <div class="box">
+    <h4>Comparer \(\mu_1\) à la moyenne de \(\mu_2\) et \(\mu_3\)</h4>
+    <p>\(H_0 : \mu_1 - \tfrac{1}{2}(\mu_2 + \mu_3) = 0 \qquad H_1 : \mu_1 - \tfrac{1}{2}(\mu_2 + \mu_3) \neq 0\)</p>
+    <div class="math-block">$$\begin{aligned}\gamma &= (1)\mu_1 + (-0.5)\mu_2 + (-0.5)\mu_3 + (0)\mu_4\\ &= (1, -0.5, -0.5, 0)\cdot(\mu_1, \mu_2, \mu_3, \mu_4)\end{aligned}$$</div>
+  </div>
+</div>
+
+<h3 id="conditions">Conditions et conventions</h3>
+<p>Les coefficients \(c_j\) d’un contraste <b>doivent</b> satisfaire deux conditions (Kirk, 2012) :</p>
+<ul>
+  <li>au moins un coefficient est différent de 0;</li>
+  <li>la somme des coefficients est égale à 0 :
+    <div class="math-block">$$\sum_{j=1}^{k} c_j = 0$$</div></li>
+</ul>
+<p>La seconde condition garantit que le contraste vaut 0 lorsque toutes les moyennes sont égales : il mesure bien une <em>différence</em>. Par <b>convention</b>, on choisit habituellement des coefficients compris entre −1 et 1 dont la somme des valeurs absolues est égale à 2 :</p>
+<div class="math-block">$$\sum_{j=1}^{k} |c_j| = 2$$</div>
+<p>Cette convention n’est pas nécessaire pour le test (multiplier tous les coefficients par une constante ne change ni <i>t</i>, ni <i>p</i>), mais elle permet d’interpréter \(\hat{\gamma}\) directement comme une différence entre deux moyennes, ou entre deux moyennes de moyennes, dans les unités de la variable dépendante.</p>
+
+<h3 id="pairees">Comparaisons pairées et non pairées</h3>
+<p>Un contraste est une <b>comparaison pairée</b> si seulement deux coefficients sont différents de 0. Sinon, c’est une <b>comparaison non pairée</b> (ou complexe). Pour \(k\) moyennes, on peut effectuer \(k(k-1)/2\) comparaisons pairées.</p>
+<div class="scroll-x">
+<table class="t">
+  <tr><th>Type</th><th>Hypothèse nulle</th><th>Coefficients</th></tr>
+  <tr><td rowspan="2">Comparaisons pairées</td><td>\(H_0 : \mu_1 - \mu_2 = 0\)</td><td>\((1, -1, 0, 0)\)</td></tr>
+  <tr><td>\(H_0 : \mu_1 - \mu_3 = 0\)</td><td>\((1, 0, -1, 0)\)</td></tr>
+  <tr><td rowspan="2">Comparaisons non pairées</td><td>\(H_0 : \mu_1 - \tfrac{1}{2}(\mu_2 + \mu_3) = 0\)</td><td>\((1, -0.5, -0.5, 0)\)</td></tr>
+  <tr><td>\(H_0 : \tfrac{1}{2}(\mu_1 + \mu_2) - \tfrac{1}{2}(\mu_3 + \mu_4) = 0\)</td><td>\((0.5, 0.5, -0.5, -0.5)\)</td></tr>
+</table>
+</div>
+<p>La simulation suivante reprend l’exemple des traitements de l’anxiété. Choisissez des coefficients et observez comment le contraste est calculé à partir des moyennes observées.</p>
+</div>
+
+<div class="wide" id="d-contraste" data-num="2" data-title="Construire et calculer un contraste"></div>
+
+<div class="prose">
+<div class="exo">
+  <span class="tag">Exercice</span>
+  <ol>
+    <li>Entrez les coefficients permettant de comparer la moyenne 1 (TCC) aux moyennes 2 et 3 (THU et PHARMA).
+      <details class="sol"><summary>solution</summary><div><p>\((1, -1/2, -1/2, 0)\). La somme des coefficients est nulle et la somme de leurs valeurs absolues vaut 2. \(\hat{\gamma}\) est alors la différence entre la moyenne du groupe TCC et la moyenne des groupes THU et PHARMA.</p></div></details></li>
+    <li>Entrez les coefficients permettant de comparer les moyennes 1 et 2 aux moyennes 3 et 4.
+      <details class="sol"><summary>solution</summary><div><p>\((1/2, 1/2, -1/2, -1/2)\).</p></div></details></li>
+    <li>Essayez le contraste \((1, -1, -1, 0)\). Pourquoi est-il invalide?
+      <details class="sol"><summary>solution</summary><div><p>La somme des coefficients vaut −1 plutôt que 0 : on compare une moyenne à la <em>somme</em> de deux moyennes, \(\mu_1 - (\mu_2 + \mu_3)\). Même si toutes les moyennes des populations étaient égales, ce « contraste » ne vaudrait pas 0 (il vaudrait \(-\mu\)); il ne teste donc pas une différence.</p></div></details></li>
+    <li>Inversez le signe de tous les coefficients d’un contraste valide. Qu’est-ce qui change?
+      <details class="sol"><summary>solution</summary><div><p>\(\hat{\gamma}\) et <i>t</i> changent de signe, mais leur valeur absolue, l’erreur standard et la valeur <i>p</i> bilatérale restent identiques : on teste la même hypothèse. Le signe indique seulement le sens de la différence.</p></div></details></li>
+  </ol>
+</div>
+
+<!-- =================================================================== 3 -->
+<h2 id="orthogonalite" data-toc="3. Contrastes orthogonaux"><span class="n">3</span>Contrastes orthogonaux</h2>
+<p>On peut construire un nombre infini de contrastes dès que \(k \geq 3\). Toutefois, plusieurs d’entre eux sont complètement ou partiellement <b>redondants</b> : ils contiennent de l’information commune. Par exemple, pour un plan à trois niveaux :</p>
+<div class="math-block">$$\gamma_1 = \mu_1 - \mu_2 = (1, -1, 0)\cdot\boldsymbol{\mu} \qquad \gamma_2 = \mu_2 - \mu_3 = (0, 1, -1)\cdot\boldsymbol{\mu} \qquad \gamma_3 = \mu_1 - \mu_3 = (1, 0, -1)\cdot\boldsymbol{\mu}$$</div>
+<p>\(\gamma_3\) est complètement redondant, puisqu’on l’obtient en additionnant \(\gamma_1\) et \(\gamma_2\) :</p>
+<div class="math-block">$$\gamma_3 = (\mu_1 - \mu_2) + (\mu_2 - \mu_3) = \mu_1 - \mu_3 = \gamma_1 + \gamma_2$$</div>
+
+<h3 id="ortho-def">Définition et propriétés</h3>
+<ul>
+  <li>Lorsque deux contrastes sont <b>orthogonaux</b>, ils ne partagent aucune information : ils testent des aspects indépendants des données.</li>
+  <li>Pour un plan à \(k\) niveaux, il existe une infinité d’ensembles de contrastes orthogonaux, mais <b>chaque ensemble contient au plus \(k - 1\) contrastes</b>, autant que les degrés de liberté du facteur. Chaque contraste orthogonal « consomme » un degré de liberté.</li>
+  <li>Les sommes des carrés des \(k - 1\) contrastes d’un ensemble orthogonal complet divisent parfaitement la somme des carrés du modèle :</li>
+</ul>
+<div class="math-block">$$SCM_{totale} = SCM_{\gamma_1} + SCM_{\gamma_2} + \cdots + SCM_{\gamma_{k-1}}$$</div>
+
+<figure class="diagram">
+  <svg class="dg" viewBox="0 0 600 250" width="600" role="img" aria-label="Diagrammes de Venn : à gauche, trois contrastes orthogonaux se partagent sans chevauchement la variance commune à la VD et à la VI; à droite, trois contrastes non orthogonaux se chevauchent">
+    <defs>
+      <clipPath id="lensA"><circle cx="110" cy="105" r="85"/></clipPath>
+      <clipPath id="lensB"><circle cx="410" cy="105" r="85"/></clipPath>
+      <clipPath id="lensA2"><circle cx="190" cy="105" r="85"/></clipPath>
+      <clipPath id="lensB2"><circle cx="490" cy="105" r="85"/></clipPath>
+    </defs>
+    <!-- Ensemble (a) : orthogonaux -->
+    <g>
+      <g clip-path="url(#lensA)"><g clip-path="url(#lensA2)">
+        <rect x="105" y="0" width="38" height="220" fill="var(--s1)" opacity=".6"/>
+        <rect x="143" y="0" width="14" height="220" fill="var(--s2)" opacity=".7"/>
+        <rect x="157" y="0" width="40" height="220" fill="var(--s3)" opacity=".6"/>
+      </g></g>
+      <circle cx="110" cy="105" r="85" fill="none" stroke="var(--ink-2)" stroke-width="2"/>
+      <circle cx="190" cy="105" r="85" fill="none" stroke="var(--ink-2)" stroke-width="2"/>
+      <text x="62" y="110">VD</text><text x="238" y="110">VI</text>
+      <text x="150" y="222">(a) Contrastes orthogonaux</text>
+    </g>
+    <!-- Ensemble (b) : non orthogonaux -->
+    <g>
+      <g clip-path="url(#lensB)"><g clip-path="url(#lensB2)">
+        <ellipse cx="438" cy="80" rx="34" ry="52" fill="var(--s1)" opacity=".45"/>
+        <ellipse cx="450" cy="105" rx="30" ry="60" fill="var(--s2)" opacity=".45"/>
+        <ellipse cx="462" cy="130" rx="34" ry="52" fill="var(--s3)" opacity=".45"/>
+      </g></g>
+      <circle cx="410" cy="105" r="85" fill="none" stroke="var(--ink-2)" stroke-width="2"/>
+      <circle cx="490" cy="105" r="85" fill="none" stroke="var(--ink-2)" stroke-width="2"/>
+      <text x="362" y="110">VD</text><text x="538" y="110">VI</text>
+      <text x="450" y="222">(b) Contrastes non orthogonaux</text>
+    </g>
+    <g class="sm">
+      <rect x="170" y="236" width="12" height="12" fill="var(--s1)" opacity=".7"/><text class="sm" x="218" y="246">Contraste 1</text>
+      <rect x="268" y="236" width="12" height="12" fill="var(--s2)" opacity=".7"/><text class="sm" x="316" y="246">Contraste 2</text>
+      <rect x="366" y="236" width="12" height="12" fill="var(--s3)" opacity=".7"/><text class="sm" x="414" y="246">Contraste 3</text>
+    </g>
+  </svg>
+  <figcaption>La zone commune aux deux cercles représente la variance de la VD expliquée par la VI (la SCM). Des contrastes orthogonaux s’en partagent des parties distinctes; des contrastes non orthogonaux se chevauchent. D’après Tabachnick et Fidell (2007).</figcaption>
+</figure>
+
+<h3 id="ortho-calcul">Vérifier l’orthogonalité</h3>
+<p>Mathématiquement, deux contrastes γ′ et γ″, de coefficients \(c'_j\) et \(c''_j\), sont orthogonaux si la somme des produits de leurs coefficients est égale à 0 :</p>
+<div class="math-block">$$\sum_{j=1}^{k} c'_j\, c''_j = 0$$</div>
+<p class="small">Cette condition suppose des groupes de même taille. Si les effectifs sont inégaux, la condition d’orthogonalité devient \(\sum_j c'_j c''_j / n_j = 0\).</p>
+
+<div class="exo">
+  <span class="tag">Exercice</span>
+  <p>Complétez le tableau pour vérifier si ces trois contrastes sont orthogonaux deux à deux.</p>
+  <div class="scroll-x">
+  <table class="t ctr">
+    <tr><th></th><th>\(\mu_1\)</th><th>\(\mu_2\)</th><th>\(\mu_3\)</th><th>\(\mu_4\)</th><th>Somme</th></tr>
+    <tr><th>γ′</th><td>1</td><td>−1</td><td>0</td><td>0</td><td></td></tr>
+    <tr><th>γ″</th><td>0</td><td>0</td><td>1</td><td>−1</td><td></td></tr>
+    <tr><th>γ‴</th><td>0.5</td><td>0.5</td><td>−0.5</td><td>−0.5</td><td></td></tr>
+    <tr><th>γ′ × γ″</th><td>?</td><td>?</td><td>?</td><td>?</td><td>?</td></tr>
+    <tr><th>γ′ × γ‴</th><td>?</td><td>?</td><td>?</td><td>?</td><td>?</td></tr>
+    <tr><th>γ″ × γ‴</th><td>?</td><td>?</td><td>?</td><td>?</td><td>?</td></tr>
+  </table>
+  </div>
+  <details class="sol"><summary>solution</summary><div>
+    <div class="scroll-x">
+    <table class="t ctr">
+      <tr><th></th><th>\(\mu_1\)</th><th>\(\mu_2\)</th><th>\(\mu_3\)</th><th>\(\mu_4\)</th><th>Somme</th></tr>
+      <tr><th>γ′ × γ″</th><td>0</td><td>0</td><td>0</td><td>0</td><td><b>0</b></td></tr>
+      <tr><th>γ′ × γ‴</th><td>0.5</td><td>−0.5</td><td>0</td><td>0</td><td><b>0</b></td></tr>
+      <tr><th>γ″ × γ‴</th><td>0</td><td>0</td><td>−0.5</td><td>0.5</td><td><b>0</b></td></tr>
+    </table>
+    </div>
+    <p>Les trois sommes sont nulles : les trois contrastes sont orthogonaux deux à deux. Comme \(k - 1 = 3\), ils forment un ensemble orthogonal complet.</p>
+  </div></details>
+</div>
+
+<p>Les contrastes non orthogonaux sont des combinaisons linéaires de contrastes orthogonaux. Avec les contrastes de l’exercice :</p>
+<div class="math-block">$$\gamma'''' = (-1, 1, 1, -1)\cdot\boldsymbol{\mu} = (\gamma'' - \gamma')\cdot\boldsymbol{\mu} \qquad \gamma''''' = \left(1, -\tfrac{1}{3}, -\tfrac{1}{3}, -\tfrac{1}{3}\right)\cdot\boldsymbol{\mu} = \tfrac{2}{3}(\gamma' + \gamma''')\cdot\boldsymbol{\mu}$$</div>
+<p>Dans la simulation suivante, cherchez deux contrastes orthogonaux au contraste de départ. Le graphique compare la SCM du facteur à la somme des SCM des trois contrastes : elles ne sont égales que pour un ensemble orthogonal complet.</p>
+</div>
+
+<div class="wide" id="d-ortho" data-num="3" data-title="Trouver un ensemble de contrastes orthogonaux"></div>
+
+<div class="prose">
+<div class="exo">
+  <span class="tag">Exercice</span>
+  <ol>
+    <li>Avec le contraste de départ \((1, -1, 0, 0)\), trouvez deux contrastes orthogonaux à celui-ci <em>et</em> orthogonaux entre eux.
+      <details class="sol"><summary>solution</summary><div><p>Par exemple \((0, 0, 1, -1)\) et \((1/2, 1/2, -1/2, -1/2)\). Une autre possibilité : \((1/2, 1/2, -1, 0)\) et \((1/3, 1/3, 1/3, -1)\). Dans les deux cas, la barre empilée atteint exactement la SCM du facteur.</p></div></details></li>
+    <li>Choisissez un autre contraste de départ, par exemple \((1, -1/3, -1/3, -1/3)\), et répétez l’exercice.
+      <details class="sol"><summary>solution</summary><div><p>Par exemple \((0, 1, -1/2, -1/2)\) et \((0, 0, 1, -1)\) : chacun ignore le groupe 1, a une somme nulle, et leurs produits deux à deux sont nuls. Il existe d’autres solutions.</p></div></details></li>
+    <li>Entrez deux contrastes valides mais non orthogonaux au contraste de départ, par exemple \((1, 0, -1, 0)\) et \((1, 0, 0, -1)\) avec le départ \((1, -1, 0, 0)\). Que remarquez-vous dans le graphique?
+      <details class="sol"><summary>solution</summary><div><p>La somme des SCM des trois contrastes ne correspond plus à la SCM du facteur (elle la dépasse souvent) : les contrastes se partagent une partie de la même information, qui est comptée plusieurs fois.</p></div></details></li>
+  </ol>
+</div>
+
+<div class="exo">
+  <span class="tag">Exercice · discussion</span>
+  <div class="cols" style="margin:8px 0 0">
+    <div>
+      <p><b>A.</b> Lesquels de ces contrastes sont valides?</p>
+      <ul>
+        <li>\(\gamma_1 = (1, -1, 0.5, 0)\cdot\boldsymbol{\mu}\)</li>
+        <li>\(\gamma_2 = (1, -1, 1, 0)\cdot\boldsymbol{\mu}\)</li>
+        <li>\(\gamma_3 = (1, -0.33, -0.33, -0.33)\cdot\boldsymbol{\mu}\)</li>
+        <li>\(\gamma_4 = (2, -2, 0, 0)\cdot\boldsymbol{\mu}\)</li>
+      </ul>
+    </div>
+    <div>
+      <p><b>B.</b> Parmi ces contrastes, lesquels sont des comparaisons pairées?</p>
+      <ul>
+        <li>\(\gamma_1 = (1, -1, 0, 0)\cdot\boldsymbol{\mu}\)</li>
+        <li>\(\gamma_2 = (1, -1, 1, -1)\cdot\boldsymbol{\mu}\)</li>
+        <li>\(\gamma_3 = (0, -1, 1, 0)\cdot\boldsymbol{\mu}\)</li>
+      </ul>
+    </div>
+    <div>
+      <p><b>C.</b> Ces contrastes sont-ils orthogonaux, pour un plan à \(k = 3\) niveaux?</p>
+      <ul>
+        <li>\(\gamma_1 = (1, -1, 0)\cdot\boldsymbol{\mu}\)</li>
+        <li>\(\gamma_2 = (1, -0.5, -0.5)\cdot\boldsymbol{\mu}\)</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- =================================================================== 4 -->
+<h2 id="confirmatoire" data-toc="4. Confirmatoire ou exploratoire"><span class="n">4</span>Analyses confirmatoires et exploratoires</h2>
+<ul>
+  <li>L’inspection visuelle des données implique plusieurs comparaisons implicites et peut biaiser l’analyste dans le choix des tests à effectuer. C’est un peu comme tirer sur un mur, puis peindre la cible autour du trou.</li>
+  <li>Dans l’approche fréquentiste, il est donc important de traiter différemment les analyses <b>planifiées</b> (<i>a priori</i>), décidées avant de voir les données, et celles qui sont effectuées après l’inspection des données (<i>a posteriori</i>, <i>post hoc</i> ou exploratoires).</li>
+  <li>Les comparaisons planifiées devraient idéalement être spécifiées avant la collecte des données.</li>
+</ul>
+
+<div class="cols">
+  <div class="box">
+    <h4>Analyses confirmatoires</h4>
+    <ul>
+      <li>Elles testent les hypothèses pour lesquelles l’expérience a été conçue.</li>
+      <li>Ces hypothèses sont des prédictions fondées sur une théorie ou sur des résultats antérieurs.</li>
+      <li>Elles sont <b>planifiées avant la collecte des données</b>.</li>
+      <li>Si ces analyses sont planifiées et indépendantes, le risque de faire une erreur de type I est mieux contrôlé.</li>
+      <li>Analyse : contrastes <i>a priori</i> (planifiés).</li>
+    </ul>
+  </div>
+  <div class="box">
+    <h4>Analyses exploratoires</h4>
+    <ul>
+      <li>Elles visent à explorer des effets ou des résultats intéressants qui ne faisaient pas l’objet d’hypothèses.</li>
+      <li><b>Il est important d’explorer toutes les données</b>, mais cette exploration doit tenir compte de la plus grande probabilité de faire une erreur de type I.</li>
+      <li>Elles permettent de générer des hypothèses pour de futures recherches, qui devront être testées par des analyses confirmatoires.</li>
+      <li>Analyse : contrastes <i>a posteriori</i> (<i>post hoc</i>).</li>
+    </ul>
+  </div>
+</div>
+
+<figure class="diagram">
+  <svg class="dg" viewBox="0 0 640 380" width="640" role="img" aria-label="Cycle de la recherche : générer une hypothèse, concevoir l’étude, collecter les données, analyser, interpréter, publier. Le HARKing relie illégitimement l’interprétation à la formulation de l’hypothèse.">
+    <defs><marker id="ah5" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--s1)"/></marker>
+      <marker id="ahb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--bad)"/></marker></defs>
+    <path class="arrow" style="stroke:var(--s1)" d="M385 77.4 A 130 130 0 0 1 450 190" marker-end="url(#ah5)"/>
+    <path class="arrow" style="stroke:var(--s1)" d="M450 190 A 130 130 0 0 1 385 302.6" marker-end="url(#ah5)"/>
+    <path class="arrow" style="stroke:var(--s1)" d="M385 302.6 A 130 130 0 0 1 255 302.6" marker-end="url(#ah5)"/>
+    <path class="arrow" style="stroke:var(--s1)" d="M255 302.6 A 130 130 0 0 1 190 190" marker-end="url(#ah5)"/>
+    <path class="arrow" style="stroke:var(--s1)" d="M190 190 A 130 130 0 0 1 255 77.4" marker-end="url(#ah5)"/>
+    <path class="arrow" style="stroke:var(--s1)" d="M255 77.4 A 130 130 0 0 1 385 77.4" marker-end="url(#ah5)"/>
+    <text x="458" y="56">Générer et spécifier</text><text x="458" y="74">l’hypothèse</text>
+    <text x="530" y="186">Concevoir</text><text x="530" y="204">l’étude</text>
+    <text x="462" y="320">Effectuer l’étude et</text><text x="462" y="338">collecter les données</text>
+    <text x="178" y="320">Analyser les données et</text><text x="178" y="338">tester l’hypothèse</text>
+    <text x="104" y="186">Interpréter</text><text x="104" y="204">les résultats</text>
+    <text x="182" y="56">Publier et planifier</text><text x="182" y="74">la prochaine étude</text>
+    <path class="arrow" style="stroke:var(--bad);stroke-dasharray:6 4" d="M205 180 L372 92" marker-end="url(#ahb)"/>
+    <text x="316" y="106" style="fill:var(--bad)" transform="rotate(-28 316 106)">HARKing</text>
+    <g transform="translate(240 161)"><path d="M-9 -9L9 9M9 -9L-9 9" stroke="var(--bad)" stroke-width="3" stroke-linecap="round"/></g>
+  </svg>
+  <figcaption>Le cycle de la recherche hypothético-déductive (d’après Munafò et coll., 2017). Les analyses exploratoires produisent des résultats à interpréter avec prudence; les hypothèses qu’elles suggèrent doivent être testées dans une nouvelle expérience, et non présentées comme si elles avaient été formulées <i>a priori</i>.</figcaption>
+</figure>
+
+<div class="box warn">
+  <span class="tag">Pratique douteuse</span>
+  <p>Présenter un résultat non prédit comme s’il découlait d’une hypothèse formulée <i>a priori</i> est une pratique de recherche douteuse, voire frauduleuse. On l’appelle <i lang="en">HARKing</i> (<i lang="en">hypothesizing after the results are known</i>) ou théorisation <i>post hoc</i>.</p>
+</div>
+
+<!-- =================================================================== 5 -->
+<h2 id="type1" data-toc="5. Unités de l’erreur de type I"><span class="n">5</span>L’erreur de type I et ses unités conceptuelles</h2>
+<p>La probabilité de faire au moins une erreur de type I augmente avec le nombre de tests effectués. Lorsque toutes les hypothèses nulles sont vraies et que les \(m\) tests sont <b>indépendants</b>, cette probabilité vaut :</p>
+<div class="math-block">$$P(\text{au moins une erreur de type I}) = 1 - (1 - \alpha)^{m}$$</div>
+<p>Les corrections de Bonferroni et de Šidák, présentées plus bas, abaissent le seuil de chaque test pour ramener cette probabilité à α.</p>
+</div>
+
+<div class="wide" id="d-fwer" data-num="4" data-title="Inflation de l’erreur de type I avec le nombre de tests"></div>
+
+<div class="prose">
+<div class="exo">
+  <span class="tag">À explorer</span>
+  <ol>
+    <li>Pour un plan à quatre groupes, on peut effectuer \(m = 6\) comparaisons pairées. Avec α = 0.05 et sans correction, quelle est la probabilité de faire au moins une erreur de type I si les tests étaient indépendants?
+      <details class="sol"><summary>solution</summary><div><p>\(1 - 0.95^6 = 0.265\), soit environ 26.5 %, plus de cinq fois le seuil nominal. Avec 10 groupes (45 paires), elle atteint 90 %.</p></div></details></li>
+    <li>Comparez les seuils corrigés de Bonferroni et de Šidák. Sont-ils très différents?
+      <details class="sol"><summary>solution</summary><div><p>Non : pour \(m = 6\), 0.0083 (Bonferroni) contre 0.0085 (Šidák). Šidák ramène exactement la probabilité à α pour des tests indépendants; Bonferroni est toujours un peu plus conservateur, mais il garantit un taux ≤ α quelle que soit la dépendance entre les tests.</p></div></details></li>
+  </ol>
+</div>
+
+<p>Une question demeure : quel est le bon ensemble de référence pour compter le « nombre de tests »? Tous les tests d’un article? D’une expérience? Ceux qui portent sur une même hypothèse?</p>
+
+<h3 id="unites">Trois unités conceptuelles</h3>
+<p>On peut calculer, et contrôler, la probabilité de faire une erreur de type I à différents niveaux :</p>
+<div class="nest" role="group" aria-label="Unités conceptuelles imbriquées">
+  <div class="hd" style="color:var(--k-teal)">Niveau de l’expérience : tous les tests effectués pour analyser un plan · \(\alpha_{exp} = 1 - (1-\alpha)^{m_{exp}}\)</div>
+  <div class="fams">
+    <div class="fam">
+      <div class="hd" style="color:var(--k-blue)">Famille (hypothèse no 1)</div>
+      <div class="ctst">\(H_0 : \mu_1 = \mu_2\)</div>
+      <div class="ctst">\(H'_0 : \mu_3 = \mu_4\)</div>
+    </div>
+    <div class="fam">
+      <div class="hd" style="color:var(--k-blue)">Famille (hypothèse no 2)</div>
+      <div class="ctst">\(H''_0 : \tfrac{1}{2}(\mu_1 + \mu_2) = \tfrac{1}{2}(\mu_3 + \mu_4)\)</div>
+    </div>
+  </div>
+  <p class="ft"><b style="color:var(--k-blue)">Niveau de la famille</b> : tous les tests effectués pour tester un ensemble d’hypothèses reliées logiquement, \(\alpha_{fam} = 1 - (1-\alpha)^{m_{fam}}\). <b style="color:var(--k-orange)">Niveau du test ou du contraste</b> : chaque test pris isolément, \(\alpha_{cont} = \alpha\).</p>
+</div>
+<ul>
+  <li>Le choix de l’unité conceptuelle qui définit l’ensemble de référence varie considérablement dans la littérature et dépend du domaine et des objectifs de recherche.</li>
+  <li>Il est généralement accepté que :
+    <ul>
+      <li>les analyses planifiées qui testent des hypothèses indépendantes sont corrigées <b>au niveau de l’hypothèse (de la famille)</b>;</li>
+      <li>les analyses exploratoires sont corrigées en considérant tous les tests effectués <i>post hoc</i> (<b>au niveau de l’expérience</b>).</li>
+    </ul></li>
+  <li>Ces choix reposent souvent sur la tradition, mais il est possible d’adopter une autre approche si elle est mieux justifiée.</li>
+</ul>
+
+<div class="exo">
+  <span class="tag">Exercice · discussion</span>
+  <p><b>A.</b> Un chercheur effectue une expérience pour évaluer si la psychothérapie est un traitement efficace contre la douleur chronique. Dans une première expérience, il compare la psychothérapie à l’approche pharmacologique et obtient un résultat indiquant que la psychothérapie est plus efficace (\(p = 0.03\)). Dans une deuxième expérience, il compare la psychothérapie à un traitement en physiothérapie et obtient encore une fois un résultat indiquant que la psychothérapie est plus efficace (\(p = 0.03\)).</p>
+  <p><b>B.</b> Un chercheur effectue une expérience pour évaluer si la psychothérapie est un traitement efficace contre la douleur chronique. Dans une seule expérience, il compare les approches psychothérapeutique, pharmacologique et physiothérapeutique. Il décide de corriger le seuil alpha pour les comparaisons multiples effectuées dans cette expérience (\(0.05/2 = 0.025\)). Il ne rejette pas l’hypothèse nulle, puisque les résultats n’indiquent pas de différence significative entre les traitements (psychothérapie et pharmacologie : \(p = 0.03\); psychothérapie et physiothérapie : \(p = 0.03\)).</p>
+  <p>Ces deux démarches vous semblent-elles cohérentes? Quel ensemble de référence aurait été approprié dans chaque cas?</p>
+</div>
+
+<!-- =================================================================== 6 -->
+<h2 id="apriori" data-toc="6. Contrastes a priori"><span class="n">6</span>Les contrastes <i>a priori</i></h2>
+<p>Les analyses confirmatoires utilisent des contrastes <i>a priori</i>, ou planifiés. Conditions :</p>
+<ul>
+  <li>ils sont planifiés avant l’expérience;</li>
+  <li>ils sont traditionnellement effectués après le rejet de l’hypothèse nulle globale par le test <i>F</i> omnibus (certains auteurs ne jugent pas cette étape nécessaire; voir plus bas).</li>
+</ul>
+<p>Si les contrastes <i>a priori</i> sont orthogonaux (au plus \(k - 1\) contrastes), on peut considérer qu’ils testent des hypothèses indépendantes. Dans ce cas, la pratique habituelle est d’utiliser le seuil alpha nominal (par exemple 0.05) pour chaque contraste planifié, sans correction pour comparaisons multiples.</p>
+
+<h3 id="t-contraste">La statistique <i>t</i> d’un contraste</h3>
+<p>Un contraste permet d’obtenir une différence entre deux quantités (deux combinaisons linéaires de moyennes). On teste \(H_0 : \gamma = 0\) en divisant l’estimation du contraste par son erreur standard :</p>
+<div class="math-block">$$t = \frac{\hat{\gamma}}{ES(\hat{\gamma})} \qquad\qquad \hat{\gamma} = \sum_{j=1}^{k} c_j\bar{Y}_j$$</div>
+<p>Dans un plan complètement aléatoire, les moyennes des groupes sont indépendantes. La variance d’une combinaison linéaire de moyennes indépendantes est donc la somme des variances pondérées par le carré des coefficients : \(\sigma^2_{\hat{\gamma}} = \sum_j c_j^2\,\sigma^2/n_j\). Pour une comparaison pairée, on retrouve l’erreur standard du test <i>t</i> pour échantillons indépendants, calculée à partir de l’écart-type combiné des deux groupes :</p>
+<div class="math-block">$$t = \frac{\bar{Y}_1 - \bar{Y}_2}{S_{combiné}\sqrt{\dfrac{1}{n_1} + \dfrac{1}{n_2}}} \qquad\qquad S_{combiné} = \sqrt{\frac{(n_1-1)S_1^2 + (n_2-1)S_2^2}{n_1+n_2-2}}$$</div>
+
+<h3 id="mcr">La MCR, un écart-type combiné pour tous les groupes</h3>
+<p>On peut améliorer cette procédure en estimant l’erreur à partir de <b>toutes les observations</b> du plan, et non seulement des deux groupes comparés. La moyenne des carrés des résidus est en effet une généralisation de la variance combinée à \(k\) groupes :</p>
+<div class="math-block">$$MCR = \frac{SCR}{N-k} = \frac{\sum_{j=1}^{k}\sum_{i}(Y_{ij}-\bar{Y}_j)^2}{N-k} = \frac{(n_1-1)S_1^2 + (n_2-1)S_2^2 + \cdots + (n_k-1)S_k^2}{N-k}$$</div>
+<p>En remplaçant \(S^2_{combiné}\) par la MCR, on obtient la statistique <i>t</i> d’un contraste :</p>
+<div class="math-block">$$ES_{contraste} = \sqrt{MCR\sum_{j=1}^{k}\frac{c_j^2}{n_j}} \qquad\qquad t_{contraste} = \frac{\sum_j c_j\bar{Y}_j}{\sqrt{MCR\sum_j \dfrac{c_j^2}{n_j}}} \qquad\qquad dl_{contraste} = N - k$$</div>
+<ul>
+  <li>Les degrés de liberté (\(N - k\)) sont plus nombreux que pour un test <i>t</i> limité à deux groupes (\(n_1 + n_2 - 2\)) : la valeur critique est plus faible, et le contraste planifié est généralement plus puissant qu’un test <i>t</i> classique.</li>
+  <li>Les postulats du modèle linéaire général doivent être respectés, en particulier l’homogénéité des variances, puisque la MCR suppose une même variance dans tous les groupes. Si les variances sont inégales, on peut utiliser l’approche de Welch.</li>
+  <li>On peut aussi utiliser un test <i>F</i>, en divisant la moyenne des carrés du contraste (1 dl) par la MCR. Il s’agit de la même procédure : \(F(1, N-k) = t^2\). Pour des groupes de même taille <i>n</i> :</li>
+</ul>
+<div class="math-block">$$SCM_{\gamma} = \frac{n\left(\sum_j c_j\bar{Y}_j\right)^2}{\sum_j c_j^2} \qquad\qquad F_{contraste} = \frac{SCM_{\gamma}/1}{MCR}$$</div>
+
+<h3 id="exemple">Exemple de calcul</h3>
+<p>Soit un plan à quatre groupes avec \(\bar{Y}_1 = 10\), \(\bar{Y}_2 = 20\), \(\bar{Y}_3 = 30\), \(\bar{Y}_4 = 40\), \(n = 5\) par groupe (\(N = 20\)) et \(MCR = 200\). On teste le contraste \(c = (1, 1, -1, -1)\) :</p>
+<div class="math-block">$$t_{contraste} = \frac{(1)(10) + (1)(20) + (-1)(30) + (-1)(40)}{\sqrt{200\left(\frac{1^2}{5} + \frac{1^2}{5} + \frac{(-1)^2}{5} + \frac{(-1)^2}{5}\right)}} = \frac{-40}{\sqrt{160}} = -3.162$$</div>
+<div class="math-block">$$F_{contraste} = \frac{5\,(-40)^2 / \left(1^2 + 1^2 + (-1)^2 + (-1)^2\right)}{200} = \frac{2000}{200} = 10 = t^2_{contraste}$$</div>
+<p>Avec \(dl = N - k = 20 - 4 = 16\) : \(t(16) = -3.162\), \(p = 0.006\) (bilatéral), ou de façon équivalente \(F(1, 16) = 10\), \(p = 0.006\). Le signe négatif indique simplement que la moyenne des groupes 3 et 4 est supérieure à celle des groupes 1 et 2.</p>
+
+<div class="exo">
+  <span class="tag">Exercice</span>
+  <ol>
+    <li>Avec les mêmes données, calculez le contraste \(c = (1, -1, 0, 0)\), sa statistique <i>t</i> et sa statistique <i>F</i>. Est-il significatif à α = 0.05?
+      <details class="sol"><summary>solution</summary><div><p>\(\hat{\gamma} = 10 - 20 = -10\); \(ES = \sqrt{200\,(1/5 + 1/5)} = \sqrt{80} = 8.94\); \(t(16) = -10/8.94 = -1.12\), \(p = 0.28\). \(F(1, 16) = 5\,(-10)^2/2/200 = 1.25 = t^2\). Le contraste n’est pas significatif : \(|t| = 1.12 < t_{crit} = 2.12\).</p></div></details></li>
+  </ol>
+</div>
+
+<h3 id="omnibus">Contrastes et test <i>F</i> omnibus : différentes philosophies</h3>
+<ul>
+  <li>Le test <i>F</i> omnibus vérifie si au moins une différence existe parmi toutes les moyennes. Pour des groupes de même taille, il équivaut à tester simultanément \(k - 1\) contrastes orthogonaux : le <i>F</i> omnibus est la moyenne de leurs \(F\), \(F_{omnibus} = \frac{1}{k-1}\sum_i F_{\gamma_i}\). Cette approche globale peut masquer des différences spécifiques :
+    <ul>
+      <li>certaines comparaisons pairées peuvent être significatives alors que le test <i>F</i> omnibus ne l’est pas (un effet concentré sur un seul contraste est « dilué » par les autres);</li>
+      <li>à l’inverse, le test <i>F</i> omnibus peut être significatif alors qu’aucune comparaison pairée ne l’est.</li>
+    </ul></li>
+  <li>Plusieurs auteurs remettent en question la nécessité d’obtenir un test <i>F</i> omnibus significatif avant d’effectuer des comparaisons planifiées : exiger un test <i>F</i> significatif réduit la puissance des tests au profit d’un meilleur contrôle de l’erreur de type I.</li>
+  <li>Le test <i>F</i> omnibus demeure toutefois recommandé pour guider les analyses exploratoires (<i>post hoc</i>).</li>
+  <li>Voir Rutherford (2011) pour une discussion approfondie des différentes perspectives.</li>
+</ul>
+
+<!-- =================================================================== 7 -->
+<h2 id="posthoc" data-toc="7. Contrastes a posteriori"><span class="n">7</span>Les contrastes <i>a posteriori</i></h2>
+<p>Les analyses exploratoires utilisent des contrastes <i>a posteriori</i> (<i>post hoc</i>). Conditions :</p>
+<ul>
+  <li>ils sont effectués après le rejet de l’hypothèse nulle globale par le test <i>F</i> omnibus;</li>
+  <li>ils ne faisaient pas l’objet d’hypothèses <i>a priori</i>;</li>
+  <li>il n’est pas nécessaire qu’ils soient orthogonaux.</li>
+</ul>
+<p>On corrige habituellement les contrastes <i>post hoc</i> pour contrôler l’inflation de l’erreur de type I au niveau de <b>tous les tests</b> <i>post hoc</i>. Souvent, on cherche à évaluer toutes les comparaisons pairées possibles. Pour quatre niveaux, les \(4 \times 3/2 = 6\) hypothèses nulles sont :</p>
+<div class="math-block">$$\mu_1 = \mu_2 \quad\; \mu_1 = \mu_3 \quad\; \mu_1 = \mu_4 \quad\; \mu_2 = \mu_3 \quad\; \mu_2 = \mu_4 \quad\; \mu_3 = \mu_4$$</div>
+
+<h3 id="procedures">Choisir une procédure</h3>
+<ul>
+  <li>De nombreuses procédures permettent d’effectuer des contrastes <i>post hoc</i> en évitant l’inflation de l’erreur de type I. Elles varient selon la rigueur avec laquelle elles contrôlent cette erreur.</li>
+  <li>La procédure adéquate dépend du plan d’expérience, des objectifs de recherche… et des habitudes du domaine.</li>
+  <li>Certaines procédures ne sont adéquates que dans certains contextes (par exemple, seulement des comparaisons pairées, des <i>n</i> égaux dans chaque groupe ou des comparaisons avec un groupe contrôle).</li>
+  <li><b>Le choix de la procédure ne devrait pas être fait sur la base de la valeur <i>p</i> obtenue.</b></li>
+  <li>Plus une méthode contrôle strictement l’erreur de type I, moins elle est puissante.</li>
+</ul>
+<p>Dans SPSS, la boîte de dialogue des comparaisons multiples <i>post hoc</i> de l’ANOVA à un facteur en propose une quinzaine. Sous « Hypothèse de variances égales » : LSD, Bonferroni, Sidak, Scheffé, R-E-G-W F et Q, S-N-K, Tukey, B de Tukey, Duncan, GT2 de Hochberg, Gabriel, Waller-Duncan et Dunnett (comparaisons avec un groupe contrôle). Sous « Hypothèse de variances inégales » : T2 de Tamhane, T3 de Dunnett, Games-Howell et C de Dunnett. Nous nous concentrerons sur Bonferroni, Šidák et Tukey.</p>
+<p class="small">La procédure <b>LSD</b> (<i lang="en">least significant difference</i> de Fisher) n’applique aucun ajustement : elle effectue des tests <i>t</i> non corrigés (avec la MCR), seulement si le test <i>F</i> omnibus est significatif. Cette « protection » par le test omnibus ne contrôle l’erreur au niveau de la famille que lorsque \(k = 3\).</p>
+<p>On peut distinguer deux grandes approches :</p>
+<div class="cols">
+  <div class="box">
+    <h4>Ajuster le seuil alpha</h4>
+    <p>Utiliser une statistique standard (le <i>t</i> du contraste) et abaisser le seuil : <b>Bonferroni</b>, <b>Šidák</b>, Holm-Bonferroni…</p>
+    <p>Plus simples et polyvalentes (elles s’appliquent à n’importe quel ensemble de tests), mais souvent moins puissantes.</p>
+  </div>
+  <div class="box">
+    <h4>Utiliser une autre distribution d’échantillonnage</h4>
+    <p>Comparer la statistique à une distribution qui tient compte de l’ensemble des comparaisons : <b>Tukey</b>, Scheffé…</p>
+    <p>Souvent plus puissantes, mais applicables seulement dans certains contextes.</p>
+  </div>
+</div>
+
+<h3 id="bonferroni">Ajuster le seuil : Bonferroni et Šidák</h3>
+<p>Comme pour les contrastes <i>a priori</i>, on utilise le test <i>t</i> du contraste, avec la MCR et \(N - k\) degrés de liberté. Pour les \(m = 6\) comparaisons pairées d’un plan à quatre groupes et un seuil nominal de 0.05 :</p>
+<div class="math-block">$$\alpha_{Bonf} = \frac{\alpha}{m} = \frac{0.05}{6} = 0.0083 \qquad\qquad \alpha_{Šidák} = 1 - (1-\alpha)^{1/m} = 1 - (1 - 0.05)^{1/6} = 0.0085$$</div>
+<p>On peut comparer chaque valeur <i>p</i> au seuil corrigé ou, de façon équivalente, corriger la valeur <i>p</i> et la comparer au seuil nominal (c’est ce que fait SPSS). Une valeur <i>p</i> corrigée ne peut dépasser 1 :</p>
+<div class="math-block">$$p_{Bonf} = \min(1,\; m \times p) \qquad\qquad p_{Šidák} = 1 - (1 - p)^{m}$$</div>
+
+<h3 id="tukey">Une autre distribution : la procédure de Tukey</h3>
+<p>Le test de Tukey (Tukey HSD, pour <i lang="en">honestly significant difference</i>, ou test de l’étendue studentisée) contrôle l’inflation de l’erreur de type I lorsque <b>toutes les comparaisons pairées possibles</b> sont effectuées.</p>
+<ul>
+  <li>Il repose sur une formule semblable à celle du test <i>t</i> pour échantillons indépendants, la plus grande moyenne étant toujours placée en premier, de sorte que la statistique est toujours positive.</li>
+  <li>Au lieu de la distribution <i>t</i> de Student (la différence entre <em>deux</em> moyennes données), on utilise la distribution, sous l’hypothèse nulle, de la <b>plus grande différence entre deux moyennes d’un plan à <i>k</i> moyennes</b> : l’<b>étendue</b> des moyennes.</li>
+</ul>
+<div class="math-block">$$t = \frac{\bar{Y}_1 - \bar{Y}_2}{\sqrt{MCR\left(\dfrac{1}{n_1} + \dfrac{1}{n_2}\right)}} \qquad\qquad q = \frac{\bar{Y}_{max} - \bar{Y}_{min}}{\sqrt{MCR/n}} \qquad\qquad dl = N - k$$</div>
+<p>Pour des groupes de même taille, \(q = \sqrt{2}\,|t|\) : les deux statistiques ne diffèrent que par un facteur constant. Ce qui change vraiment, c’est la distribution de référence. La distribution <i>t</i> dépend d’un seul paramètre (les degrés de liberté); la distribution de l’<b>étendue studentisée</b> en a deux : les degrés de liberté de l’erreur (\(N - k\)) et le nombre de moyennes, <i>k</i>.</p>
+<p>Concrètement, pour chaque paire de moyennes A et B (avec \(\bar{Y}_A > \bar{Y}_B\)), on calcule :</p>
+<div class="math-block">$$q_{AB} = \frac{\bar{Y}_A - \bar{Y}_B}{\sqrt{MCR/n}}$$</div>
+<p>et on la compare à la valeur critique \(q_{\alpha;\,k,\,N-k}\) de la distribution de l’étendue studentisée. En utilisant la même valeur critique pour toutes les paires, on garantit que la probabilité de faire au moins une erreur de type I parmi toutes les comparaisons pairées ne dépasse pas α. L’intervalle de confiance simultané de chaque différence est :</p>
+<div class="math-block">$$(\bar{Y}_A - \bar{Y}_B) \pm \frac{q_{\alpha;\,k,\,N-k}}{\sqrt{2}}\sqrt{MCR\left(\frac{1}{n_A} + \frac{1}{n_B}\right)}$$</div>
+<p class="small">Le test de Tukey suppose des <i>n</i> égaux dans <em>tous</em> les groupes. Dans le cas contraire, on utilise la variante de Tukey-Kramer, qui remplace \(\sqrt{MCR/n}\) par \(\sqrt{\frac{MCR}{2}\left(\frac{1}{n_A} + \frac{1}{n_B}\right)}\) (c’est ce que fait SPSS lorsque les groupes sont de tailles inégales).</p>
+</div>
+
+<div class="wide" id="d-q" data-num="5" data-title="La distribution de l’étendue studentisée"></div>
+
+<div class="prose">
+<div class="exo">
+  <span class="tag">Exercice</span>
+  <ol>
+    <li>Comparez la distribution de l’étendue studentisée pour un plan à 4 niveaux à celle d’un plan à 15 niveaux. Comment expliquez-vous la différence?
+      <details class="sol"><summary>solution</summary><div><p>Avec plus de moyennes, il est plus probable d’obtenir par hasard une grande différence entre les deux moyennes les plus éloignées, même si l’hypothèse nulle est vraie : la distribution se déplace vers la droite et la valeur <i>q</i> critique augmente (environ 3.8 pour <i>k</i> = 4 et 4.9 pour <i>k</i> = 15, avec \(n = 10\)). Sans correction, presque toutes les expériences à 15 groupes produiraient au moins une paire « significative ».</p></div></details></li>
+    <li>À quelle autre distribution ressemble la distribution de l’étendue studentisée pour un plan à 2 niveaux?
+      <details class="sol"><summary>solution</summary><div><p>Avec deux moyennes, l’étendue est simplement la valeur absolue de leur différence : \(q = \sqrt{2}\,|t|\). La distribution de <i>q</i> est donc celle de la valeur absolue d’une variable <i>t</i> à \(N - 2\) dl, multipliée par \(\sqrt{2}\) (une distribution <i>t</i> « repliée » sur sa partie positive). La valeur <i>q</i> critique est alors exactement \(\sqrt{2}\) fois la valeur <i>t</i> critique bilatérale : les deux lignes verticales se confondent.</p></div></details></li>
+    <li>Pourquoi les valeurs de la distribution de l’étendue studentisée sont-elles seulement positives? Faites un lien avec le calcul de la statistique <i>q</i>.
+      <details class="sol"><summary>solution</summary><div><p>Parce qu’on soustrait toujours la plus petite moyenne de la plus grande : le numérateur, et donc <i>q</i>, est toujours positif.</p></div></details></li>
+  </ol>
+</div>
+
+<h3 id="comparer">Comparer les procédures</h3>
+<p>La simulation suivante répète une expérience un grand nombre de fois et applique les différentes procédures à toutes les comparaisons pairées. Lorsque l’effet réel est nul, l’hypothèse nulle globale est vraie; lorsqu’il est positif, seul le groupe 1 diffère des autres, si bien que les comparaisons entre les autres groupes restent des hypothèses nulles vraies.</p>
+</div>
+
+<div class="wide" id="d-posthoc" data-num="6" data-title="Erreur de type I et puissance des procédures post hoc"></div>
+
+<div class="prose">
+<div class="exo">
+  <span class="tag">À explorer</span>
+  <ol>
+    <li>Avec un effet réel nul, augmentez le nombre de groupes de 3 à 8. Que deviennent les taux d’erreur sans correction et avec les autres procédures?
+      <details class="sol"><summary>solution</summary><div><p>Sans correction, le taux d’erreur au niveau de la famille passe d’environ 12 % (<i>k</i> = 3) à près de 50 % (<i>k</i> = 8). Il reste plus faible que \(1 - 0.95^m\), parce que les comparaisons pairées ne sont pas indépendantes, mais il dépasse largement 5 %. Bonferroni, Šidák et Tukey le maintiennent sous 5 %, Tukey étant le plus proche de 5 % (il est exact pour les comparaisons pairées). Le LSD reste aussi près de 5 % lorsque l’hypothèse nulle globale est vraie, grâce à la protection du test <i>F</i>.</p></div></details></li>
+    <li>Fixez maintenant <i>k</i> = 6 et un effet réel de 1.5. Que devient le taux d’erreur du LSD? Pourquoi?
+      <details class="sol"><summary>solution</summary><div><p>Il grimpe à environ 28 %, comme sans correction. Le groupe 1 rend le test <i>F</i> presque toujours significatif; la « protection » ne joue plus, et les 10 comparaisons non corrigées entre les cinq autres groupes (hypothèses nulles vraies) produisent des erreurs de type I. C’est pourquoi le LSD n’est recommandé que pour \(k = 3\).</p></div></details></li>
+    <li>Avec un effet réel modéré (par exemple 0.8), classez les procédures selon leur puissance.
+      <details class="sol"><summary>solution</summary><div><p>Aucune correction > LSD > Tukey > Šidák ≥ Bonferroni. Plus une procédure contrôle strictement l’erreur de type I, moins elle détecte les effets réels. Pour toutes les comparaisons pairées, Tukey offre le meilleur compromis : il contrôle l’erreur au niveau de la famille tout en étant plus puissant que Bonferroni et Šidák.</p></div></details></li>
+    <li>Avec un effet réel nul et <i>k</i> = 4, observez la statistique « <i>F</i> non significatif, mais au moins une paire significative sans correction ». Que vous apprend-elle?
+      <details class="sol"><summary>solution</summary><div><p>Dans une proportion non négligeable des expériences (environ 15 %), au moins une comparaison non corrigée est significative alors que le test omnibus ne l’est pas. Le test <i>F</i> et les comparaisons pairées ne répondent pas à la même question; chercher la paire significative après un test omnibus non significatif, sans correction, gonfle l’erreur de type I.</p></div></details></li>
+  </ol>
+</div>
+
+<!-- =================================================================== 8 -->
+<h2 id="tendance" data-toc="8. Analyse de tendance"><span class="n">8</span>L’analyse de tendance</h2>
+
+<h3 id="quantitatifs">Facteurs qualitatifs et quantitatifs</h3>
+<p>Jusqu’à maintenant, nous avons surtout travaillé avec des facteurs catégoriels <b>qualitatifs</b> : leurs niveaux ne représentent pas des quantités et ne peuvent pas être ordonnés. Certains facteurs sont plutôt catégoriels <b>quantitatifs</b> : leurs niveaux représentent des quantités différentes et ont un ordre logique.</p>
+<div class="cols">
+  <div class="box">
+    <h4>Facteurs qualitatifs</h4>
+    <ul>
+      <li><b>Traitement</b> : psychothérapeutique, pharmacologique, physiothérapeutique</li>
+      <li><b>Type de médicament</b> : antidépresseur, anxiolytique, placebo</li>
+    </ul>
+  </div>
+  <div class="box">
+    <h4>Facteurs quantitatifs</h4>
+    <ul>
+      <li><b>Dose d’un médicament</b> : 0, 5, 10 mg</li>
+      <li><b>Nombre d’heures de sommeil</b> : 6, 9, 12 heures</li>
+      <li><b>Durée d’une psychothérapie</b> : 3, 5, 7 semaines</li>
+    </ul>
+  </div>
+</div>
+<p>Avec un facteur quantitatif, lorsque l’analyse de la variance indique que les moyennes diffèrent, on peut se demander quelle est la <b>forme</b> de la relation entre le facteur et la variable dépendante. L’analyse de tendance permet de répondre à des questions comme :</p>
+<ul>
+  <li>Le facteur quantitatif a-t-il un effet linéaire sur la variable dépendante?</li>
+  <li>L’effet change-t-il de direction à un certain point (relation non linéaire)?</li>
+</ul>
+
+<h3 id="polynomiale">Régression polynomiale</h3>
+<p>Les tendances possibles peuvent être décrites par des polynômes de degré croissant :</p>
+<div class="scroll-x">
+<table class="t">
+  <tr><th>Tendance</th><th>Modèle</th><th>Forme</th></tr>
+  <tr><td>Linéaire (degré 1)</td><td>\(\hat{Y} = \beta_0 + \beta_1X\)</td><td>Une droite : aucun changement de direction</td></tr>
+  <tr><td>Quadratique (degré 2)</td><td>\(\hat{Y} = \beta_0 + \beta_1X + \beta_2X^2\)</td><td>Un U ou un U inversé : au plus un changement de direction</td></tr>
+  <tr><td>Cubique (degré 3)</td><td>\(\hat{Y} = \beta_0 + \beta_1X + \beta_2X^2 + \beta_3X^3\)</td><td>Une forme en S : au plus deux changements de direction</td></tr>
+</table>
+</div>
+<p>Pour un facteur à \(k\) niveaux, on peut ajuster un polynôme de degré au plus \(p = k - 1\) (il passe alors exactement par les \(k\) moyennes) :</p>
+<div class="math-block">$$\hat{Y} = \beta_0 + \beta_1X + \beta_2X^2 + \beta_3X^3 + \cdots + \beta_{k-1}X^{k-1}$$</div>
+<p>Un polynôme de degré <i>p</i> peut changer de direction au plus \(p - 1\) fois.</p>
+
+<h3 id="polynomiaux">Contrastes polynomiaux orthogonaux</h3>
+<ul>
+  <li>Un désavantage de la régression polynomiale est que ses différents termes (\(X\), \(X^2\), \(X^3\)…) sont fortement corrélés : ils ne sont pas orthogonaux.</li>
+  <li>Il est donc utile de tester la présence de chaque tendance à l’aide de <b>contrastes polynomiaux orthogonaux</b>.</li>
+  <li>L’orthogonalité permet de tester chaque tendance de façon indépendante et de partitionner parfaitement la SCM du facteur :
+    <div class="math-block">$$SCM_{total} = SCM_{lin} + SCM_{quad} + \cdots + SCM_{k-1}$$</div></li>
+  <li><span class="k k-red">Attention</span> : les coefficients usuels supposent des <b>niveaux également espacés</b> (par exemple 5, 10, 15, 20 mg) et un <b>nombre égal d’unités</b> dans chaque groupe. Si ces conditions ne sont pas respectées, les contrastes ne sont plus parfaitement orthogonaux, mais ils demeurent souvent utiles comme approximation (voir Kirk, 2012, pour la dérivation des coefficients et les cas d’espacements inégaux).</li>
+</ul>
+<div class="scroll-x">
+<table class="t ctr">
+  <tr><th><i>k</i></th><th>Linéaire</th><th>Quadratique</th><th>Cubique</th></tr>
+  <tr><td>3</td><td>(−1, 0, 1)</td><td>(1, −2, 1)</td><td>–</td></tr>
+  <tr><td>4</td><td>(−3, −1, 1, 3)</td><td>(1, −1, −1, 1)</td><td>(−1, 3, −3, 1)</td></tr>
+  <tr><td>5</td><td>(−2, −1, 0, 1, 2)</td><td>(2, −1, −2, −1, 2)</td><td>(−1, 2, 0, −2, 1)</td></tr>
+  <tr><td>6</td><td>(−5, −3, −1, 1, 3, 5)</td><td>(5, −1, −4, −4, −1, 5)</td><td>(−5, 7, 4, −4, −7, 5)</td></tr>
+</table>
+</div>
+<p class="small">Ces coefficients entiers ne suivent pas la convention \(\sum|c_j| = 2\) : la valeur de \(\hat{\gamma}\) n’est donc pas directement interprétable comme une différence de moyennes, mais les statistiques <i>t</i> et <i>F</i>, et la valeur <i>p</i>, n’en dépendent pas.</p>
+<p>Chaque profil de coefficients reproduit la forme qu’il détecte : le contraste linéaire augmente régulièrement, le contraste quadratique forme un U, le contraste cubique change deux fois de direction. Un contraste prend une grande valeur lorsque les moyennes « ressemblent » à ses coefficients.</p>
+</div>
+
+<div class="wide" id="d-tendance" data-num="7" data-title="Contrastes polynomiaux et analyse de tendance"></div>
+
+<div class="prose">
+<div class="exo">
+  <span class="tag">Exercice</span>
+  <ol>
+    <li>Appliquez les différents contrastes polynomiaux en l’absence de tendance dans les données (« Aucune tendance »). Que remarquez-vous?
+      <details class="sol"><summary>solution</summary><div><p>La valeur des trois contrastes est proche de 0, et ils sont rarement significatifs : il n’y a aucune tendance dans les populations, seulement du bruit d’échantillonnage.</p></div></details></li>
+    <li>Appliquez le contraste linéaire à une tendance réelle linéaire. Que remarquez-vous?
+      <details class="sol"><summary>solution</summary><div><p>Le contraste est fortement positif et significatif : les moyennes augmentent régulièrement avec la quantité, comme les coefficients \((-3, -1, 1, 3)\). La SCM linéaire représente presque toute la SCM du facteur.</p></div></details></li>
+    <li>Appliquez les autres contrastes à la tendance linéaire. Lesquels sont susceptibles d’être significatifs?
+      <details class="sol"><summary>solution</summary><div><p>Seulement le contraste linéaire. Les contrastes quadratique et cubique valent environ 0 (à l’erreur d’échantillonnage près), puisque le profil linéaire ne contient pas de composante quadratique ou cubique; ils ne seront significatifs que dans environ 5 % des cas (erreurs de type I).</p></div></details></li>
+    <li>Pour chaque tendance réelle, comptez le nombre de changements de direction et comparez-le à \(p - 1\).
+      <details class="sol"><summary>solution</summary><div><p>Linéaire : aucun changement de direction (\(1 - 1 = 0\)); quadratique : un changement (\(2 - 1 = 1\)); cubique : deux changements (\(3 - 1 = 2\)). Ici, chaque profil atteint le maximum possible, mais un polynôme de degré <i>p</i> peut changer de direction <em>moins</em> de \(p - 1\) fois (par exemple, une courbe quadratique dont le sommet se trouve hors de l’intervalle étudié).</p></div></details></li>
+    <li>Vérifiez dans le tableau que la somme des SCM des trois contrastes est égale à la SCM du facteur. Pourquoi?
+      <details class="sol"><summary>solution</summary><div><p>Les trois contrastes polynomiaux forment un ensemble orthogonal complet (\(k - 1 = 3\) contrastes) et les groupes sont de même taille : ils partitionnent exactement la SCM du facteur.</p></div></details></li>
+  </ol>
+</div>
+
+<h3 id="inference-tendance">Inférence pour l’analyse de tendance</h3>
+<ul>
+  <li>Les contrastes polynomiaux se testent comme les autres contrastes. Dans SPSS, on utilise généralement le test <i>F</i> :
+    <div class="math-block">$$SCM_{tendance_p} = \frac{n\left(\sum_j c_{pj}\bar{Y}_j\right)^2}{\sum_j c_{pj}^2} \qquad\qquad F_{tendance_p} = \frac{SCM_{tendance_p}}{MCR} \sim F(1,\, N-k)$$</div></li>
+  <li>Plusieurs contrastes polynomiaux peuvent être significatifs à la fois. Par exemple, des tendances linéaire et quadratique significatives suggèrent une augmentation qui s’accélère ou ralentit.</li>
+  <li>Pour évaluer à quel point une tendance explique les données, il est utile de calculer une taille d’effet pour chaque tendance. Pour un effet à \(dl_{num}\) degrés de liberté, et donc pour un contraste (\(dl_{num} = 1\)) :
+    <div class="math-block">$$\omega^2 = \frac{SCM - dl_{num} \times MCR}{SCT + MCR} \qquad\qquad \omega^2_{tendance} = \frac{SCM_{tendance} - MCR}{SCT + MCR}$$</div></li>
+  <li>En pratique, les tendances au-delà de la cubique sont rarement interprétables théoriquement et peuvent refléter du bruit plutôt qu’un véritable effet.</li>
+</ul>
+
+<h3 id="tendance-apriori">Tendances <i>a priori</i> et <i>post hoc</i></h3>
+<ul>
+  <li>Les contrastes polynomiaux sont orthogonaux : ils peuvent donc faire l’objet d’hypothèses distinctes formulées <i>a priori</i>. On utilise alors le seuil alpha nominal (par exemple 0.05) pour chaque tendance.</li>
+  <li>Lorsque les contrastes polynomiaux sont effectués dans des analyses exploratoires, on doit corriger pour le nombre de tests.</li>
+  <li>Lors de l’exploration, on peut faire un test global sur la variance non expliquée par les tendances déjà testées, pour vérifier s’il est pertinent d’explorer les tendances d’ordre supérieur :</li>
+</ul>
+<div class="math-block">$$F_{écart} = \frac{\left(SCM_{total} - SCM_{tendances}\right)/\left((k-1) - dl_{tendances}\right)}{MCR} \qquad\qquad F_{écart\,lin} = \frac{\left(SCM_{total} - SCM_{linéaire}\right)/(k-2)}{MCR}$$</div>
+<p>Le second test, avec \(k - 2\) et \(N - k\) degrés de liberté, vérifie s’il reste une variation non linéaire significative une fois la tendance linéaire retirée.</p>
+
+<!-- =================================================================== 9 -->
+<h2 id="atelier" data-toc="9. Atelier pratique"><span class="n">9</span>Atelier pratique</h2>
+<p>L’atelier utilise les données de l’étude 3 de Pfattheicher et coll. (2020), <i lang="en">The emotional path to action: Empathy promotes physical distancing and wearing of face masks during the COVID-19 pandemic</i> (<a href="https://doi.org/10.1177/0956797620964422" target="_blank" rel="noopener">article</a>). Les questions de recherche :</p>
+<ul>
+  <li>Le respect des mesures sanitaires est-il un acte prosocial, donc associé à l’empathie?</li>
+  <li>Un message qui suscite davantage d’empathie favorise-t-il la motivation à respecter la distanciation physique, par rapport à un message qui contient seulement de l’information?</li>
+</ul>
+<p>Les participantes et participants ont été assignés aléatoirement à l’une de trois conditions, dans cet ordre dans le fichier : <b>contrôle</b>, <b>information seulement</b> et <b>information + empathie</b>. Utilisez le fichier <code>Study3_cours5.sav</code> (disponible sur le site du cours dans monPortail) et la variable indépendante <code>bed_trend</code>.</p>
+
+<h3 id="atelier1">Exercice 1 : contrastes <i>a priori</i></h3>
+<ol>
+  <li>Testez ces hypothèses à l’aide de contrastes <i>a priori</i> :
+    <div class="math-block">$$\begin{aligned} H_0 &: \mu_{info+empathie} = \frac{\mu_{contrôle} + \mu_{info}}{2} & H_1 &: \mu_{info+empathie} > \frac{\mu_{contrôle} + \mu_{info}}{2}\\ H'_0 &: \mu_{contrôle} = \mu_{info} & H'_1 &: \mu_{contrôle} < \mu_{info}\\ H''_0 &: \mu_{info+empathie} = \mu_{info} & H''_1 &: \mu_{info+empathie} \neq \mu_{info}\end{aligned}$$</div></li>
+  <li>Quelle est la valeur <i>p</i> de chacun de ces tests?</li>
+  <li>Ces contrastes sont-ils orthogonaux?</li>
+  <li>Le résultat du dernier contraste reproduit-il les résultats rapportés dans l’article? Pourquoi?</li>
+</ol>
+<div class="box">
+  <span class="tag">Dans SPSS</span>
+  <ol>
+    <li><b>Analyse &gt; Comparer les moyennes &gt; ANOVA à 1 facteur</b>. Placez la variable dépendante dans « Liste des variables dépendantes » et <code>bed_trend</code> dans « Facteur ».</li>
+    <li>Cliquez sur <b>Contrastes…</b>. Entrez le premier coefficient dans « Coefficients », cliquez sur <b>Ajouter</b>, puis répétez pour chaque niveau, <em>dans l’ordre des niveaux du facteur</em> (contrôle, info, info + empathie). Vérifiez que la « Somme des coefficients » affichée vaut 0.</li>
+    <li>Cliquez sur <b>Suivant</b> pour entrer le contraste suivant, puis sur <b>Poursuivre</b> et <b>OK</b>.</li>
+  </ol>
+  <p><b>Dans la sortie</b> : le tableau « Coefficients de contraste » permet de vérifier les coefficients entrés. Le tableau « Tests de contraste » donne, pour chaque contraste, la valeur du contraste (\(\hat{\gamma}\)), son erreur standard, <i>t</i>, les ddl et la signification bilatérale, sur deux lignes : « Supposer l’égalité des variances » (MCR, \(N - k\) ddl) et « Ne suppose pas l’égalité des variances » (approche de Welch). La valeur <i>p</i> affichée est bilatérale : pour une hypothèse unidirectionnelle, on la divise par 2, à condition que l’effet observé soit dans la direction prédite.</p>
+</div>
+
+<h3 id="atelier2">Exercice 2 : contrastes <i>post hoc</i></h3>
+<ol>
+  <li>Testez toutes les comparaisons pairées de moyennes en utilisant les procédures suivantes pour corriger l’inflation de la probabilité de faire une erreur de type I : a) LSD; b) Bonferroni; c) Šidák; d) Tukey.</li>
+  <li>L’interprétation des résultats pour les hypothèses \(H'_0\) et \(H''_0\) de l’exercice 1 aurait-elle été la même si ces hypothèses n’avaient pas été formulées <i>a priori</i>?</li>
+  <li>Quel type de correction est le plus sévère?</li>
+</ol>
+<div class="box">
+  <span class="tag">Dans SPSS</span>
+  <p><b>Analyse &gt; Comparer les moyennes &gt; ANOVA à 1 facteur &gt; Post hoc…</b>, puis cochez LSD, Bonferroni, Sidak et Tukey sous « Hypothèse de variances égales ».</p>
+  <p><b>Dans la sortie</b> : le tableau « Comparaisons multiples » présente, pour chaque procédure et chaque paire (I, J), la différence des moyennes (I − J), l’erreur standard, la signification (valeur <i>p</i> déjà corrigée, à comparer à 0.05) et l’intervalle de confiance à 95 %. Chaque paire y figure deux fois (I − J et J − I). Pour Tukey, le tableau « Sous-ensembles homogènes » regroupe les conditions dont les moyennes ne diffèrent pas significativement.</p>
+</div>
+
+<h3 id="atelier3">Exercice 3 : analyse de tendance</h3>
+<p>Supposons que l’intervention puisse être interprétée de façon quantitative (variable <code>bed_trend</code>) : contrôle = aucune intervention = 0; information seulement = un peu d’intervention = 1; information + empathie = beaucoup d’intervention = 2.</p>
+<ol>
+  <li>Produisez une figure des moyennes. Quel type de tendance semble présent dans les données?</li>
+  <li>Effectuez et interprétez des contrastes pour tester la tendance linéaire et la tendance quadratique dans les données.</li>
+  <li>Faites la même chose en utilisant les contrastes polynomiaux proposés par SPSS. Obtenez-vous les mêmes résultats?</li>
+  <li>Testez les tendances quadratique et cubique dans ces données. Que remarquez-vous?</li>
+</ol>
+<div class="box">
+  <span class="tag">Dans SPSS</span>
+  <ul>
+    <li>Figure : <b>ANOVA à 1 facteur &gt; Options…</b>, cochez <b>Tracé des moyennes</b>.</li>
+    <li>Contrastes entrés à la main : <b>Contrastes…</b>, puis les coefficients de la tendance voulue (tableau des contrastes polynomiaux ci-dessus, pour <i>k</i> = 3).</li>
+    <li>Contrastes polynomiaux de SPSS : <b>Contrastes…</b>, cochez <b>Polynomial</b> et choisissez le <b>Degré</b> (linéaire, quadratique, cubique…).</li>
+  </ul>
+  <p><b>Dans la sortie</b> : avec l’option Polynomial, le tableau ANOVA décompose la ligne « Inter-groupes » en « Terme linéaire » et, selon le degré choisi, « Terme quadratique », etc. Pour chaque terme, la ligne « Contraste » teste la tendance et la ligne « Écart » teste la variation inter-groupes qui reste après avoir retiré les tendances jusqu’à ce degré (le \(F_{écart}\) présenté plus haut). SPSS utilise des coefficients polynomiaux normalisés (dont la somme des carrés vaut 1).</p>
+</div>
+
+<hr>
+<h2 id="references" data-toc="Références" style="margin-top:0">Références</h2>
+<p class="small">Badillo, S., Banfai, B., Birzele, F., Davydov, I. I., Hutchinson, L., Kam-Thong, T., … Zhang, J. D. (2020). An introduction to machine learning. <i>Clinical Pharmacology &amp; Therapeutics, 107</i>(4), 871-885.</p>
+<p class="small">Kirk, R. E. (2012). <i>Experimental design: Procedures for the behavioral sciences</i>. Sage.</p>
+<p class="small">Munafò, M. R., Nosek, B. A., Bishop, D. V. M., Button, K. S., Chambers, C. D., Percie du Sert, N., … Ioannidis, J. P. A. (2017). A manifesto for reproducible science. <i>Nature Human Behaviour, 1</i>(1), 0021.</p>
+<p class="small">Pfattheicher, S., Nockur, L., Böhm, R., Sassenrath, C. et Petersen, M. B. (2020). The emotional path to action: Empathy promotes physical distancing and wearing of face masks during the COVID-19 pandemic. <i>Psychological Science, 31</i>(11), 1363-1373.</p>
+<p class="small">Rutherford, A. (2011). <i>ANOVA and ANCOVA: A GLM approach</i> (2<sup>e</sup> éd.). Wiley.</p>
+<p class="small">Tabachnick, B. G. et Fidell, L. S. (2007). <i>Experimental designs using ANOVA</i>. Thomson/Brooks/Cole.</p>
+
+<nav class="pager" aria-label="Navigation entre les cours"></nav>
+<footer class="site">Michel-Pierre Coll, École de psychologie, Université Laval. Projet soutenu par le Programme d’appui à l’innovation pédagogique de l’Université Laval.</footer>
+</div>
+</main>
+<aside class="toc" aria-label="Sur cette page"></aside>
+</div>
+
+<script src="../assets/vendor/katex/katex.min.js"></script>
+<script src="../assets/vendor/katex/auto-render.min.js"></script>
+<script src="../assets/js/site.js"></script>
+<script src="../assets/js/stats.js"></script>
+<script src="../assets/js/plot.js"></script>
+<script src="../assets/js/cours05.js"></script>
+</body>
+</html>

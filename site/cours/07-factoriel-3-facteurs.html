@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="fr" data-root="..">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cours 7 · Plans factoriels complètement aléatoires II · PSY-7000</title>
+<meta name="description" content="Cours 7 de PSY-7000 : taille d’effet et puissance dans les plans factoriels, tests d’effets simples, interaction facteur-contraste, plans à trois facteurs et plans déséquilibrés, avec simulations interactives.">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/site.css">
+<script>try{var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<style>
+  /* Compléments propres au cours 7 */
+  .demo-table { padding: 0 20px 6px; }
+  .demo-table .at-title { font-size: 14px; font-weight: 650; margin: 10px 0 0; }
+  table.t.at { font-size: 14px; margin: 8px 0 12px; font-variant-numeric: tabular-nums; }
+  table.t.at th, table.t.at td { padding: 6px 10px; white-space: nowrap; }
+  table.t.at td:not(:first-child), table.t.at th:not(:first-child) { text-align: right; }
+  table.t.at tr.hl td { background: var(--accent-wash); font-weight: 650; }
+  table.t.num td:not(:first-child), table.t.num th:not(:first-child) { text-align: right; font-variant-numeric: tabular-nums; }
+  table.t.num { font-size: 15px; }
+  table.t.num th, table.t.num td { padding: 8px 10px; }
+  .presets { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 14px 20px 0; font-size: 14px; color: var(--ink-2); }
+  .chipbtn { border: 1px solid var(--axis); background: var(--surface); color: var(--ink); border-radius: 99px; padding: 3px 12px; font: inherit; font-size: 13.5px; cursor: pointer; }
+  .chipbtn:hover { border-color: var(--accent); color: var(--accent); }
+  .p3 { padding-top: 12px; }
+  .panel figcaption b.t { font-weight: 650; }
+  .dg .bx { stroke-width: 1.6; }
+  .dg .bx-t { fill: color-mix(in srgb, var(--bad) 20%, var(--surface)); stroke: var(--bad); }
+  .dg .bx-m { fill: color-mix(in srgb, var(--s1) 16%, var(--surface)); stroke: var(--s1); }
+  .dg .bx-r { fill: color-mix(in srgb, var(--s2) 18%, var(--surface)); stroke: var(--s2); }
+  .dg .bx-c { fill: color-mix(in srgb, var(--s3) 16%, var(--surface)); stroke: var(--s3); }
+  .dg .bx-n { fill: var(--surface-2); stroke: var(--axis); }
+  .dg .ln { stroke: var(--ink-2); stroke-width: 1.5; fill: none; }
+  .dg .dsh { stroke: var(--s3); stroke-width: 2.2; stroke-dasharray: 7 5; fill: none; }
+  .dg text.t13 { font-size: 13px; }
+  .dg text.t12 { font-size: 12px; font-weight: 500; }
+  .report { border-left: 4px solid var(--s3); }
+  .report p { font-size: 16px; }
+</style>
+</head>
+<body data-lesson="7">
+<div class="layout">
+<nav class="sidebar" aria-label="Cours"></nav>
+<main>
+<div class="prose">
+
+<p class="eyebrow">Cours 7</p>
+<h1>Plans factoriels complètement aléatoires II</h1>
+<p class="lede">Comment planifier la puissance d’un plan factoriel, décomposer une interaction significative et interpréter les plans qui comportent trois facteurs ou plus?</p>
+
+<div class="box key">
+  <span class="tag">Objectifs</span>
+  <ul>
+    <li>Connaître les particularités de l’analyse de puissance pour un plan factoriel.</li>
+    <li>Pouvoir décomposer une interaction à l’aide de tests d’effets simples.</li>
+    <li>Comprendre l’utilisation de l’interaction facteur-contraste pour analyser une interaction.</li>
+    <li>Connaître les particularités d’un plan factoriel à plus de deux facteurs et l’analyse des interactions de haut niveau.</li>
+  </ul>
+</div>
+
+<details class="box">
+  <summary><b>Concepts clés de ce cours</b></summary>
+  <ul class="chips" style="margin-top:12px">
+    <li>η² et η² partiel</li><li>Puissance pour un effet principal dans un plan factoriel</li><li>Puissance pour une interaction dans un plan factoriel</li><li>Principe de hiérarchie</li><li>Effet simple</li><li>Tests d’effets simples</li><li>Choix d’un ensemble d’effets simples</li><li>Contrôle de l’erreur de type I dans les effets simples</li><li>Interaction facteur-contraste</li><li>Plan à trois facteurs</li><li>Interaction triple</li><li>Interprétation d’une interaction à plus de deux facteurs</li><li>Interaction simple</li><li>Plan déséquilibré</li><li>Moyennes brutes et moyennes ajustées</li>
+  </ul>
+</details>
+
+<!-- =================================================================== PARTIE 1 -->
+<p class="part">Première partie · Révision</p>
+<h2 id="revision" data-toc="1. Révision du plan factoriel"><span class="n">1</span>Révision du plan factoriel</h2>
+
+<h3 id="avantages">Avantages et inconvénients</h3>
+<p>Combiner la manipulation de plusieurs facteurs dans un seul plan d’expérience le rend plus <b>efficient</b> et permet d’évaluer l’<b>interaction</b> entre les facteurs. Montgomery (2012) montre que, par rapport à une série d’expériences qui varient un seul facteur à la fois, l’efficience relative d’un plan factoriel augmente avec le nombre de facteurs : elle est de 1.5 pour deux facteurs à deux niveaux, de 2 pour trois facteurs et de 3.5 pour six facteurs (soit \((k+1)/2\) pour <i>k</i> facteurs à deux niveaux).</p>
+<p>En revanche, lorsque plusieurs facteurs sont combinés, l’interprétation des résultats peut rapidement devenir <b>complexe</b>, et le nombre de tests possibles mène à un problème de <b>comparaisons multiples</b>. Un plan 3 × 3 × 3 comporte déjà 27 cellules, trois effets principaux, trois interactions doubles et une interaction triple.</p>
+
+<h3 id="interaction">L’interaction : une différence de différences</h3>
+<ul>
+  <li>Une <span class="k k-blue">interaction</span> est présente lorsque l’effet d’un facteur <b>dépend</b> du niveau d’un autre facteur.</li>
+  <li>L’effet d’un facteur à un niveau donné d’un autre facteur est un <span class="k k-teal">effet simple</span>.</li>
+  <li>Si les effets simples sont tous identiques, il n’y a pas d’interaction; s’ils diffèrent, il y a interaction. L’interaction est donc une <b>différence de différences</b>.</li>
+  <li>L’interaction peut impliquer des facteurs quantitatifs, qualitatifs ou les deux.</li>
+</ul>
+</div>
+
+<div class="wide demo" id="f-inter"></div>
+
+<div class="prose">
+<p>Dans le panneau A, l’entraînement est plus efficace que le contrôle à chaque durée, mais l’écart grandit avec le nombre de semaines : les effets simples diffèrent sans changer de signe. Dans le panneau B, l’effet de l’entraînement change de signe selon la durée : c’est une interaction croisée, et les effets principaux sont nuls.</p>
+
+<h3 id="partition">Partition de la variation</h3>
+<p>Au cours 6, nous avons vu que, dans un plan factoriel complètement aléatoire et équilibré à deux facteurs, la variation totale (SCT) se divise en une variation expliquée par le modèle (SCM) et une variation résiduelle (SCR). La variation du modèle se divise elle-même, sans recouvrement, entre les deux effets principaux et l’interaction :</p>
+
+<figure class="diagram">
+  <svg class="dg" viewBox="0 0 520 172" width="520" role="img" aria-label="La SCT se divise en SCM et SCR; la SCM se divise en SCM de A, SCM de B et SCM de l’interaction AB">
+    <path class="ln" d="M260 44V56H170V70M260 56H350V70M170 104V116H70V130M170 116H200V130M170 116H445V130"/>
+    <rect class="bx bx-t" x="205" y="10" width="110" height="34" rx="6"/><text x="260" y="32">SCT</text>
+    <rect class="bx bx-m" x="115" y="70" width="110" height="34" rx="6"/><text x="170" y="92">SCM</text>
+    <rect class="bx bx-r" x="295" y="70" width="110" height="34" rx="6"/><text x="350" y="92">SCR</text>
+    <rect class="bx bx-m" x="10" y="130" width="120" height="34" rx="6"/><text x="70" y="152">SCM<tspan dy="4" font-size="10">A</tspan></text>
+    <rect class="bx bx-m" x="140" y="130" width="120" height="34" rx="6"/><text x="200" y="152">SCM<tspan dy="4" font-size="10">B</tspan></text>
+    <rect class="bx bx-m" x="380" y="130" width="130" height="34" rx="6"/><text x="445" y="152">SCM<tspan dy="4" font-size="10">AB</tspan></text>
+  </svg>
+  <figcaption>Partition de la somme des carrés dans un plan factoriel équilibré à deux facteurs.</figcaption>
+</figure>
+
+<p>Chaque source est testée en divisant sa moyenne des carrés (MCM) par la moyenne des carrés résiduels (MCR), ce qui donne une valeur <i>F</i>. Pour un plan <i>p</i> × <i>q</i> avec <i>n</i> unités par cellule et \(N = npq\) :</p>
+<div class="scroll-x">
+<table class="t">
+  <tr><th>Source</th><th>Degrés de liberté</th><th>Test</th></tr>
+  <tr><td>Facteur A</td><td>\(p-1\)</td><td>\(F = MCM_A / MCR\)</td></tr>
+  <tr><td>Facteur B</td><td>\(q-1\)</td><td>\(F = MCM_B / MCR\)</td></tr>
+  <tr><td>Interaction AB</td><td>\((p-1)(q-1)\)</td><td>\(F = MCM_{AB} / MCR\)</td></tr>
+  <tr><td>Résiduelle</td><td>\(N-pq\)</td><td></td></tr>
+</table>
+</div>
+
+<h2 id="taille" data-toc="2. La taille d’effet"><span class="n">2</span>La taille d’effet dans un plan factoriel</h2>
+<p>Même lorsque l’effet d’un facteur ou d’une interaction est significatif, sa taille peut varier considérablement : avec de grands échantillons, de très petits effets deviennent significatifs. Il importe donc de quantifier la taille de chaque effet. Une mesure populaire, rapportée par SPSS, est η², la proportion de la variation totale expliquée :</p>
+<div class="math-block">$$\eta^2 = \frac{SCM}{SCT}$$</div>
+<p>Un η² de 1 indique que la manipulation explique toute la variation de la variable dépendante; un η² de 0, qu’elle n’en explique aucune. Dans un plan factoriel, cette mesure devient toutefois difficile à interpréter : plus on ajoute de facteurs, plus la part de la variation totale qui revient à un facteur donné diminue, simplement parce que les autres facteurs expliquent eux aussi de la variation. Pour le facteur A d’un plan à deux facteurs :</p>
+<div class="math-block">$$\eta^2_A = \frac{SCM_A}{SCM_A + SCM_B + SCM_{AB} + SCR}$$</div>
+<p>On retire donc du dénominateur la variation expliquée par les autres effets. Ces mesures sont dites <b>partielles</b> (η²<sub>p</sub>) :</p>
+<div class="math-block">$$\eta^2_{p,A} = \frac{SCM_A}{SCM_A + SCR} \qquad \eta^2_{p,B} = \frac{SCM_B}{SCM_B + SCR} \qquad \eta^2_{p,AB} = \frac{SCM_{AB}}{SCM_{AB} + SCR}$$</div>
+<p>On les interprète de façon semblable à η². Leur comparaison avec les effets d’autres expériences est toutefois plus délicate, puisqu’elles dépendent des autres caractéristiques du plan, qui peuvent réduire la somme des carrés résiduels (Cohen, 1973). Des mesures dites <em>généralisées</em> ont été proposées pour pallier cette difficulté (Olejnik et Algina, 2003). Contrairement aux η², les η²<sub>p</sub> d’un même plan ne s’additionnent pas : leur somme peut dépasser 1.</p>
+<div class="scroll-x">
+<table class="t" style="max-width:420px">
+  <tr><th>Interprétation usuelle</th><th>Petit</th><th>Moyen</th><th>Grand</th></tr>
+  <tr><th>η²<sub>p</sub></th><td>0.01</td><td>0.06</td><td>0.14</td></tr>
+  <tr><th>ω²<sub>p</sub></th><td>0.01</td><td>0.06</td><td>0.14</td></tr>
+</table>
+</div>
+<p class="small">Ces seuils proviennent des conventions de Cohen pour η²; leur transposition aux mesures partielles est une convention répandue, mais approximative. ω²<sub>p</sub> est une version moins biaisée de η²<sub>p</sub>, qui tend à surestimer l’effet dans la population, surtout avec de petits échantillons.</p>
+</div>
+
+<div class="wide" id="d-eta" data-num="1" data-title="η² et η² partiel dans un plan 2 × 3"></div>
+
+<div class="prose">
+<div class="exo">
+  <span class="tag">À explorer</span>
+  <ol>
+    <li>Ajustez les moyennes pour maximiser l’effet principal du Type d’intervention, sans effet du Nombre de semaines ni interaction.
+      <details class="sol"><summary>solution</summary><div><p>Placez toutes les moyennes Contrôle à un extrême (par exemple 0) et toutes les moyennes Entraînement à l’autre (par exemple 100). La taille d’effet du Type d’intervention est alors très grande, et celles du Nombre de semaines et de l’interaction sont presque nulles (elles ne reflètent que le hasard de l’échantillonnage).</p></div></details></li>
+    <li>Maximisez l’effet principal du Nombre de semaines, sans effet du Type d’intervention ni interaction. Quel type de tendance obtenez-vous?
+      <details class="sol"><summary>solution</summary><div><p>Par exemple, 0, 50 et 100 aux trois durées, à la fois pour Contrôle et pour Entraînement. La tendance est linéaire (et identique dans les deux types d’intervention, donc sans interaction).</p></div></details></li>
+    <li>Maximisez l’interaction sans obtenir d’effets principaux.
+      <details class="sol"><summary>solution</summary><div><p>Il faut une interaction croisée dans laquelle les effets principaux s’annulent : par exemple, Contrôle = 0, 50, 100 et Entraînement = 100, 50, 0. Les moyennes marginales sont alors toutes égales à 50.</p></div></details></li>
+    <li>Dans quelles situations η² et η²<sub>p</sub> sont-ils semblables? Dans quelles situations diffèrent-ils?
+      <details class="sol"><summary>solution</summary><div><p>Les deux mesures ont le même numérateur; seul le dénominateur diffère, de la variation expliquée par les <em>autres</em> effets. Elles sont donc semblables lorsqu’un seul effet est important (comme dans les questions 1 à 3) : les autres effets n’ajoutent presque rien au dénominateur de η². Elles diffèrent lorsque plusieurs effets expliquent une part importante de la variation : η²<sub>p</sub> est alors nettement plus grand que η². Par exemple, avec Contrôle = 16, 36, 50, Entraînement = 60, 43, 100, une erreur de 3 et <i>n</i> = 10, les trois effets sont importants et chaque η²<sub>p</sub> dépasse largement le η² correspondant.</p></div></details></li>
+    <li>Gardez les moyennes fixes et augmentez l’erreur. Qu’arrive-t-il aux deux mesures?
+      <details class="sol"><summary>solution</summary><div><p>Elles diminuent toutes les deux, puisque la SCR augmente et fait partie des deux dénominateurs. La taille d’effet dépend autant de la variabilité de la mesure que de la différence entre les moyennes.</p></div></details></li>
+  </ol>
+</div>
+
+<!-- =================================================================== PARTIE 2 -->
+<p class="part">Deuxième partie · Planifier</p>
+<h2 id="puissance" data-toc="3. L’analyse de puissance"><span class="n">3</span>L’analyse de puissance dans un plan factoriel</h2>
+
+<h3 id="puiss-principaux">Effets principaux</h3>
+<p>L’analyse de puissance <i>a priori</i> pour un plan factoriel est semblable à celle d’un plan à un seul facteur (cours 4). Une particularité du plan factoriel est qu’on peut anticiper une taille d’effet différente pour chacun des facteurs, et donc une taille d’échantillon différente pour atteindre la puissance visée.</p>
+<ul>
+  <li>Le choix du facteur sur lequel baser le calcul peut se faire selon des considérations théoriques : le facteur le plus important pour la question de recherche.</li>
+  <li>Si tous les facteurs sont également importants, on choisit la taille d’échantillon selon la <b>plus petite</b> taille d’effet anticipée parmi tous les facteurs.</li>
+</ul>
+<p>Dans G*Power, on choisit <i>F tests</i>, puis <i>ANOVA: Fixed effects, special, main effects and interactions</i>. On indique la taille d’effet <i>f</i> anticipée (\(f = \sqrt{\eta^2_p / (1-\eta^2_p)}\)), le seuil α, la puissance visée, les degrés de liberté du numérateur (ceux de l’effet testé, par exemple \(p-1\) pour un effet principal ou \((p-1)(q-1)\) pour une interaction) et le nombre de groupes (le nombre de cellules du plan, \(p \times q\)). Le logiciel donne la taille d’échantillon <em>totale</em>.</p>
+
+<h3 id="puiss-interaction">Interactions et principe de hiérarchie</h3>
+<p>L’analyse de puissance pour une interaction peut suivre la même approche. Toutefois, selon le type d’interaction attendu, la taille d’effet d’une interaction est généralement plus petite que celle des effets principaux, puisqu’elle repose sur une différence de différences.</p>
+<p>Selon le <b>principe de hiérarchie</b>, les effets principaux ont généralement une taille d’effet plus grande que les interactions doubles, qui ont elles-mêmes une taille d’effet plus grande que les interactions triples, et ainsi de suite (Li et al., 2006).</p>
+
+<figure class="diagram">
+  <svg class="dg" viewBox="0 0 520 236" width="520" role="img" aria-label="Principe de hiérarchie : les effets principaux sont en général plus grands que les interactions doubles, elles-mêmes plus grandes que les interactions triples et quadruples">
+    <rect class="bx bx-n" x="130" y="8" width="260" height="78" rx="4"/>
+    <rect class="bx bx-m" x="150" y="28" width="44" height="50" rx="3"/><text class="big" x="172" y="62">A</text>
+    <rect class="bx bx-m" x="206" y="46" width="20" height="20" rx="2"/><text class="t12" x="216" y="61">B</text>
+    <rect class="bx bx-m" x="238" y="18" width="62" height="64" rx="3"/><text class="big" x="269" y="60" style="font-size:34px">C</text>
+    <rect class="bx bx-m" x="314" y="40" width="30" height="30" rx="3"/><text x="329" y="60">D</text>
+    <text class="t12" x="455" y="50" style="text-anchor:start" dx="-60">effets principaux</text>
+    <rect class="bx bx-n" x="95" y="92" width="330" height="48" rx="4"/>
+    <rect class="bx bx-c" x="112" y="104" width="34" height="24" rx="2"/><text class="t12" x="129" y="121">AB</text>
+    <rect class="bx bx-c" x="156" y="99" width="50" height="34" rx="2"/><text x="181" y="122" style="font-size:18px">AC</text>
+    <rect class="bx bx-c" x="216" y="103" width="38" height="26" rx="2"/><text class="t12" x="235" y="121">AD</text>
+    <rect class="bx bx-c" x="264" y="108" width="18" height="16" rx="2"/><text class="t12" x="273" y="120" style="font-size:9px">BC</text>
+    <rect class="bx bx-c" x="292" y="108" width="22" height="16" rx="2"/><text class="t12" x="303" y="120" style="font-size:9px">BD</text>
+    <rect class="bx bx-c" x="324" y="108" width="22" height="16" rx="2"/><text class="t12" x="335" y="120" style="font-size:9px">CD</text>
+    <text class="t12" x="360" y="121" style="text-anchor:start">interactions doubles</text>
+    <rect class="bx bx-n" x="60" y="146" width="400" height="40" rx="4"/>
+    <rect class="bx bx-r" x="80" y="157" width="30" height="18" rx="2"/><text class="t12" x="95" y="170" style="font-size:10px">ABC</text>
+    <rect class="bx bx-r" x="122" y="153" width="46" height="26" rx="2"/><text class="t12" x="145" y="171" style="font-size:13px">ABD</text>
+    <rect class="bx bx-r" x="180" y="158" width="28" height="16" rx="2"/><text class="t12" x="194" y="170" style="font-size:9px">ACD</text>
+    <rect class="bx bx-r" x="220" y="158" width="28" height="16" rx="2"/><text class="t12" x="234" y="170" style="font-size:9px">BCD</text>
+    <text class="t12" x="290" y="171" style="text-anchor:start">interactions triples</text>
+    <rect class="bx bx-n" x="25" y="192" width="470" height="36" rx="4"/>
+    <rect class="bx bx-t" x="160" y="203" width="30" height="14" rx="2"/><text class="t12" x="175" y="214" style="font-size:8.5px">ABCD</text>
+    <text class="t12" x="290" y="215" style="text-anchor:start">interaction quadruple</text>
+  </svg>
+  <figcaption>Principe de hiérarchie, d’après Li et al. (2006). La taille des boîtes représente la taille des effets dans un plan fictif à quatre facteurs.</figcaption>
+</figure>
+
+<p>Pour ces raisons, plusieurs auteurs suggèrent qu’il faut une taille d’échantillon de <b>4 à 16 fois</b> plus grande pour détecter une interaction double que pour détecter un effet principal (Simonsohn, 2014; Gelman et al., 2020). L’argument est simple dans un plan 2 × 2 : à taille d’échantillon égale, l’erreur standard d’une différence de différences est deux fois plus grande que celle de la différence entre deux moyennes marginales. Il faut donc quatre fois plus d’unités pour estimer avec la même précision une interaction aussi grande (en différence de différences) que l’effet principal, et seize fois plus pour une interaction deux fois plus petite.</p>
+<p>La taille d’effet possible pour une interaction dépend du <b>type d’interaction</b> anticipé. Une interaction croisée mène par exemple à un effet plus grand qu’une interaction dans laquelle l’effet est simplement atténué dans un des groupes. Il est donc souvent plus adéquat de faire l’analyse de puissance pour une interaction par <b>simulation</b>, à partir des moyennes anticipées, plutôt qu’à partir d’une taille d’effet standardisée. Certains logiciels le permettent pour les plans factoriels, par exemple <i>Superpower</i> dans R (Lakens et Caldwell, 2021). La simulation suivante fait ce calcul pour quatre scénarios.</p>
+</div>
+
+<div class="wide" id="d-puiss" data-num="2" data-title="Puissance pour les effets principaux et l’interaction (plan 2 × 2)"></div>
+
+<div class="prose">
+<div class="exo">
+  <span class="tag">Exercice · discussion</span>
+  <p>Comparez les scénarios « Sans interaction », « Interaction partielle » et « Effet dans un seul groupe ». Selon le type d’interaction attendu, pourquoi la taille d’effet d’une interaction est-elle généralement plus petite que celle des effets principaux?</p>
+</div>
+<div class="exo">
+  <span class="tag">À explorer</span>
+  <ol>
+    <li>Dans le scénario « Interaction partielle », comparez le <i>n</i> par cellule nécessaire pour atteindre 80 % de puissance pour l’effet principal Intervention et pour l’interaction.
+      <details class="sol"><summary>solution</summary><div><p>L’effet du traitement est de 10 points dans la condition A et de 60 points dans la condition B. L’effet principal de l’intervention (35 points en moyenne) est donc beaucoup plus facile à détecter que l’interaction (une différence de différences de 50 points, qui se répartit sur les quatre cellules). Avec σ = 60, il faut environ deux fois plus d’unités par cellule pour l’interaction que pour l’effet principal.</p></div></details></li>
+    <li>Dans le scénario « Effet dans un seul groupe », que remarquez-vous?
+      <details class="sol"><summary>solution</summary><div><p>Lorsque l’effet du traitement est présent dans une condition et complètement absent dans l’autre, les deux effets principaux et l’interaction ont exactement la même puissance : les trois courbes se superposent. La différence de différences (80 points) est le double de l’effet principal (40 points), ce qui compense exactement le fait que son erreur standard est deux fois plus grande.</p></div></details></li>
+    <li>Passez au scénario « Interaction croisée ». Quelle est la puissance pour les effets principaux? Pour l’interaction?
+      <details class="sol"><summary>solution</summary><div><p>Les effets principaux sont nuls : il n’y a rien à détecter. L’interaction, elle, est très grande, puisque les effets simples sont de signes opposés (+60 et −60) : la puissance est élevée même avec peu d’unités. C’est le type d’interaction le plus facile à détecter.</p></div></details></li>
+    <li>Augmentez σ. Le classement des scénarios change-t-il?
+      <details class="sol"><summary>solution</summary><div><p>Non. Toutes les puissances diminuent et toutes les tailles d’échantillon requises augmentent (proportionnellement à σ²), mais l’ordre des effets reste le même : le rapport entre les tailles d’échantillon nécessaires pour deux effets ne dépend que des moyennes anticipées.</p></div></details></li>
+  </ol>
+</div>
+
+<!-- =================================================================== PARTIE 3 -->
+<p class="part">Troisième partie · Décomposer une interaction</p>
+<h2 id="suivi" data-toc="4. Suivre une interaction"><span class="n">4</span>Le suivi d’une interaction significative</h2>
+<p>Lorsqu’une interaction entre deux facteurs est significative, on sait que l’effet d’un facteur n’est pas le même à tous les niveaux de l’autre facteur. Le test <i>F</i> de l’interaction n’indique toutefois pas <em>où</em> se situent ces différences. Comme pour les contrastes qui comparent les niveaux d’un facteur dans un plan à un facteur, on peut effectuer des analyses supplémentaires pour comprendre la nature de l’interaction. Deux approches sont présentées ici :</p>
+<ul>
+  <li>les <span class="k k-blue">tests d’effets simples</span>;</li>
+  <li>les tests d’<span class="k k-teal">interaction facteur-contraste</span>.</li>
+</ul>
+
+<h3 id="difference">La différence entre « significatif » et « non significatif »</h3>
+<p>Une erreur courante consiste à conclure à une interaction parce qu’un effet simple est significatif et qu’un autre ne l’est pas (Gelman et Stern, 2006; Nieuwenhuis et al., 2011). Cette conclusion n’est pas justifiée : si un effet simple donne <i>p</i> = 0.049 et l’autre <i>p</i> = 0.051, il est très peu probable que les deux effets simples diffèrent significativement l’un de l’autre. Nieuwenhuis et al. (2011) ont relevé que, parmi les articles de neurosciences de revues prestigieuses qui pouvaient commettre cette erreur, environ la moitié l’avaient commise.</p>
+<p>Il faut tester directement la différence entre les effets simples, ce que fait le test de l’interaction. <b>Les tests d’effets simples devraient donc être précédés d’un test de l’interaction.</b></p>
+</div>
+
+<div class="wide" id="d-sigdiff" data-num="3" data-title="Un effet simple significatif, l’autre non : y a-t-il une interaction?"></div>
+
+<div class="prose">
+<div class="exo">
+  <span class="tag">À explorer</span>
+  <ol>
+    <li>Avec les valeurs par défaut, les deux effets simples sont identiques (8 points) : il n’y a aucune interaction. Dans quelle proportion des expériences un seul des deux effets simples est-il significatif?
+      <details class="sol"><summary>solution</summary><div><p>Dans près de la moitié des expériences. Avec cette taille d’échantillon, chaque effet simple n’a qu’environ 40 % de puissance; il arrive donc très souvent que l’un soit significatif et l’autre non, par pur hasard. Conclure à une interaction dans ces cas serait une erreur. Le test de l’interaction, lui, ne rejette l’hypothèse nulle que dans environ 5 % des expériences, comme il se doit.</p></div></details></li>
+    <li>Augmentez <i>n</i> jusqu’à 100. Le problème disparaît-il?
+      <details class="sol"><summary>solution</summary><div><p>Il diminue, parce que les deux effets simples deviennent presque toujours significatifs. Mais avec un effet plus petit, le même problème réapparaîtrait : il survient dès que la puissance de chaque test est intermédiaire.</p></div></details></li>
+    <li>Fixez l’effet simple à 12 dans le groupe 1 et à 0 dans le groupe 2, avec <i>n</i> = 20. L’interaction est-elle toujours significative lorsqu’un seul effet simple l’est?
+      <details class="sol"><summary>solution</summary><div><p>Non. Il y a maintenant une vraie interaction (une différence de 12 points entre les effets simples), mais le test de l’interaction a une puissance plus faible que le test de chaque effet simple, puisque son erreur standard est plus grande (\(\sqrt{4 MCR / n}\) contre \(\sqrt{2 MCR / n}\)). Le fait qu’un effet simple soit significatif et l’autre non ne suffit donc pas pour conclure à une interaction, même lorsqu’elle existe.</p></div></details></li>
+  </ol>
+</div>
+
+<h2 id="simples" data-toc="5. Les tests d’effets simples"><span class="n">5</span>Les tests d’effets simples</h2>
+
+<h3 id="simples-logique">Logique</h3>
+<p>Une interaction significative indique que certains des effets simples d’un facteur diffèrent. Elle est donc souvent suivie de <b>tests des effets simples</b>, qui analysent l’effet d’un facteur à chacun des niveaux d’un autre facteur. Un test d’effet simple peut être une comparaison entre deux moyennes si le facteur a deux niveaux, ou une analyse de la variance si le facteur a plus de deux niveaux.</p>
+<p>Dans un plan 2 (Type d’intervention : contrôle, entraînement) × 3 (Nombre de semaines : 4, 8, 12), deux ensembles d’effets simples sont possibles :</p>
+<div class="cols">
+  <div class="box">
+    <h4>Effets simples du Type d’intervention</h4>
+    <ul><li>Type d’intervention à 4 semaines</li><li>Type d’intervention à 8 semaines</li><li>Type d’intervention à 12 semaines</li></ul>
+    <p class="small">Trois comparaisons de deux moyennes.</p>
+  </div>
+  <div class="box">
+    <h4>Effets simples du Nombre de semaines</h4>
+    <ul><li>Nombre de semaines dans Entraînement</li><li>Nombre de semaines dans Contrôle</li></ul>
+    <p class="small">Deux analyses de la variance à trois niveaux.</p>
+  </div>
+</div>
+
+<h3 id="simples-choix">Choisir les effets simples à tester</h3>
+<p>Il n’est généralement ni nécessaire ni recommandé de tester tous les ensembles d’effets simples ou de faire toutes les comparaisons de moyennes deux à deux possibles. Le choix dépend de la question de recherche, des hypothèses et de la nature de l’interaction. Keppel et Wickens (2004) proposent ces suggestions générales pour choisir l’ensemble d’effets simples à tester :</p>
+<ul>
+  <li>choisir le facteur le plus utile ou le plus facile à expliquer;</li>
+  <li>choisir le facteur qui a le plus grand nombre de niveaux (cela limite le nombre d’effets simples à décrire);</li>
+  <li>choisir un facteur quantitatif (on peut alors décrire des tendances);</li>
+  <li>choisir le facteur qui a la plus grande somme des carrés (les effets simples expliqueront plus de variation);</li>
+  <li>choisir un facteur manipulé (il est plus facile de décrire comment la manipulation agit dans chaque groupe que de décrire comment les groupes diffèrent à chaque niveau de la manipulation).</li>
+</ul>
+</div>
+
+<div class="wide demo" id="f-choix"></div>
+
+<div class="prose">
+<div class="exo">
+  <span class="tag">Exercice · discussion</span>
+  <p>Pour chacune des situations A, B et C ci-dessus, quel ensemble d’effets simples choisiriez-vous de tester, et pourquoi?</p>
+</div>
+
+<h3 id="simples-calcul">Calcul</h3>
+<p>Dans la littérature, il est fréquent de tester les effets simples de façon indépendante, en ne considérant que l’erreur des groupes concernés. Toutefois, comme pour les contrastes entre les moyennes d’un facteur, les tests d’effets simples peuvent utiliser le <b>même terme d’erreur que le modèle complet</b>, si les variances sont homogènes et que le plan est équilibré. On profite alors de toute l’information du plan et de plus de degrés de liberté.</p>
+<p>La somme des carrés d’un effet simple s’obtient comme celle d’un effet principal, mais en n’utilisant que les moyennes concernées. Pour l’effet simple du facteur A (à <i>p</i> niveaux) au niveau \(b_k\) du facteur B :</p>
+<div class="math-block">$$SCM_{A \text{ à } b_k} = n\sum_{j=1}^{p}\left(\bar{Y}_{jk}-\bar{Y}_{\cdot k}\right)^2 \qquad dl_{A \text{ à } b_k} = p-1 \qquad MCM_{A \text{ à } b_k} = \frac{SCM_{A \text{ à } b_k}}{dl_{A \text{ à } b_k}}$$</div>
+<div class="math-block">$$F\left(dl_{A \text{ à } b_k},\ dl_{résiduelle}\right) = \frac{MCM_{A \text{ à } b_k}}{MCR}$$</div>
+<p>où \(\bar{Y}_{jk}\) est la moyenne de la cellule \(a_j b_k\) et \(\bar{Y}_{\cdot k}\), la moyenne des cellules au niveau \(b_k\). La MCR et ses degrés de liberté (\(N - pq\)) proviennent du modèle complet : la MCR est calculée à partir des écarts de toutes les observations à la moyenne de leur cellule. Un effet simple à plus de deux niveaux peut ensuite être suivi de contrastes entre les moyennes, comme dans un plan à un facteur.</p>
+<div class="box key">
+  <p>Dans un plan équilibré, la somme des carrés de l’ensemble des effets simples de A est égale à la somme des carrés de l’effet principal de A <em>plus</em> celle de l’interaction : \(\sum_k SCM_{A \text{ à } b_k} = SCM_A + SCM_{AB}\). Les effets simples mélangent donc l’effet principal et l’interaction.</p>
+</div>
+</div>
+
+<div class="wide" id="d-simples" data-num="4" data-title="Tests d’effets simples dans un plan 2 × 3"></div>
+
+<div class="prose">
+<div class="exo">
+  <span class="tag">À explorer</span>
+  <ol>
+    <li>Ajustez les moyennes pour obtenir une interaction significative, puis comparez les effets simples du Nombre de semaines et ceux du Type d’intervention. Lesquels sont les plus faciles à interpréter?
+      <details class="sol"><summary>solution</summary><div><p>Cela dépend de la nature de l’interaction. Si elle décrit des tendances différentes dans chaque type d’intervention (par exemple Contrôle = 50, 60, 70 et Entraînement = 50, 40, 30), les effets simples du Nombre de semaines sont probablement plus faciles à interpréter. Si elle décrit surtout une efficacité différente du traitement à une durée précise (par exemple Contrôle = 20, 20, 20 et Entraînement = 20, 20, 100), les effets simples du Type d’intervention le sont probablement davantage.</p></div></details></li>
+    <li>Ajustez les moyennes pour obtenir des effets principaux des deux facteurs, sans interaction. Les tests d’effets simples sont-ils significatifs?
+      <details class="sol"><summary>solution</summary><div><p>Par exemple Contrôle = 10, 20, 30 et Entraînement = 30, 40, 50. Les effets simples sont significatifs et de tailles semblables, même sans interaction : comme le montre la ligne de résultats sous la figure, les effets simples combinent l’effet principal du facteur et l’interaction. C’est pourquoi on ne les teste qu’après une interaction significative.</p></div></details></li>
+    <li>Ajustez les moyennes pour obtenir une interaction significative et un seul effet simple significatif du Nombre de semaines.
+      <details class="sol"><summary>solution</summary><div><p>Par exemple Contrôle = 10, 10, 10 et Entraînement = 10, 20, 30. L’effet simple du Nombre de semaines n’est significatif que dans le groupe Entraînement.</p></div></details></li>
+    <li>Si un effet simple du Nombre de semaines est significatif, pouvez-vous déterminer quelles moyennes diffèrent?
+      <details class="sol"><summary>solution</summary><div><p>Non. Le facteur a trois niveaux : le test indique seulement que les trois moyennes ne sont pas toutes égales. Il faut ensuite des contrastes (planifiés ou <i>a posteriori</i>) entre les moyennes pour savoir lesquelles diffèrent.</p></div></details></li>
+    <li>Quelle est la correspondance entre la somme des carrés résiduels de l’analyse principale et celle utilisée pour les effets simples?
+      <details class="sol"><summary>solution</summary><div><p>Elles sont identiques, tout comme les degrés de liberté de l’erreur (114 ici). Cette procédure utilise toute l’information du plan et donne plus de degrés de liberté aux tests d’effets simples. Elle n’est toutefois recommandée que si les variances des groupes sont homogènes.</p></div></details></li>
+  </ol>
+</div>
+
+<h3 id="simples-erreur">Contrôle de l’erreur de type I</h3>
+<p>Il n’y a <b>pas de consensus</b> sur la façon de contrôler la probabilité de commettre une erreur de type I lors de tests d’effets simples.</p>
+<ul>
+  <li>Certains auteurs considèrent que les effets simples sont des analyses planifiées lorsqu’on a une hypothèse <i>a priori</i> sur l’interaction; ils utilisent alors le seuil α initial pour chaque test (aucune correction).</li>
+  <li>D’autres considèrent qu’une correction est nécessaire pour conserver le seuil α initial à travers tous les tests d’effets simples et suggèrent une procédure de correction (par exemple, Bonferroni).</li>
+  <li>Puisque les effets simples couvrent à la fois l’effet principal du facteur et l’interaction, d’autres encore considèrent que le taux d’erreur à conserver pour la famille des effets simples est la somme des seuils de l’effet principal et de l’interaction, soit 0.05 + 0.05 = 0.10, à répartir entre les tests (Kirk, 2012).</li>
+  <li>Les comparaisons de moyennes deux à deux à l’intérieur d’un effet simple à plus de deux niveaux devraient être corrigées avec la procédure appropriée (Bonferroni, Tukey, etc.) si elles sont effectuées de façon exploratoire.</li>
+</ul>
+
+<figure class="diagram">
+  <svg class="dg" viewBox="0 0 520 250" width="520" role="img" aria-label="Les effets simples de B, SCM de B dans a1 plus SCM de B dans a2, couvrent à la fois SCM de B et SCM de l’interaction AB">
+    <path class="ln" d="M260 44V56H170V70M260 56H350V70M170 104V116H70V130M170 116H200V130M170 116H445V130M322 170V198" marker-end="url(#ah7b)"/>
+    <defs><marker id="ah7b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--ink-2)"/></marker></defs>
+    <rect class="bx bx-t" x="205" y="10" width="110" height="34" rx="6"/><text x="260" y="32">SCT</text>
+    <rect class="bx bx-m" x="115" y="70" width="110" height="34" rx="6"/><text x="170" y="92">SCM</text>
+    <rect class="bx bx-r" x="295" y="70" width="110" height="34" rx="6"/><text x="350" y="92">SCR</text>
+    <rect class="bx bx-m" x="10" y="130" width="120" height="34" rx="6"/><text x="70" y="152">SCM<tspan dy="4" font-size="10">A</tspan></text>
+    <rect class="bx bx-m" x="140" y="130" width="120" height="34" rx="6"/><text x="200" y="152">SCM<tspan dy="4" font-size="10">B</tspan></text>
+    <rect class="bx bx-m" x="380" y="130" width="130" height="34" rx="6"/><text x="445" y="152">SCM<tspan dy="4" font-size="10">AB</tspan></text>
+    <rect class="dsh" x="134" y="122" width="382" height="50" rx="8"/>
+    <rect class="bx bx-c" x="150" y="200" width="160" height="34" rx="6"/><text x="230" y="222">SCM<tspan dy="4" font-size="10">B dans a₁</tspan></text>
+    <text x="322" y="222" style="font-size:20px">+</text>
+    <rect class="bx bx-c" x="334" y="200" width="160" height="34" rx="6"/><text x="414" y="222">SCM<tspan dy="4" font-size="10">B dans a₂</tspan></text>
+  </svg>
+  <figcaption>Les effets simples de B à chaque niveau de A redistribuent la variation de l’effet principal de B et de l’interaction AB.</figcaption>
+</figure>
+
+<h3 id="simples-exemple">Exemple de rédaction</h3>
+<p>Dans une expérience fictive (plan 2 × 3, 50 personnes par cellule, \(N = 300\)), l’entraînement cognitif est comparé à une intervention contrôle après 4, 8 ou 12 semaines. Voici deux façons de décomposer la même interaction, selon l’ensemble d’effets simples choisi.</p>
+<div class="box report">
+  <span class="tag">Effets simples du Type d’intervention</span>
+  <p>Une interaction entre les facteurs [<i>F</i>(2, 294) = 7.66, <i>p</i> &lt; 0.001, η²<sub>p</sub> = 0.05] a été décomposée en testant les effets simples du facteur Type d’intervention à chaque niveau du facteur Nombre de semaines. Ces analyses indiquent que l’effet des interventions ne diffère pas significativement à 4 semaines [<i>F</i> &lt; 1], mais que l’entraînement cognitif mène à une plus grande amélioration que l’intervention contrôle à 8 semaines [<i>F</i>(1, 294) = 10.73, <i>p</i> = 0.001, η²<sub>p</sub> = 0.04] et à 12 semaines [<i>F</i>(1, 294) = 27.81, <i>p</i> &lt; 0.001, η²<sub>p</sub> = 0.09].</p>
+</div>
+<div class="box report">
+  <span class="tag">Effets simples du Nombre de semaines</span>
+  <p>Une interaction entre les facteurs [<i>F</i>(2, 294) = 7.66, <i>p</i> &lt; 0.001, η²<sub>p</sub> = 0.05] a été décomposée en testant les effets simples du facteur Nombre de semaines à chaque niveau du facteur Type d’intervention. Cette analyse indique qu’une intervention plus longue mène à un plus grand effet pour l’entraînement cognitif [<i>F</i>(2, 294) = 18.66, <i>p</i> &lt; 0.001, η²<sub>p</sub> = 0.11], mais que la durée de l’intervention n’influence pas significativement l’effet du traitement contrôle [<i>F</i> &lt; 1]. Pour l’entraînement cognitif, des comparaisons deux à deux corrigées avec la procédure de Bonferroni (α<sub>Bonf</sub> = 0.05/3) indiquent que l’entraînement de 8 semaines est plus efficace que celui de 4 semaines [différence moyenne = 55.23, IC à 95 % : 20.57 à 89.89, <i>p</i> &lt; 0.001] et que l’entraînement de 12 semaines est plus efficace que celui de 4 semaines [différence moyenne = 86.87, IC à 95 % : 52.22 à 121.54, <i>p</i> &lt; 0.001]. La différence entre l’entraînement de 8 semaines et celui de 12 semaines n’est toutefois pas significative [différence moyenne = 31.65, IC à 95 % : −3.01 à 66.31, <i>p</i> = 0.09].</p>
+</div>
+
+<h3 id="simples-limites">Limites</h3>
+<p>Les tests d’effets simples sont très utilisés, mais ils sont parfois critiqués (Kirk, 2012).</p>
+<ul>
+  <li>Ils testent à la fois l’effet principal d’un facteur et son interaction avec un autre facteur. L’interprétation d’un effet simple significatif est donc ambiguë, particulièrement avec plus de deux facteurs ou lorsque tous les facteurs ont plus de deux niveaux.</li>
+  <li>Dans les plans complexes, le nombre de comparaisons nécessaires pour tester les effets simples peut être élevé.</li>
+</ul>
+<p>Pour ces raisons, certains auteurs suggèrent d’autres stratégies pour analyser plus précisément une interaction significative.</p>
+
+<h2 id="fc" data-toc="6. L’interaction facteur-contraste"><span class="n">6</span>L’interaction facteur-contraste</h2>
+<p>Considérons une interaction plus complexe : quatre types d’intervention (contrôle et trois types d’entraînement) comparés après 4 à 24 semaines. Les tests d’effets simples demanderaient ici de nombreuses comparaisons, et chacun mélangerait effet principal et interaction.</p>
+</div>
+
+<div class="wide demo" id="f-complexe"></div>
+
+<div class="prose">
+<h3 id="fc-logique">Logique</h3>
+<p>Lorsqu’une interaction entre deux facteurs est significative, on sait que certains contrastes d’un facteur ne sont pas les mêmes à deux niveaux ou plus de l’autre facteur. Autrement dit, au moins un contraste interagit avec l’autre facteur, mais on ne sait pas lequel.</p>
+<ul>
+  <li>Le test d’<span class="k k-teal">interaction facteur-contraste</span> permet de tester si un contraste précis d’un facteur diffère entre les niveaux d’un autre facteur. Les tests d’effets simples qui comparent deux moyennes en sont des cas particuliers.</li>
+  <li>Il permet de partitionner la variation expliquée par l’interaction globale et de tester des hypothèses plus précises sur la nature de l’interaction.</li>
+</ul>
+<p>Par exemple, on pourrait tester les interactions facteur-contraste suivantes pour répondre à deux questions de recherche :</p>
+<p><b>La tendance linéaire du facteur Nombre de semaines varie-t-elle selon le Type d’intervention?</b></p>
+<div class="math-block">$$\hat{\gamma}_{1(\text{Semaines})} = -5\,\bar{Y}_{j,4} - 3\,\bar{Y}_{j,8} - 1\,\bar{Y}_{j,12} + 1\,\bar{Y}_{j,16} + 3\,\bar{Y}_{j,20} + 5\,\bar{Y}_{j,24}$$</div>
+<p><b>L’efficacité moyenne des entraînements par rapport au groupe contrôle varie-t-elle selon le nombre de semaines?</b></p>
+<div class="math-block">$$\hat{\gamma}_{1(\text{Type})} = -1\,\bar{Y}_{\text{Contrôle},k} + \tfrac{1}{3}\,\bar{Y}_{\text{Mémoire},k} + \tfrac{1}{3}\,\bar{Y}_{\text{Physique},k} + \tfrac{1}{3}\,\bar{Y}_{\text{Attention},k}$$</div>
+<p>Le test de l’interaction facteur-contraste porte sur l’hypothèse nulle que le contraste a la <b>même valeur</b> à tous les niveaux de l’autre facteur :</p>
+<div class="math-block">$$H_0 : \gamma_{1(\text{Semaines})} = \delta \text{ à tous les niveaux du facteur Type d’intervention}$$</div>
+<p>où δ est la moyenne du contraste à travers tous les niveaux de l’autre facteur. Après avoir calculé le contraste à chaque niveau de l’autre facteur, on obtient la somme des carrés de l’interaction facteur-contraste à partir des écarts entre la valeur du contraste à chaque niveau et sa valeur moyenne. Ce test global est en fait une analyse de la variance appliquée aux valeurs du contraste. S’il est significatif, on peut ensuite tester le contraste à chacun des niveaux de l’autre facteur.</p>
+
+<h3 id="fc-calcul">Calcul</h3>
+<p>Prenons la tendance linéaire du Nombre de semaines (facteur B, \(q = 6\) niveaux, coefficients −5, −3, −1, 1, 3, 5) et calculons-la dans chacun des \(p = 4\) types d’intervention (facteur A), à partir des moyennes de la figure :</p>
+<div class="scroll-x">
+<table class="t num">
+  <tr><th>Type d’intervention</th><th>Calcul de \(\hat{\gamma}_{B \text{ dans } a_j}\)</th><th>Valeur</th></tr>
+  <tr><td>Contrôle</td><td>−5(40) − 3(40) − 1(40) + 1(40) + 3(40) + 5(40)</td><td>0</td></tr>
+  <tr><td>Entraînement – mémoire</td><td>−5(40) − 3(52) − 1(58) + 1(65) + 3(82) + 5(90)</td><td>347</td></tr>
+  <tr><td>Entraînement – physique</td><td>−5(40) − 3(45) − 1(50) + 1(55) + 3(60) + 5(65)</td><td>175</td></tr>
+  <tr><td>Entraînement – attention</td><td>−5(50) − 3(55) − 1(60) + 1(60) + 3(55) + 5(50)</td><td>0</td></tr>
+  <tr><th>Moyenne, \(\bar{\gamma}_B\)</th><td></td><th>130.5</th></tr>
+</table>
+</div>
+<p>La somme des carrés de l’interaction facteur-contraste, ses degrés de liberté et son test sont :</p>
+<div class="math-block">$$SC_{\hat{\gamma}_B \times A} = \frac{n\sum_{j=1}^{p}\left(\hat{\gamma}_{B \text{ dans } a_j}-\bar{\gamma}_B\right)^2}{\sum_k c_k^2} \qquad dl_{\hat{\gamma}_B \times A} = dl_{\hat{\gamma}} \times dl_A = 1 \times (p-1) = 3$$</div>
+<div class="math-block">$$F\left(dl_{\hat{\gamma}_B \times A},\ dl_{résiduelle}\right) = \frac{SC_{\hat{\gamma}_B \times A} / dl_{\hat{\gamma}_B \times A}}{SCR / dl_{résiduelle}}$$</div>
+<p>Le contraste dans un niveau donné de A se teste ensuite comme un contraste ordinaire : \(SC_{\hat{\gamma}_B \text{ dans } a_j} = n\,\hat{\gamma}_{B \text{ dans } a_j}^2 / \sum c_k^2\), avec 1 degré de liberté au numérateur.</p>
+
+<div class="exo">
+  <span class="tag">Exercice</span>
+  <ol>
+    <li>Avec \(n = 10\) personnes par cellule, calculez la somme des carrés de l’interaction entre la tendance linéaire du Nombre de semaines et le Type d’intervention.
+      <details class="sol"><summary>solution</summary><div><p>\(\sum c_k^2 = 25 + 9 + 1 + 1 + 9 + 25 = 70\). Les écarts à la moyenne sont −130.5, 216.5, 44.5 et −130.5; la somme de leurs carrés est 17 030.25 + 46 872.25 + 1 980.25 + 17 030.25 = 82 913. Donc \(SC = 10 \times 82\,913 / 70 \approx 11\,844.7\), avec 3 degrés de liberté.</p></div></details></li>
+    <li>Quels sont les degrés de liberté de l’erreur dans ce plan, avec \(n = 10\)?
+      <details class="sol"><summary>solution</summary><div><p>Le plan compte \(4 \times 6 = 24\) cellules et \(N = 240\) personnes : \(dl_{résiduelle} = N - pq = 240 - 24 = 216\).</p></div></details></li>
+  </ol>
+</div>
+
+<p>La simulation suivante reprend le plan 2 × 3 des sections précédentes. Choisissez un contraste du Nombre de semaines et observez s’il varie selon le Type d’intervention. Avec deux types d’intervention, l’interaction facteur-contraste a \(1 \times (2-1) = 1\) degré de liberté.</p>
+</div>
+
+<div class="wide" id="d-fc" data-num="5" data-title="Interaction facteur-contraste dans un plan 2 × 3"></div>
+
+<div class="prose">
+<div class="exo">
+  <span class="tag">À explorer</span>
+  <p>Choisissez d’abord le contraste linéaire (−1, 0, 1).</p>
+  <ol>
+    <li>Ajustez les moyennes pour maximiser la valeur <i>F</i> de l’interaction facteur-contraste.
+      <details class="sol"><summary>solution</summary><div><p>Il faut des tendances linéaires opposées dans les deux types d’intervention, par exemple Contrôle = 0, 50, 100 et Entraînement = 100, 50, 0. Le contraste vaut alors +100 dans un groupe et −100 dans l’autre, et l’interaction facteur-contraste explique 100 % de la somme des carrés de l’interaction.</p></div></details></li>
+    <li>Ajustez les moyennes pour obtenir une interaction globale significative, mais pas d’interaction facteur-contraste significative.
+      <details class="sol"><summary>solution</summary><div><p>Il faut qu’un autre contraste soit responsable de l’interaction, par exemple une tendance quadratique. Avec Contrôle = 0, 100, 0 et Entraînement = 100, 0, 100, la tendance linéaire est nulle dans les deux groupes : il y a une forte interaction globale, mais aucune interaction avec le contraste linéaire. Passez au contraste quadratique : il explique maintenant toute l’interaction.</p></div></details></li>
+  </ol>
+  <p>Choisissez maintenant le contraste « 12 vs 4 et 8 » (−½, −½, 1), qui teste si la moyenne à 12 semaines est supérieure à celle des moyennes à 4 et à 8 semaines.</p>
+  <ol start="3">
+    <li>Ajustez les moyennes pour maximiser la valeur <i>F</i> de l’interaction facteur-contraste.
+      <details class="sol"><summary>solution</summary><div><p>Le contraste doit être inversé d’un type d’intervention à l’autre, par exemple Contrôle = 0, 0, 100 et Entraînement = 100, 100, 0 : il vaut +100 dans un groupe et −100 dans l’autre.</p></div></details></li>
+    <li>Ajustez les moyennes pour obtenir une interaction globale significative, mais pas d’interaction facteur-contraste significative.
+      <details class="sol"><summary>solution</summary><div><p>Il faut que l’interaction porte sur un contraste orthogonal à celui-ci, soit la différence entre 4 et 8 semaines. Par exemple, Contrôle = 0, 100, 50 et Entraînement = 100, 0, 50 : le contraste « 12 vs 4 et 8 » vaut 0 dans les deux groupes, alors que l’interaction globale est très forte. Le contraste « 4 vs 8 » explique alors toute l’interaction.</p></div></details></li>
+    <li>Avec des moyennes quelconques, notez la part de la somme des carrés de l’interaction expliquée par le contraste linéaire, puis par le contraste quadratique. Que remarquez-vous?
+      <details class="sol"><summary>solution</summary><div><p>Les deux parts s’additionnent à 100 %. Les contrastes linéaire et quadratique sont orthogonaux et forment un ensemble complet pour un facteur à trois niveaux : leurs interactions facteur-contraste divisent parfaitement la somme des carrés de l’interaction. C’est aussi le cas des contrastes « 12 vs 4 et 8 » et « 4 vs 8 ».</p></div></details></li>
+  </ol>
+</div>
+
+<h3 id="fc-exemple">Exemple de rédaction</h3>
+<p>Pour l’exemple à quatre types d’intervention et six durées (les valeurs X sont à remplacer par les résultats obtenus) :</p>
+<div class="box report">
+  <p>Une interaction entre les facteurs [<i>F</i>(15, <i>N</i> − 24) = X, <i>p</i> &lt; 0.05, η²<sub>p</sub> = X] a été décomposée en testant si la tendance linéaire du facteur Nombre de semaines varie selon le type d’intervention. Cette analyse d’interaction facteur-contraste révèle une interaction significative entre le contraste modélisant la tendance linéaire du facteur Nombre de semaines et le facteur Type d’intervention [<i>F</i>(3, <i>N</i> − 24) = X, <i>p</i> &lt; 0.05, η²<sub>p</sub> = X]. Cette interaction s’explique par une augmentation linéaire de la performance cognitive avec le nombre de semaines d’intervention dans les conditions Entraînement – mémoire [<i>F</i>(1, <i>N</i> − 24) = X, <i>p</i> &lt; 0.05/4, η²<sub>p</sub> = X] et Entraînement – physique [<i>F</i>(1, <i>N</i> − 24) = X, <i>p</i> &lt; 0.05/4, η²<sub>p</sub> = X], mais pas dans les conditions Contrôle [<i>F</i> &lt; 1] ou Entraînement – attention [<i>F</i> &lt; 1].</p>
+</div>
+
+<h3 id="fc-erreur">Contrôle de l’erreur de type I</h3>
+<p>Pour un ensemble de contrastes orthogonaux, les interactions facteur-contraste divisent parfaitement la somme des carrés de l’interaction entre les deux facteurs.</p>
+<figure class="diagram">
+  <svg class="dg" viewBox="0 0 560 250" width="560" role="img" aria-label="La SCM de l’interaction AB se divise en sommes des carrés des interactions entre chaque contraste orthogonal de B et le facteur A">
+    <path class="ln" d="M280 44V56H190V70M280 56H370V70M190 104V116H70V130M190 116H210V130M190 116H460V130M460 164V178H95V196M460 178H280V196M460 178H470V196"/>
+    <rect class="bx bx-t" x="225" y="10" width="110" height="34" rx="6"/><text x="280" y="32">SCT</text>
+    <rect class="bx bx-m" x="135" y="70" width="110" height="34" rx="6"/><text x="190" y="92">SCM</text>
+    <rect class="bx bx-r" x="315" y="70" width="110" height="34" rx="6"/><text x="370" y="92">SCR</text>
+    <rect class="bx bx-m" x="10" y="130" width="120" height="34" rx="6"/><text x="70" y="152">SCM<tspan dy="4" font-size="10">A</tspan></text>
+    <rect class="bx bx-m" x="150" y="130" width="120" height="34" rx="6"/><text x="210" y="152">SCM<tspan dy="4" font-size="10">B</tspan></text>
+    <rect class="bx bx-m" x="395" y="130" width="130" height="34" rx="6"/><text x="460" y="152">SCM<tspan dy="4" font-size="10">AB</tspan></text>
+    <rect class="bx bx-c" x="20" y="196" width="150" height="34" rx="6"/><text class="t13" x="95" y="218">SC<tspan dy="4" font-size="10">γ₁ × A</tspan></text>
+    <rect class="bx bx-c" x="205" y="196" width="150" height="34" rx="6"/><text class="t13" x="280" y="218">SC<tspan dy="4" font-size="10">γ₂ × A</tspan></text>
+    <text x="378" y="218">…</text>
+    <rect class="bx bx-c" x="400" y="196" width="150" height="34" rx="6"/><text class="t13" x="475" y="218">SC<tspan dy="4" font-size="10">γ(q−1) × A</tspan></text>
+  </svg>
+  <figcaption>Pour un facteur B à <i>q</i> niveaux, <i>q</i> − 1 contrastes orthogonaux partitionnent la somme des carrés de l’interaction AB.</figcaption>
+</figure>
+<ul>
+  <li>Si ces contrastes sont planifiés, on peut les considérer comme des comparaisons planifiées et utiliser le seuil α initial.</li>
+  <li>Si ces interactions sont utilisées dans le contexte d’analyses exploratoires, il faut appliquer une correction adéquate au test global de l’interaction et aux tests subséquents.</li>
+</ul>
+
+<h3 id="fc-limites">Limites</h3>
+<p>L’analyse des interactions facteur-contraste permet d’analyser l’interaction plus précisément, sans l’influence des effets principaux, lorsque plusieurs facteurs ont plus de deux niveaux. Elle demande toutefois davantage de réflexion et de planification que les tests d’effets simples. Peut-être en raison de sa relative complexité, elle est peu utilisée : une recherche dans Google Scholar donne quelques dizaines de résultats pour « treatment-contrast interaction », contre plus de 2000 pour « simple effects test ». Elle n’est pas non plus facile à effectuer avec l’interface graphique de SPSS (voir l’atelier, plus bas, pour la syntaxe).</p>
+
+<!-- =================================================================== PARTIE 4 -->
+<p class="part">Quatrième partie · Plus de deux facteurs</p>
+<h2 id="trois" data-toc="7. Le plan à trois facteurs"><span class="n">7</span>Le plan factoriel à trois facteurs</h2>
+
+<h3 id="trois-description">Description</h3>
+<p>Ajoutons un troisième facteur à notre exemple : un plan 2 (Âge : personnes âgées, jeunes adultes) × 2 (Type d’intervention : contrôle, entraînement) × 3 (Nombre de semaines : 4, 8, 12), qui compte 12 cellules. Les mêmes moyennes peuvent être représentées de trois façons, selon le facteur qui sert à séparer les panneaux. Vous pouvez les explorer dans la simulation 6, plus bas (bouton « Exemple du cours »).</p>
+
+<h3 id="trois-modele">Modèle des effets</h3>
+<p>Pour un plan factoriel complètement aléatoire à trois facteurs (PFC-<i>pqr</i>), avec les facteurs α (à <i>p</i> niveaux), τ (à <i>q</i> niveaux) et φ (à <i>r</i> niveaux) :</p>
+<div class="math-block">$$Y_{ijkl} = \mu + \alpha_j + \tau_k + \phi_l + (\alpha\tau)_{jk} + (\alpha\phi)_{jl} + (\tau\phi)_{kl} + (\alpha\tau\phi)_{jkl} + \epsilon_{i(jkl)}$$</div>
+<p>L’observation \(Y_{ijkl}\) de l’unité <i>i</i> dans la cellule <i>jkl</i> est prédite par :</p>
+<dl class="terms">
+  <dt>\(\mu\)</dt><dd>la grande moyenne de la population;</dd>
+  <dt>\(\alpha_j,\ \tau_k,\ \phi_l\)</dt><dd>les effets principaux des facteurs (l’effet d’un facteur en moyennant tous les autres facteurs);</dd>
+  <dt>\((\alpha\tau)_{jk},\ (\alpha\phi)_{jl},\ (\tau\phi)_{kl}\)</dt><dd>les interactions entre chaque paire de facteurs (l’effet d’un facteur diffère selon les niveaux d’un autre facteur);</dd>
+  <dt>\((\alpha\tau\phi)_{jkl}\)</dt><dd>l’interaction entre les trois facteurs (une interaction double diffère selon les niveaux du troisième facteur);</dd>
+  <dt>\(\epsilon_{i(jkl)}\)</dt><dd>l’erreur : des erreurs indépendantes et normalement distribuées, provenant de populations de même variance.</dd>
+</dl>
+
+<h3 id="trois-anova">Analyse de la variance</h3>
+<figure class="diagram">
+  <svg class="dg" viewBox="0 0 720 172" width="720" role="img" aria-label="La variation totale se divise en variation du modèle et variation résiduelle; la variation du modèle se divise en trois effets principaux A, B et C, trois interactions doubles AB, AC et BC et l’interaction triple ABC">
+    <path class="ln" d="M360 44V56H270V70M360 56H450V70M270 104V116H52V130M270 116H668V130M150 116V130M250 116V130M350 116V130M450 116V130M550 116V130"/>
+    <rect class="bx bx-t" x="290" y="10" width="140" height="34" rx="6"/><text x="360" y="32">Variation totale</text>
+    <rect class="bx bx-m" x="205" y="70" width="130" height="34" rx="6"/><text x="270" y="92">Modèle</text>
+    <rect class="bx bx-r" x="385" y="70" width="130" height="34" rx="6"/><text x="450" y="92">Résiduelle</text>
+    <rect class="bx bx-m" x="8" y="130" width="88" height="34" rx="6"/><text x="52" y="152">A</text>
+    <rect class="bx bx-m" x="106" y="130" width="88" height="34" rx="6"/><text x="150" y="152">B</text>
+    <rect class="bx bx-m" x="206" y="130" width="88" height="34" rx="6"/><text x="250" y="152">C</text>
+    <rect class="bx bx-m" x="306" y="130" width="88" height="34" rx="6"/><text x="350" y="152">AB</text>
+    <rect class="bx bx-m" x="406" y="130" width="88" height="34" rx="6"/><text x="450" y="152">AC</text>
+    <rect class="bx bx-m" x="506" y="130" width="88" height="34" rx="6"/><text x="550" y="152">BC</text>
+    <rect class="bx bx-m" x="616" y="130" width="96" height="34" rx="6"/><text x="664" y="152">ABC</text>
+  </svg>
+  <figcaption>Partition de la variation dans un plan factoriel équilibré à trois facteurs.</figcaption>
+</figure>
+<p>L’analyse de la variance des effets principaux et des interactions doubles est semblable à celle d’un plan à deux facteurs. Le calcul de la somme des carrés de l’interaction triple est aussi semblable; ses degrés de liberté correspondent au produit des degrés de liberté des trois facteurs.</p>
+<div class="scroll-x">
+<table class="t">
+  <tr><th>Effet (PFC-<i>pqr</i>)</th><th>Degrés de liberté</th><th>Distribution <i>F</i></th></tr>
+  <tr><td>Facteur A</td><td>\(p-1\)</td><td>\(F(p-1,\ N-pqr)\)</td></tr>
+  <tr><td>Facteur B</td><td>\(q-1\)</td><td>\(F(q-1,\ N-pqr)\)</td></tr>
+  <tr><td>Facteur C</td><td>\(r-1\)</td><td>\(F(r-1,\ N-pqr)\)</td></tr>
+  <tr><td>Interaction AB</td><td>\((p-1)(q-1)\)</td><td>\(F((p-1)(q-1),\ N-pqr)\)</td></tr>
+  <tr><td>Interaction AC</td><td>\((p-1)(r-1)\)</td><td>\(F((p-1)(r-1),\ N-pqr)\)</td></tr>
+  <tr><td>Interaction BC</td><td>\((q-1)(r-1)\)</td><td>\(F((q-1)(r-1),\ N-pqr)\)</td></tr>
+  <tr><td>Interaction ABC</td><td>\((p-1)(q-1)(r-1)\)</td><td>\(F((p-1)(q-1)(r-1),\ N-pqr)\)</td></tr>
+  <tr><td>Résiduelle</td><td>\(N-pqr\)</td><td></td></tr>
+</table>
+</div>
+
+<h3 id="trois-triple">Interpréter une interaction triple</h3>
+<p>Une interaction triple significative indique qu’au moins une interaction double varie selon les niveaux du troisième facteur. Par exemple, l’interaction entre le Type d’intervention et le Nombre de semaines n’est pas la même chez les personnes âgées et chez les jeunes adultes. La même logique s’applique à toute interaction de haut niveau : dans une interaction à quatre facteurs, une des interactions triples varie selon les niveaux d’un quatrième facteur.</p>
+</div>
+
+<div class="wide demo" id="f-triple"></div>
+
+<div class="prose">
+<div class="exo">
+  <span class="tag">Exercice · discussion</span>
+  <p>Dans lesquelles des situations A, B, C et D y a-t-il une interaction triple? Pour chacune, décrivez l’interaction entre B et C à chaque niveau de A.</p>
+</div>
+
+<h3 id="trois-simples">Décomposer l’interaction triple : les interactions simples</h3>
+<p>L’interaction triple peut être décomposée en analysant si une <b>interaction simple</b> varie selon les niveaux d’un autre facteur.</p>
+<div class="box def">
+  <span class="tag">Définition</span>
+  <p>Une <b>interaction simple</b> est l’interaction entre deux facteurs à un niveau donné d’un troisième facteur.</p>
+</div>
+<p>Dans notre exemple, trois ensembles d’interactions simples sont possibles :</p>
+<ul>
+  <li>Type d’intervention × Nombre de semaines, chez les personnes âgées, puis chez les jeunes adultes;</li>
+  <li>Âge × Nombre de semaines, dans le groupe contrôle, puis dans le groupe entraînement;</li>
+  <li>Type d’intervention × Âge, à 4, à 8, puis à 12 semaines.</li>
+</ul>
+<p>Le choix de l’ensemble d’interactions simples à analyser dépend de la question de recherche et de l’allure des données; les suggestions énoncées pour les effets simples s’appliquent généralement. Lorsqu’une interaction simple est significative, on peut la décomposer à l’aide des tests d’effets simples vus précédemment. Il est aussi possible de décomposer l’interaction triple en évaluant si une interaction facteur-contraste varie selon les niveaux d’un autre facteur (interaction contraste-facteur-facteur).</p>
+</div>
+
+<div class="wide" id="d-triple" data-num="6" data-title="Analyse de la variance d’un plan 2 × 2 × 3"></div>
+
+<div class="prose">
+<div class="exo">
+  <span class="tag">À explorer</span>
+  <p>Gardez une erreur faible (par exemple σ = 5) pour ces exercices.</p>
+  <ol>
+    <li>Ajustez les moyennes pour obtenir une interaction triple sans interaction double.
+      <details class="sol"><summary>solution</summary><div><p>Il faut des interactions croisées qui s’inversent d’un âge à l’autre, par exemple :</p>
+        <table class="t num"><tr><th></th><th>4 sem.</th><th>8 sem.</th><th>12 sem.</th></tr><tr><td>Âgées · Contrôle</td><td>0</td><td>50</td><td>100</td></tr><tr><td>Âgées · Entraînement</td><td>100</td><td>50</td><td>0</td></tr><tr><td>Jeunes · Contrôle</td><td>100</td><td>50</td><td>0</td></tr><tr><td>Jeunes · Entraînement</td><td>0</td><td>50</td><td>100</td></tr></table>
+        <p>Chaque interaction simple Type × Semaines est forte, mais elles sont de signes opposés et s’annulent lorsqu’on fait la moyenne sur l’âge. Toutes les moyennes marginales des paires de facteurs valent 50 : seule l’interaction triple est présente.</p></div></details></li>
+    <li>Ajustez les moyennes pour obtenir tous les effets principaux, sans aucune interaction.
+      <details class="sol"><summary>solution</summary><div><p>Il suffit que les effets s’additionnent. Par exemple, +20 pour les jeunes adultes, +20 pour l’entraînement et +10 par palier de durée :</p>
+        <table class="t num"><tr><th></th><th>4 sem.</th><th>8 sem.</th><th>12 sem.</th></tr><tr><td>Âgées · Contrôle</td><td>0</td><td>10</td><td>20</td></tr><tr><td>Âgées · Entraînement</td><td>20</td><td>30</td><td>40</td></tr><tr><td>Jeunes · Contrôle</td><td>20</td><td>30</td><td>40</td></tr><tr><td>Jeunes · Entraînement</td><td>40</td><td>50</td><td>60</td></tr></table>
+        <p>Les trois graphiques d’interaction montrent alors des lignes parallèles.</p></div></details></li>
+    <li>Ajustez les moyennes pour qu’elles correspondent à l’affirmation suivante : « Les personnes âgées ont en moyenne une performance cognitive inférieure à celle des jeunes adultes, mais elles bénéficient de l’entraînement, alors que les jeunes adultes n’en bénéficient pas. Chez les personnes qui bénéficient de l’entraînement, le nombre de semaines augmente l’effet de l’entraînement. »
+      <details class="sol"><summary>solution</summary><div><p>Plusieurs solutions sont possibles, par exemple :</p>
+        <table class="t num"><tr><th></th><th>4 sem.</th><th>8 sem.</th><th>12 sem.</th></tr><tr><td>Âgées · Contrôle</td><td>5</td><td>5</td><td>5</td></tr><tr><td>Âgées · Entraînement</td><td>20</td><td>30</td><td>50</td></tr><tr><td>Jeunes · Contrôle</td><td>50</td><td>50</td><td>50</td></tr><tr><td>Jeunes · Entraînement</td><td>50</td><td>50</td><td>50</td></tr></table>
+        <p>Ce profil produit tous les effets principaux et toutes les interactions, y compris l’interaction triple : l’interaction Type × Semaines n’existe que chez les personnes âgées.</p></div></details></li>
+    <li>Revenez à l’« Exemple du cours » avec σ = 20 et <i>n</i> = 10. Refaites l’échantillonnage plusieurs fois. L’interaction triple est-elle toujours significative?
+      <details class="sol"><summary>solution</summary><div><p>Non. Avec 10 personnes par cellule et autant d’erreur, l’interaction triple n’est significative que dans une partie des échantillons, alors que les effets principaux du Type d’intervention et de l’Âge le sont le plus souvent. C’est le principe de hiérarchie à l’œuvre : une interaction triple demande beaucoup plus de puissance.</p></div></details></li>
+  </ol>
+</div>
+
+<h3 id="trois-exemple">Exemple : décomposer une interaction triple</h3>
+<p>Voici les résultats d’une expérience fictive selon ce plan (<i>n</i> = 10 par cellule, <i>N</i> = 120), tels que les présente SPSS (tableau « Tests des effets intersujets », variable dépendante : effet du traitement).</p>
+<div class="scroll-x">
+<table class="t num">
+  <tr><th>Source</th><th>SC de type III</th><th>dl</th><th>Carré moyen</th><th><i>F</i></th><th>Sig.</th><th>η² partiel</th></tr>
+  <tr><td>Modèle corrigé</td><td>30 388.035</td><td>11</td><td>2762.549</td><td>6.308</td><td>&lt; 0.001</td><td>0.391</td></tr>
+  <tr><td>Constante</td><td>153 588.758</td><td>1</td><td>153 588.758</td><td>350.694</td><td>&lt; 0.001</td><td>0.765</td></tr>
+  <tr><td>Type d’intervention</td><td>9856.476</td><td>1</td><td>9856.476</td><td>22.506</td><td>&lt; 0.001</td><td>0.172</td></tr>
+  <tr><td>Nombre de semaines</td><td>6082.433</td><td>2</td><td>3041.217</td><td>6.944</td><td>0.001</td><td>0.114</td></tr>
+  <tr><td>Âge</td><td>203.657</td><td>1</td><td>203.657</td><td>0.465</td><td>0.497</td><td>0.004</td></tr>
+  <tr><td>Type × Semaines</td><td>1101.137</td><td>2</td><td>550.569</td><td>1.257</td><td>0.289</td><td>0.023</td></tr>
+  <tr><td>Type × Âge</td><td>5900.525</td><td>1</td><td>5900.525</td><td>13.473</td><td>&lt; 0.001</td><td>0.111</td></tr>
+  <tr><td>Semaines × Âge</td><td>4197.035</td><td>2</td><td>2098.517</td><td>4.792</td><td>0.010</td><td>0.082</td></tr>
+  <tr class="hl"><td><b>Type × Semaines × Âge</b></td><td><b>3046.772</b></td><td><b>2</b></td><td><b>1523.386</b></td><td><b>3.478</b></td><td><b>0.034</b></td><td><b>0.061</b></td></tr>
+  <tr><td>Erreur</td><td>47 299.252</td><td>108</td><td>437.956</td><td></td><td></td><td></td></tr>
+  <tr><td>Total corrigé</td><td>77 687.287</td><td>119</td><td></td><td></td><td></td><td></td></tr>
+</table>
+</div>
+<p class="small">R² = 0.391 (R² ajusté = 0.329). La ligne « Constante » et la ligne « Total » (non corrigé), aussi affichées par SPSS, ne sont pas utiles ici.</p>
+<p>L’interaction Type × Semaines a ensuite été analysée séparément dans chaque groupe d’âge (avec <b>Données &gt; Scinder un fichier</b>) :</p>
+<div class="scroll-x">
+<table class="t num">
+  <tr><th>Groupe d’âge</th><th>Source</th><th>SC</th><th>dl</th><th>Carré moyen</th><th><i>F</i></th><th>Sig.</th><th>η² partiel</th></tr>
+  <tr><td>Personnes âgées</td><td>Type × Semaines</td><td>3890.73</td><td>2</td><td>1945.365</td><td>5.073</td><td>0.010</td><td>0.158</td></tr>
+  <tr><td>Jeunes adultes</td><td>Type × Semaines</td><td>255.940</td><td>2</td><td>127.970</td><td>0.260</td><td>0.772</td><td>0.010</td></tr>
+</table>
+</div>
+<div class="box report">
+  <p>Une interaction triple entre les facteurs [<i>F</i>(2, 108) = 3.48, <i>p</i> = 0.034, η²<sub>p</sub> = 0.061] a été décomposée en analysant l’interaction entre les facteurs Type d’intervention et Nombre de semaines dans chaque groupe d’âge. Cette interaction était significative chez les personnes âgées [<i>F</i>(2, 54) = 5.07, <i>p</i> = 0.010, η²<sub>p</sub> = 0.16], mais pas chez les jeunes adultes [<i>F</i>(2, 54) = 0.26, <i>p</i> = 0.77, η²<sub>p</sub> = 0.01]. Chez les personnes âgées, des tests d’effets simples indiquent que… <i>[poursuivre avec des tests d’effets simples, comme pour une interaction entre deux facteurs]</i>.</p>
+</div>
+<div class="box warn">
+  <p>En scindant le fichier, chaque analyse utilise seulement l’erreur de son groupe d’âge (54 degrés de liberté) plutôt que la MCR du modèle complet (108 degrés de liberté). Si les variances sont homogènes, on peut préférer le terme d’erreur du modèle complet, comme pour les tests d’effets simples : les valeurs <i>F</i> et les degrés de liberté diffèrent alors légèrement de ceux du tableau ci-dessus.</p>
+</div>
+
+<h2 id="deseq" data-toc="8. Plans déséquilibrés"><span class="n">8</span>Les plans déséquilibrés <span class="badge">Hors examen</span></h2>
+<p>Dans ce cours, nous avons surtout traité de l’analyse de la variance dans le contexte de plans <b>équilibrés</b>. Lorsque le plan est déséquilibré (des nombres d’unités expérimentales différents d’une cellule à l’autre), certaines combinaisons de niveaux pèsent plus que d’autres dans l’estimation des effets : le nombre d’unités est confondu avec l’effet d’un facteur. Statistiquement, dans un plan déséquilibré :</p>
+<ul>
+  <li>les sommes des carrés des effets principaux et de l’interaction ne sont plus orthogonales : \(SCM \neq SCM_A + SCM_B + SCM_{AB}\);</li>
+  <li>un changement dans un effet peut influencer l’estimation d’un autre effet;</li>
+  <li>il existe plusieurs façons de calculer les sommes des carrés (types I, II et III; SPSS utilise le type III par défaut);</li>
+  <li>les moyennes marginales (ajustées) ne sont plus égales aux moyennes brutes.</li>
+</ul>
+
+<h3 id="marginales">Moyennes brutes et moyennes ajustées</h3>
+<dl class="terms">
+  <dt>Moyennes non ajustées (arithmétiques, brutes ou descriptives)</dt>
+  <dd>Moyenne de toutes les unités d’un niveau d’un facteur. Dans SPSS, ce sont les moyennes des statistiques descriptives et du générateur de graphiques, et celles qu’utilisent les tests <i>post hoc</i> (menu <b>Post hoc</b>).</dd>
+  <dt>Moyennes ajustées (marginales)</dt>
+  <dd>Moyennes de la variable dépendante pour chaque niveau d’un prédicteur, ajustées pour les autres prédicteurs. Dans SPSS, ce sont les « moyennes marginales estimées » du menu <b>Moyennes EM</b> et des tracés du module Modèle linéaire général.</dd>
+</dl>
+<p>Prenons le groupe Entraînement d’un plan 2 × 3 déséquilibré, avec \(\bar{Y}_{E4} = 10\), \(\bar{Y}_{E8} = 15\), \(\bar{Y}_{E12} = 30\) et \(n_{E4} = 10\), \(n_{E8} = 15\), \(n_{E12} = 20\).</p>
+<div class="math-block">$$\text{Moyenne brute} = \frac{\bar{Y}_{E4}\,n_{E4} + \bar{Y}_{E8}\,n_{E8} + \bar{Y}_{E12}\,n_{E12}}{n_{E4} + n_{E8} + n_{E12}} = \frac{10 \times 10 + 15 \times 15 + 30 \times 20}{10 + 15 + 20} = \frac{925}{45} = 20.56$$</div>
+<div class="math-block">$$\text{Moyenne ajustée} = \frac{\bar{Y}_{E4} + \bar{Y}_{E8} + \bar{Y}_{E12}}{3} = \frac{55}{3} = 18.33$$</div>
+<p>Dans un plan complètement aléatoire à un seul facteur, les deux types de moyennes sont toujours identiques. Dans un plan factoriel complètement aléatoire, elles ne sont identiques que si le plan est équilibré.</p>
+</div>
+
+<div class="wide" id="d-deseq" data-num="7" data-title="Moyennes brutes et ajustées dans un plan 2 × 2 déséquilibré"></div>
+
+<div class="prose">
+<div class="exo">
+  <span class="tag">À explorer</span>
+  <ol>
+    <li>Entrez les moyennes Contrôle = 0 (4 sem.) et 50 (8 sem.), Entraînement = 100 (4 sem.) et 50 (8 sem.), puis les tailles <i>n</i> = 100 (4 sem.) et 2 (8 sem.) dans les deux types d’intervention. Pourquoi les moyennes brutes diffèrent-elles autant des moyennes ajustées?
+      <details class="sol"><summary>solution</summary><div><p>En raison du fort déséquilibre, les 4 unités à 8 semaines, chez qui le type d’intervention n’a aucun effet, ne pèsent presque rien dans les moyennes brutes (qui valent environ 1 et 99), alors qu’elles comptent pour la moitié des moyennes ajustées (environ 25 et 75). La moyenne brute décrit surtout les cellules les plus nombreuses; la moyenne ajustée donne le même poids à chaque cellule.</p></div></details></li>
+    <li>Rétablissez des tailles égales dans les quatre cellules. Que devient la différence entre les deux types de moyennes?
+      <details class="sol"><summary>solution</summary><div><p>Elle disparaît : dans un plan équilibré, la moyenne de toutes les observations d’un niveau est égale à la moyenne des moyennes de ses cellules.</p></div></details></li>
+  </ol>
+</div>
+
+<!-- =================================================================== PARTIE 5 -->
+<p class="part">Cinquième partie · Atelier pratique</p>
+<h2 id="atelier" data-toc="9. Atelier SPSS"><span class="n">9</span>Atelier SPSS : authenticité et nettoyage</h2>
+<h3 id="atelier-article">L’article</h3>
+<p>Nous utiliserons les données de l’expérience 5 de l’article <i>The Moral Virtue of Authenticity: How Inauthenticity Produces Feelings of Immorality and Impurity</i> (Gino, Kouchaki et Galinsky, 2015).</p>
+<p>En psychologie sociale, plusieurs chercheuses et chercheurs s’intéressent à l’idée que des comportements immoraux mènent à une sensation de saleté (effet <i>Lady Macbeth</i>), qui peut être atténuée en faisant une bonne action ou en se lavant. Un comportement inauthentique mène-t-il à une sensation semblable? Cette étude visait à tester si se rappeler un comportement inauthentique, comparativement à un comportement authentique, mène à davantage de dons de charité, et si cet effet interagit avec un comportement de nettoyage.</p>
+<div class="box warn">
+  <span class="tag">Article rétracté</span>
+  <p>Cet article a été <b>rétracté en 2023</b> par la revue <i>Psychological Science</i>, après que des analyses indépendantes y eurent relevé des anomalies laissant croire à une manipulation des données (voir la série de billets « Data Falsificada » du blogue <a href="https://datacolada.org/109">Data Colada</a>). Nous utilisons ces données uniquement comme exercice d’analyse : aucune conclusion scientifique ne doit en être tirée. L’épisode rappelle l’importance des données ouvertes, qui ont rendu ces vérifications possibles.</p>
+</div>
+
+<h3 id="atelier-plan">Le plan d’expérience</h3>
+<div class="scroll-x">
+<table class="t">
+  <tr><th>Élément</th><th>Description</th></tr>
+  <tr><td>Facteur Inauthenticité (intersujets)</td><td><b>Inauthentique</b> : « Décrivez en détail une situation dans laquelle vous avez été inauthentique. »<br><b>Authentique</b> : « Décrivez en détail une situation dans laquelle vous avez été authentique. »</td></tr>
+  <tr><td>Facteur Nettoyage (intersujets)</td><td><b>Nettoyage</b> : se laver les mains.<br><b>Crayon</b> : manipuler un crayon (condition contrôle).</td></tr>
+  <tr><td>Variable dépendante</td><td>« Combien aimeriez-vous donner à une œuvre de charité? » (montant en dollars)</td></tr>
+</table>
+</div>
+<p>Il s’agit donc d’un plan factoriel complètement aléatoire 2 × 2. Le sexe des personnes participantes servira de troisième facteur (non manipulé) dans l’exercice 3.</p>
+
+<h3 id="atelier-donnees">Les données</h3>
+<ul>
+  <li>L’article : <a href="https://www.hbs.edu/ris/Publication%20Files/Moral%20Virtue_7caef67d-e4c7-4b38-88c7-b98da81826a5.pdf">version de l’auteure (PDF)</a>; notice de la revue et de la rétractation : <a href="https://doi.org/10.1177/0956797615575277">doi.org/10.1177/0956797615575277</a>.</li>
+  <li>Les données ouvertes : <a href="https://osf.io/download/75uxr/">data_Experiment_5.sav</a> (OSF). Dans SPSS : <b>Fichier &gt; Ouvrir &gt; Données</b>.</li>
+</ul>
+<dl class="terms">
+  <dt><code>inauthenticity_condition</code></dt><dd>Facteur Inauthenticité.</dd>
+  <dt><code>cleaned_hand_condition</code></dt><dd>Facteur Nettoyage.</dd>
+  <dt><code>male_class</code></dt><dd>Sexe des personnes participantes.</dd>
+  <dt><code>donationAM</code></dt><dd>Montant donné (variable dépendante).</dd>
+</dl>
+
+<h3 id="atelier-ex1">Exercice 1 : visualiser les données</h3>
+<ol>
+  <li><b>1.0</b> Produisez une figure qui permet d’évaluer l’effet de chacun des facteurs et de leur interaction sur le montant donné, et interprétez-la. La figure doit inclure une mesure de l’incertitude.
+    <ul>
+      <li><b>Analyse &gt; Modèle linéaire général &gt; Univarié</b> : placez <code>donationAM</code> dans <i>Variable dépendante</i>, puis <code>inauthenticity_condition</code> et <code>cleaned_hand_condition</code> dans <i>Facteurs fixes</i>.</li>
+      <li><b>Tracés</b> : placez un facteur dans <i>Axe horizontal</i> et l’autre dans <i>Courbes distinctes</i>, cliquez sur <i>Ajouter</i>, cochez <i>Inclure les barres d’erreur</i> (intervalle de confiance à 95 %).</li>
+      <li>Lecture : des lignes non parallèles suggèrent une interaction; l’écart moyen entre les lignes, un effet principal du facteur des courbes; la pente moyenne, un effet principal du facteur de l’axe horizontal.</li>
+    </ul></li>
+  <li><b>1.1</b> Produisez des figures qui permettent d’évaluer si l’effet décrit ci-dessus interagit avec le sexe des personnes participantes (<code>male_class</code>). Dans <b>Tracés</b>, ajoutez <code>male_class</code> dans <i>Diagrammes distincts</i> : SPSS produit un graphique d’interaction pour chaque sexe.</li>
+</ol>
+
+<h3 id="atelier-ex2">Exercice 2 : analyse de la variance</h3>
+<ol>
+  <li><b>2.0</b> Vérifiez les postulats du plan factoriel complètement aléatoire.
+    <ul>
+      <li>Dans <b>Univarié &gt; Enregistrer</b>, cochez <i>Résidus : Non standardisés</i>. Une nouvelle variable (<code>RES_1</code>) est ajoutée au fichier.</li>
+      <li><b>Analyse &gt; Statistiques descriptives &gt; Explorer</b> : placez <code>RES_1</code> dans <i>Variables dépendantes</i>; dans <i>Diagrammes</i>, cochez <i>Graphiques de répartition gaussiens avec tests</i>. Examinez le diagramme Q-Q et les tests de normalité des résidus.</li>
+      <li>Pour l’homogénéité des variances, cochez <i>Tests d’homogénéité</i> dans <b>Univarié &gt; Options</b> (test de Levene) et comparez les écarts-types des cellules.</li>
+    </ul></li>
+  <li><b>2.1</b> Reproduisez tous les résultats rapportés pour le montant donné à une œuvre de charité (section <i>Amount donated</i>, p. 993 de l’article).
+    <ul>
+      <li>Dans <b>Univarié &gt; Moyennes EM</b>, placez l’interaction <code>inauthenticity_condition*cleaned_hand_condition</code> dans <i>Afficher les moyennes pour</i> et cochez <i>Comparer les effets principaux simples</i>.</li>
+      <li>SPSS produit alors, pour chaque niveau d’un facteur, un tableau « Tests univariés » (le test <i>F</i> de l’effet simple, qui utilise la MCR du modèle complet) et un tableau de comparaisons deux à deux.</li>
+    </ul></li>
+  <li><b>2.2</b> Refaites l’exercice 2.1 en appliquant une correction de Bonferroni aux effets simples (menu <i>Ajustement de l’intervalle de confiance</i> : Bonferroni). L’interprétation des résultats change-t-elle?</li>
+  <li><b>2.3</b> Quel facteur ou quelle interaction a la plus grande taille d’effet? Dans <b>Univarié &gt; Options</b>, cochez <i>Estimations de la taille de l’effet</i> : SPSS ajoute une colonne « Êta-carré partiel » au tableau des effets intersujets.</li>
+</ol>
+<p class="small">Syntaxe équivalente pour les effets simples des deux facteurs, avec correction de Bonferroni :</p>
+<pre class="small" style="overflow-x:auto;background:var(--surface-2);padding:12px 14px;border-radius:8px"><code style="background:none;padding:0">UNIANOVA donationAM BY inauthenticity_condition cleaned_hand_condition
+  /EMMEANS=TABLES(inauthenticity_condition*cleaned_hand_condition) COMPARE(inauthenticity_condition) ADJ(BONFERRONI)
+  /EMMEANS=TABLES(inauthenticity_condition*cleaned_hand_condition) COMPARE(cleaned_hand_condition) ADJ(BONFERRONI)
+  /PRINT=ETASQ HOMOGENEITY
+  /DESIGN=inauthenticity_condition cleaned_hand_condition inauthenticity_condition*cleaned_hand_condition.</code></pre>
+<p class="small">Une interaction facteur-contraste peut se tester avec la sous-commande <code>/LMATRIX</code>. Par exemple, pour un plan Type (2 niveaux) × Semaines (3 niveaux), l’interaction entre le Type et la tendance linéaire des semaines s’écrit <code>/LMATRIX 'Type x linéaire' Type*Semaines -1 0 1 1 0 -1</code>. Les coefficients suivent l’ordre des cellules (le premier facteur varie le plus lentement, les niveaux étant triés par ordre croissant de leurs codes) : vérifiez cet ordre dans la sortie.</p>
+
+<h3 id="atelier-ex3">Exercice 3 : analyse de la variance à trois facteurs</h3>
+<ol>
+  <li><b>3.0</b> Vérifiez si l’interaction triple entre l’inauthenticité, le nettoyage et le sexe est significative : <b>Analyse &gt; Modèle linéaire général &gt; Univarié</b>, avec les trois facteurs dans <i>Facteurs fixes</i>. Repérez la ligne de l’interaction triple dans le tableau « Tests des effets intersujets ».</li>
+  <li><b>3.1</b> Vérifiez si l’interaction double entre l’inauthenticité et le nettoyage est significative chez les participants qui sont des hommes.
+    <ul>
+      <li><b>Données &gt; Scinder un fichier</b> : choisissez <i>Organiser la sortie par groupe</i> et placez <code>male_class</code> dans <i>Critère de regroupement</i>.</li>
+      <li>Relancez <b>Analyse &gt; Modèle linéaire général &gt; Univarié</b> avec les deux facteurs seulement. La sortie contient une analyse par sexe; lisez la ligne de l’interaction dans le tableau des hommes.</li>
+      <li>N’oubliez pas de désactiver la scission du fichier (<i>Analyser toutes les observations, ne pas créer de groupes</i>) avant les analyses suivantes.</li>
+    </ul></li>
+</ol>
+
+<h2 id="references" data-toc="Références">Références</h2>
+<p class="small">Cohen, J. (1973). Eta-squared and partial eta-squared in fixed factor ANOVA designs. <i>Educational and Psychological Measurement, 33</i>(1), 107-112.</p>
+<p class="small">Gelman, A., Hill, J. et Vehtari, A. (2020). <i>Regression and other stories</i>. Cambridge University Press.</p>
+<p class="small">Gelman, A. et Stern, H. (2006). The difference between “significant” and “not significant” is not itself statistically significant. <i>The American Statistician, 60</i>(4), 328-331.</p>
+<p class="small">Gino, F., Kouchaki, M. et Galinsky, A. D. (2015). The moral virtue of authenticity: How inauthenticity produces feelings of immorality and impurity. <i>Psychological Science, 26</i>(7), 983-996. (Article rétracté en 2023.)</p>
+<p class="small">Keppel, G. et Wickens, T. D. (2004). <i>Design and analysis: A researcher’s handbook</i> (4<sup>e</sup> éd.). Pearson Prentice-Hall.</p>
+<p class="small">Kirk, R. E. (2012). <i>Experimental design: Procedures for the behavioral sciences</i> (4<sup>e</sup> éd.). Sage.</p>
+<p class="small">Lakens, D. et Caldwell, A. R. (2021). Simulation-based power analysis for factorial analysis of variance designs. <i>Advances in Methods and Practices in Psychological Science, 4</i>(1), 2515245920951503.</p>
+<p class="small">Li, X., Sudarsanam, N. et Frey, D. D. (2006). Regularities in data from factorial experiments. <i>Complexity, 11</i>(5), 32-45.</p>
+<p class="small">Montgomery, D. C. (2012). <i>Design and analysis of experiments</i> (8<sup>e</sup> éd.). Wiley.</p>
+<p class="small">Nieuwenhuis, S., Forstmann, B. U. et Wagenmakers, E.-J. (2011). Erroneous analyses of interactions in neuroscience: A problem of significance. <i>Nature Neuroscience, 14</i>(9), 1105-1107.</p>
+<p class="small">Olejnik, S. et Algina, J. (2003). Generalized eta and omega squared statistics: Measures of effect size for some common research designs. <i>Psychological Methods, 8</i>(4), 434-447.</p>
+<p class="small">Simonsohn, U. (2014). <i>[17] No-way interactions</i>. Data Colada. https://doi.org/10.15200/winn.142559.90552</p>
+
+<nav class="pager" aria-label="Navigation entre les cours"></nav>
+<footer class="site">Michel-Pierre Coll, École de psychologie, Université Laval. Projet soutenu par le Programme d’appui à l’innovation pédagogique de l’Université Laval.</footer>
+</div>
+</main>
+<aside class="toc" aria-label="Sur cette page"></aside>
+</div>
+
+<script src="../assets/vendor/katex/katex.min.js"></script>
+<script src="../assets/vendor/katex/auto-render.min.js"></script>
+<script src="../assets/js/site.js"></script>
+<script src="../assets/js/stats.js"></script>
+<script src="../assets/js/plot.js"></script>
+<script src="../assets/js/cours07.js"></script>
+</body>
+</html>

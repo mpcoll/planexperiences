@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="fr" data-root="..">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cours 6 · Plans factoriels complètement aléatoires à deux facteurs · PSY-7000</title>
+<meta name="description" content="Cours 6 de PSY-7000 : plan factoriel complètement aléatoire à deux facteurs, effets principaux, effets simples et interactions, analyse de la variance à deux facteurs et tailles d’effet partielles, avec simulations interactives.">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/site.css">
+<script>try{var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<style>
+  #d-types .seg { flex-wrap: wrap; }
+  #d-anova .panels { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  table.aov { font-size: 14.5px; margin: 6px 0 14px; }
+  table.aov th, table.aov td { padding: 7px 10px; white-space: nowrap; }
+  table.t td.c, table.t th.c { text-align: center; }
+  @media (max-width: 860px) { #d-anova .panels { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body data-lesson="6">
+<div class="layout">
+<nav class="sidebar" aria-label="Cours"></nav>
+<main>
+<div class="prose">
+
+<p class="eyebrow">Cours 6</p>
+<h1>Plans factoriels complètement aléatoires à deux facteurs</h1>
+<p class="lede">Comment étudier l’effet de deux manipulations dans une même expérience, reconnaître et interpréter une interaction, et partager la variance totale entre deux effets principaux, leur interaction et l’erreur?</p>
+
+<div class="box key">
+  <span class="tag">Objectifs</span>
+  <ul>
+    <li>Connaître les caractéristiques du plan factoriel complètement aléatoire, ainsi que ses avantages et ses inconvénients.</li>
+    <li>Pouvoir identifier et décrire une interaction entre deux facteurs et comprendre son impact sur l’interprétation des effets principaux.</li>
+    <li>Pouvoir effectuer une analyse de la variance complète pour un plan factoriel complètement aléatoire, incluant la vérification des postulats.</li>
+    <li>Comprendre la raison d’être des tailles d’effet partielles et leurs limites.</li>
+  </ul>
+</div>
+
+<details class="box">
+  <summary><b>Concepts clés de ce cours</b></summary>
+  <ul class="chips" style="margin-top:12px">
+    <li>Plan factoriel complètement aléatoire</li><li>Plan factoriel complet ou fractionnaire</li><li>Plan factoriel équilibré ou déséquilibré</li><li>Efficience du plan factoriel</li><li>Complexité du plan factoriel</li><li>Interaction</li><li>Effets principaux</li><li>Effets simples</li><li>Interaction simple (ordinale)</li><li>Interaction complexe (croisée)</li><li>Postulats du plan factoriel</li><li>Hypothèses nulles du plan à deux facteurs</li><li>Sources de variation</li><li>Sommes des carrés : totale, erreur, facteur A, facteur B, interaction AB</li><li>Degrés de liberté</li><li>Statistique <i>F</i> de chaque effet</li><li>Tailles d’effet partielles</li>
+  </ul>
+  <p class="small" style="margin:12px 0 0">Formules à maîtriser : sommes des carrés du modèle et de l’interaction, degrés de liberté de l’interaction, êta carré partiel.</p>
+</details>
+
+<blockquote class="quote">
+  « Ça dépend » est presque toujours la bonne réponse à toute grande question.
+  <footer>Linus Torvalds</footer>
+</blockquote>
+
+<!-- =================================================================== PARTIE 1 -->
+<p class="part">Première partie · Le plan factoriel</p>
+<h2 id="motivation" data-toc="1. Pourquoi un plan factoriel?"><span class="n">1</span>Pourquoi un plan factoriel?</h2>
+
+<div class="exo">
+  <span class="tag">Exercice · discussion</span>
+  <p><b>A.</b> Vous désirez déterminer si un entraînement cognitif permet d’améliorer la mémoire chez les personnes âgées.</p>
+  <p><b>B.</b> Vous désirez déterminer si la durée d’un entraînement cognitif (4, 8 ou 12 semaines) a un effet sur l’amélioration de la performance en mémoire.</p>
+  <p>Pour chacune des deux questions :</p>
+  <ul>
+    <li>Quel plan d’expérience utiliseriez-vous pour la mettre à l’épreuve?</li>
+    <li>Quelles sont la variable indépendante et ses niveaux? La variable dépendante?</li>
+    <li>Quelles sont les hypothèses scientifique et statistique?</li>
+    <li>Quelle analyse utiliseriez-vous?</li>
+  </ul>
+  <p>Pourrait-on répondre aux deux questions en même temps, dans une seule expérience?</p>
+</div>
+<p class="small">L’efficacité des programmes d’entraînement cérébral commerciaux est d’ailleurs débattue : voir Owen et al. (2010) et la méta-analyse d’Aksayli et al. (2019).</p>
+
+<p>Le plan factoriel permet justement de répondre à ces deux questions dans une seule expérience. Reprenons l’exemple, qui nous suivra dans tout le cours :</p>
+<ul>
+  <li>on compare l’effet d’un entraînement cognitif à celui d’une activité contrôle sur la performance à des tâches de mémoire : c’est le <span class="k k-blue">facteur A</span>, <i>Type d’intervention</i>, à deux niveaux (entraînement cognitif, contrôle);</li>
+  <li>on évalue aussi l’effet de la durée de l’intervention : c’est le <span class="k k-orange">facteur B</span>, <i>Nombre de semaines</i>, à trois niveaux (4, 8 et 12 semaines);</li>
+  <li>on peut enfin déterminer si l’effet du nombre de semaines dépend du type d’intervention (ou l’inverse) : c’est l’<span class="k k-teal">interaction A × B</span>.</li>
+</ul>
+<p>Puisque A compte deux niveaux et B trois, on parle d’un plan 2 × 3, qui comporte six combinaisons de niveaux, ou <b>cellules</b>.</p>
+
+<h2 id="definition" data-toc="2. Définition et caractéristiques"><span class="n">2</span>Définition et caractéristiques</h2>
+<div class="box def">
+  <span class="tag">Définition</span>
+  <p>Le <b>plan factoriel complètement aléatoire</b> est une extension du plan complètement aléatoire à deux variables indépendantes ou plus, ayant chacune deux niveaux ou plus :</p>
+  <ul>
+    <li>il comporte au moins deux facteurs, A et B, ayant respectivement <i>p</i> et <i>q</i> niveaux, avec \(p > 1\) et \(q > 1\);</li>
+    <li>des unités expérimentales différentes sont assignées aléatoirement aux \(p \times q\) conditions : chaque unité est assignée à une seule combinaison de niveaux;</li>
+    <li>il peut être étendu à un nombre quelconque de facteurs (A, B, C, etc., ayant <i>p</i>, <i>q</i>, <i>r</i>… niveaux).</li>
+  </ul>
+</div>
+
+<figure class="diagram">
+  <svg class="dg" viewBox="0 0 660 270" width="660" role="img" aria-label="Un échantillon aléatoire tiré de la population est assigné aléatoirement aux six cellules d’un plan 2 par 3 : type d’intervention (contrôle, entraînement) croisé avec le nombre de semaines (4, 8, 12)">
+    <defs><marker id="ah6" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--ink-2)"/></marker></defs>
+    <circle class="node n-y" cx="80" cy="135" r="62"/>
+    <g fill="var(--ink-2)"><circle cx="58" cy="112" r="5"/><circle cx="82" cy="104" r="5"/><circle cx="104" cy="118" r="5"/><circle cx="62" cy="138" r="5"/><circle cx="88" cy="132" r="5"/><circle cx="110" cy="146" r="5"/><circle cx="70" cy="162" r="5"/><circle cx="96" cy="166" r="5"/><circle cx="50" cy="152" r="5"/></g>
+    <text x="80" y="222">Échantillon</text><text x="80" y="239">aléatoire</text>
+    <path class="arrow" d="M148 135H196" marker-end="url(#ah6)"/>
+    <text class="sm" x="170" y="122">assignation</text><text class="sm" x="170" y="158">aléatoire</text>
+    <g transform="translate(60 0)"><text x="330" y="40">4 sem.</text><text x="430" y="40">8 sem.</text><text x="530" y="40">12 sem.</text>
+    <text x="410" y="18" class="sm">Facteur B · Nombre de semaines</text>
+    <text x="270" y="100" style="text-anchor:end">a₁ : Entraînement</text><text x="270" y="190" style="text-anchor:end">a₂ : Contrôle</text>
+    <g style="stroke:var(--s2);stroke-width:2;fill:color-mix(in srgb, var(--s2) 12%, var(--surface))"><rect x="285" y="55" width="90" height="80" rx="8"/><rect x="385" y="55" width="90" height="80" rx="8"/><rect x="485" y="55" width="90" height="80" rx="8"/></g>
+    <g style="stroke:var(--s1);stroke-width:2;fill:color-mix(in srgb, var(--s1) 12%, var(--surface))"><rect x="285" y="145" width="90" height="80" rx="8"/><rect x="385" y="145" width="90" height="80" rx="8"/><rect x="485" y="145" width="90" height="80" rx="8"/></g>
+    <g class="sm"><text x="330" y="100">a₁b₁</text><text x="430" y="100">a₁b₂</text><text x="530" y="100">a₁b₃</text><text x="330" y="190">a₂b₁</text><text x="430" y="190">a₂b₂</text><text x="530" y="190">a₂b₃</text></g>
+    <text x="430" y="252" class="sm">Facteur A · Type d’intervention (lignes)</text>
+  </g>
+  </svg>
+  <figcaption>Plan factoriel complètement aléatoire 2 × 3 : chaque unité expérimentale est assignée à une seule des six cellules.</figcaption>
+</figure>
+
+<h3 id="complet">Complet ou fractionnaire</h3>
+<p>Lorsque chaque niveau d’un facteur apparaît avec chaque niveau de tous les autres facteurs, le plan factoriel est dit <b>complet</b>. Il n’est parfois pas possible, ou pas souhaitable, d’étudier toutes les combinaisons possibles. Lorsque certaines combinaisons sont absentes, le plan est dit <b>fractionnaire</b> : il n’inclut qu’une fraction des combinaisons possibles. Les plans fractionnaires sont surtout utilisés en industrie pour cribler un grand nombre de facteurs; ils ne permettent pas d’estimer séparément tous les effets (certains effets sont alors confondus entre eux).</p>
+<figure class="diagram">
+  <svg class="dg" viewBox="0 0 560 250" width="560" role="img" aria-label="Deux cubes représentant un plan 2 par 2 par 2 : à gauche, plan complet avec les huit combinaisons observées; à droite, plan fractionnaire avec seulement quatre combinaisons observées">
+    <g style="stroke:var(--ink-2);stroke-width:1.6;fill:none">
+      <path d="M40 180H150V70H40Z M90 130H200V20H90Z M40 180L90 130 M150 180L200 130 M150 70L200 20 M40 70L90 20"/>
+      <path d="M320 180H430V70H320Z M370 130H480V20H370Z M320 180L370 130 M430 180L480 130 M430 70L480 20 M320 70L370 20"/>
+    </g>
+    <g style="fill:var(--s1);stroke:var(--surface);stroke-width:2">
+      <circle cx="40" cy="180" r="8"/><circle cx="150" cy="180" r="8"/><circle cx="40" cy="70" r="8"/><circle cx="150" cy="70" r="8"/><circle cx="90" cy="130" r="8"/><circle cx="200" cy="130" r="8"/><circle cx="90" cy="20" r="8"/><circle cx="200" cy="20" r="8"/>
+      <circle cx="320" cy="180" r="8"/><circle cx="430" cy="70" r="8"/><circle cx="480" cy="130" r="8"/><circle cx="370" cy="20" r="8"/>
+    </g>
+    <g style="fill:var(--surface);stroke:var(--ink-2);stroke-width:2">
+      <circle cx="430" cy="180" r="7"/><circle cx="320" cy="70" r="7"/><circle cx="370" cy="130" r="7"/><circle cx="480" cy="20" r="7"/>
+    </g>
+    <g class="sm"><text x="95" y="200">A</text><text x="22" y="128">B</text><text x="186" y="168">C</text><text x="375" y="200">A</text><text x="302" y="128">B</text><text x="466" y="168">C</text></g>
+    <text x="120" y="236">Factoriel complet : 8 cellules</text>
+    <text x="400" y="236">Factoriel fractionnaire : 4 cellules</text>
+  </svg>
+  <figcaption>Plan à trois facteurs à deux niveaux. Points pleins : combinaisons observées; points vides : combinaisons omises.</figcaption>
+</figure>
+
+<h3 id="equilibre">Équilibré ou déséquilibré</h3>
+<p>Chaque cellule du plan contient <i>n</i> unités expérimentales, pour un total de <i>N</i> unités. Le plan est <b>équilibré</b> si toutes les cellules contiennent le même nombre d’unités; sinon, il est <b>déséquilibré</b>.</p>
+<p>Dans un plan factoriel, le déséquilibre a des conséquences importantes sur les mathématiques de l’analyse de la variance : les effets ne sont plus orthogonaux, et la somme des carrés totale ne se décompose plus de façon unique. Il existe alors plusieurs façons de calculer les sommes des carrés (types I, II et III; voir Navarro, 2015, section 16.10). La plupart des logiciels détectent automatiquement si le plan est équilibré, mais il importe de rapporter l’approche utilisée pour permettre la reproduction de l’analyse.</p>
+<div class="box warn">
+  <p>Dans ce cours, nous traitons principalement de l’analyse de plans factoriels <b>complets et équilibrés</b>. Toutes les formules qui suivent supposent ce cas.</p>
+</div>
+
+<h3 id="notation">Notation</h3>
+<div class="scroll-x">
+<table class="t">
+  <tr><th>Facteur</th><th>Effet</th><th>Nombre de niveaux</th><th>Niveaux</th></tr>
+  <tr><td>A</td><td>\(\alpha\)</td><td><i>p</i></td><td>\(a_j,\ j = 1, \dots, p\)</td></tr>
+  <tr><td>B</td><td>\(\tau\)</td><td><i>q</i></td><td>\(b_k,\ k = 1, \dots, q\)</td></tr>
+  <tr><td>C</td><td>\(\upsilon\)</td><td><i>r</i></td><td>\(c_l,\ l = 1, \dots, r\)</td></tr>
+</table>
+</div>
+<ul>
+  <li>Un plan factoriel complet à deux facteurs, dont le facteur A a <i>p</i> niveaux et le facteur B, <i>q</i> niveaux, est noté PFC-<i>pq</i>. Notre exemple est un PFC-23.</li>
+  <li>Les cellules sont notées \(a_jb_k\). Les \(p \times q\) moyennes des populations sont notées \(\mu_{jk}\), et les moyennes des échantillons, \(\bar{Y}_{jk}\).</li>
+  <li>La moyenne d’un niveau d’un facteur, tous niveaux de l’autre facteur confondus, est une <b>moyenne marginale</b>. On remplace par un point l’indice sur lequel on fait la moyenne. Par exemple, \(\mu_{1\cdot} = (\mu_{11} + \mu_{12} + \mu_{13})/3\). La <b>grande moyenne</b> est \(\mu_{\cdot\cdot}\).</li>
+</ul>
+<div class="scroll-x">
+<table class="t">
+  <tr><th rowspan="2">Facteur A<br><small>Type d’intervention</small></th><th colspan="3" class="c">Facteur B · Nombre de semaines</th><th rowspan="2" class="c">Moyenne marginale</th></tr>
+  <tr><th class="c">\(b_1\) : 4</th><th class="c">\(b_2\) : 8</th><th class="c">\(b_3\) : 12</th></tr>
+  <tr><th>\(a_1\) : Entraînement</th><td class="c">\(\mu_{11}\)</td><td class="c">\(\mu_{12}\)</td><td class="c">\(\mu_{13}\)</td><td class="c">\(\mu_{1\cdot}\)</td></tr>
+  <tr><th>\(a_2\) : Contrôle</th><td class="c">\(\mu_{21}\)</td><td class="c">\(\mu_{22}\)</td><td class="c">\(\mu_{23}\)</td><td class="c">\(\mu_{2\cdot}\)</td></tr>
+  <tr><th>Moyenne marginale</th><td class="c">\(\mu_{\cdot 1}\)</td><td class="c">\(\mu_{\cdot 2}\)</td><td class="c">\(\mu_{\cdot 3}\)</td><td class="c">\(\mu_{\cdot\cdot}\)</td></tr>
+</table>
+</div>
+<p>Dans un fichier de données, chaque ligne correspond à une unité expérimentale; une colonne indique son niveau du facteur A, une autre son niveau du facteur B, et une dernière la mesure. L’observation \(Y_{ijk}\) est celle de la <i>i</i>-ème unité de la cellule \(a_jb_k\). Pour un PFC-23 avec \(n = 2\) :</p>
+<div class="scroll-x">
+<table class="t" style="max-width:520px">
+  <tr><th class="c">Unité</th><th class="c">Facteur A</th><th class="c">Facteur B</th><th class="c">Mesure</th></tr>
+  <tr><td class="c">1</td><td class="c">1</td><td class="c">1</td><td class="c">\(Y_{111}\)</td></tr>
+  <tr><td class="c">2</td><td class="c">1</td><td class="c">1</td><td class="c">\(Y_{211}\)</td></tr>
+  <tr><td class="c">3</td><td class="c">1</td><td class="c">2</td><td class="c">\(Y_{112}\)</td></tr>
+  <tr><td class="c">4</td><td class="c">1</td><td class="c">2</td><td class="c">\(Y_{212}\)</td></tr>
+  <tr><td class="c">5</td><td class="c">1</td><td class="c">3</td><td class="c">\(Y_{113}\)</td></tr>
+  <tr><td class="c">6</td><td class="c">1</td><td class="c">3</td><td class="c">\(Y_{213}\)</td></tr>
+  <tr><td class="c">7</td><td class="c">2</td><td class="c">1</td><td class="c">\(Y_{121}\)</td></tr>
+  <tr><td class="c">8</td><td class="c">2</td><td class="c">1</td><td class="c">\(Y_{221}\)</td></tr>
+  <tr><td class="c">9</td><td class="c">2</td><td class="c">2</td><td class="c">\(Y_{122}\)</td></tr>
+  <tr><td class="c">10</td><td class="c">2</td><td class="c">2</td><td class="c">\(Y_{222}\)</td></tr>
+  <tr><td class="c">11</td><td class="c">2</td><td class="c">3</td><td class="c">\(Y_{123}\)</td></tr>
+  <tr><td class="c">12</td><td class="c">2</td><td class="c">3</td><td class="c">\(Y_{223}\)</td></tr>
+</table>
+</div>
+
+<h2 id="avantages" data-toc="3. Avantages et inconvénients"><span class="n">3</span>Avantages et inconvénients</h2>
+<h3 id="efficience">Avantage 1 : l’efficience</h3>
+<p>Supposons deux facteurs A et B à deux niveaux. On pourrait évaluer l’effet de chacun avec l’approche « un facteur à la fois », à l’aide de trois groupes de <i>n</i> unités : une condition de référence \(a_1b_1\), une condition qui change seulement A (\(a_2b_1\)) et une condition qui change seulement B (\(a_1b_2\)). On a donc \(N = 3n\), et chaque effet est estimé à partir de \(2n\) unités.</p>
+<p>Si on répartit plutôt les mêmes <i>N</i> unités dans les quatre cellules d’un plan factoriel, <em>toutes</em> les unités contribuent à l’estimation de chaque effet : l’effet de A compare \((a_1b_1 + a_1b_2)\) à \((a_2b_1 + a_2b_2)\), et l’effet de B compare \((a_1b_1 + a_2b_1)\) à \((a_1b_2 + a_2b_2)\).</p>
+<figure class="diagram">
+  <svg class="dg" viewBox="0 0 560 230" width="560" role="img" aria-label="À gauche, approche un facteur à la fois : trois groupes, l’effet de A et l’effet de B sont estimés chacun avec deux groupes. À droite, plan factoriel : quatre cellules, chaque effet utilise toutes les unités">
+    <g style="stroke:var(--axis);stroke-width:1.5;fill:none"><path d="M60 175H220M60 175V35"/><path d="M340 175H500M340 175V35"/></g>
+    <path d="M70 160H210" style="stroke:var(--s1);stroke-width:5"/><path d="M70 160V50" style="stroke:var(--s2);stroke-width:5"/>
+    <g style="fill:var(--ink);stroke:var(--surface);stroke-width:2"><circle cx="70" cy="160" r="9"/><circle cx="210" cy="160" r="9"/><circle cx="70" cy="50" r="9"/></g>
+    <circle cx="210" cy="50" r="8" style="fill:var(--surface);stroke:var(--ink-2);stroke-width:2;stroke-dasharray:3 3"/>
+    <rect x="335" y="140" width="190" height="40" rx="10" style="fill:color-mix(in srgb, var(--s1) 14%, transparent);stroke:var(--s1);stroke-width:2"/>
+    <rect x="335" y="30" width="190" height="40" rx="10" style="fill:color-mix(in srgb, var(--s1) 14%, transparent);stroke:var(--s1);stroke-width:2"/>
+    <g style="fill:var(--ink);stroke:var(--surface);stroke-width:2"><circle cx="350" cy="160" r="9"/><circle cx="490" cy="160" r="9"/><circle cx="350" cy="50" r="9"/><circle cx="490" cy="50" r="9"/></g>
+    <g class="sm"><text x="70" y="190">a₁</text><text x="210" y="190">a₂</text><text x="44" y="164">b₁</text><text x="44" y="54">b₂</text>
+      <text x="350" y="190">a₁</text><text x="490" y="190">a₂</text><text x="324" y="164">b₁</text><text x="324" y="54">b₂</text>
+      <text x="150" y="148">effet de A : 2<tspan font-style="italic">n</tspan> unités</text><text x="140" y="105" style="text-anchor:start" dx="-58">effet de B : 2<tspan font-style="italic">n</tspan></text>
+      <text x="420" y="110">effet de B : 3<tspan font-style="italic">n</tspan> unités</text></g>
+    <text x="140" y="218">Un facteur à la fois : 3 groupes</text>
+    <text x="420" y="218">Plan factoriel : 4 cellules</text>
+  </svg>
+  <figcaption>Avec le même nombre total d’unités (<i>N</i> = 3<i>n</i>), le plan factoriel estime chaque effet avec 3<i>n</i> unités plutôt que 2<i>n</i>. Le cadre bleu illustre la comparaison des deux niveaux de B.</figcaption>
+</figure>
+<div class="box">
+  <span class="tag">Exemple</span>
+  <p>Avec l’approche un facteur à la fois et \(n = 4\) unités par groupe (\(N = 12\)), l’effet de A (\(a_1b_1\) contre \(a_2b_1\)) et l’effet de B (\(a_1b_1\) contre \(a_1b_2\)) reposent chacun sur 8 unités. Si on répartit les mêmes 12 unités dans un plan factoriel 2 × 2 (\(n = 3\)), chaque effet repose sur les 12 unités. Le gain d’efficience est de \(12/8 = 1.5\) : pour le même nombre total d’unités, chaque effet est testé avec 1.5 fois plus d’unités.</p>
+</div>
+<p>Ce gain augmente avec le nombre de facteurs : pour <i>k</i> facteurs à deux niveaux, l’efficience relative du plan factoriel est de \((k + 1)/2\) (Montgomery, 2012).</p>
+
+<h3 id="avinteraction">Avantage 2 : l’étude des interactions</h3>
+<p>Le plan factoriel permet surtout d’évaluer la présence d’<b>interactions</b> entre les facteurs, c’est-à-dire de vérifier si l’effet de A dépend du niveau de B. L’approche un facteur à la fois en est incapable : sans la cellule \(a_2b_2\), on ne peut pas savoir si l’effet de A est le même lorsque B change. De nombreuses questions de recherche en psychologie reposent sur l’analyse d’interactions (un traitement est-il plus efficace chez certaines personnes? un effet disparaît-il dans certaines conditions?).</p>
+
+<h3 id="complexite">Inconvénient : la complexité</h3>
+<p>Avec plusieurs facteurs ou plusieurs niveaux, un plan factoriel devient rapidement complexe et difficile à interpréter. Avec trois facteurs A, B et C à trois niveaux, on obtient \(3 \times 3 \times 3 = 27\) cellules, et on peut tester sept effets : les effets principaux de A, B et C, les interactions doubles A × B, A × C et B × C, et l’interaction triple A × B × C. De façon générale, un plan factoriel complet à <i>k</i> facteurs comporte \(2^k - 1\) effets. Cette complexité entraîne aussi un problème de comparaisons multiples (section 10).</p>
+</div>
+
+<div class="wide" id="d-efficience" data-num="1" data-title="Efficience et complexité du plan factoriel"></div>
+
+<div class="prose">
+<div class="exo">
+  <span class="tag">À explorer</span>
+  <ol>
+    <li>Quelle est l’efficience relative d’un plan factoriel à trois facteurs à deux niveaux? Que signifie ce nombre concrètement?
+      <details class="sol"><summary>solution</summary><div><p>Elle vaut \((3 + 1)/2 = 2\). L’approche un facteur à la fois exigerait quatre groupes de <i>n</i> unités, et chaque effet ne serait estimé qu’avec \(2n\) unités. Le plan factoriel utilise les \(4n\) mêmes unités pour estimer chaque effet : deux fois plus d’information par effet, sans aucune unité supplémentaire.</p></div></details></li>
+    <li>Combien d’effets doit-on tester dans un plan à quatre facteurs? Combien de cellules et d’unités faut-il si chaque facteur a trois niveaux et qu’on veut 10 unités par cellule?
+      <details class="sol"><summary>solution</summary><div><p>\(2^4 - 1 = 15\) effets : 4 effets principaux, 6 interactions doubles, 4 interactions triples et 1 interaction quadruple. Avec trois niveaux par facteur, il y a \(3^4 = 81\) cellules, donc 810 unités expérimentales. Le nombre d’effets ne dépend pas du nombre de niveaux, mais le nombre de cellules, lui, croît très vite.</p></div></details></li>
+  </ol>
+</div>
+
+<!-- =================================================================== PARTIE 2 -->
+<p class="part">Deuxième partie · Les interactions</p>
+<h2 id="interaction" data-toc="4. Effets principaux et interaction"><span class="n">4</span>Effets principaux, effets simples et interaction</h2>
+<dl class="terms">
+  <dt>Effet principal</dt><dd>Effet moyen d’un facteur, en faisant la moyenne sur tous les niveaux des autres facteurs. Il se lit dans les moyennes marginales.</dd>
+  <dt>Effet simple</dt><dd>Effet d’un facteur à l’intérieur d’un seul niveau d’un autre facteur (par exemple, l’effet du type d’intervention après 4 semaines seulement).</dd>
+  <dt>Interaction</dt><dd>Une interaction est présente lorsque l’effet d’un facteur <b>dépend</b> du niveau d’un autre facteur, c’est-à-dire lorsque les effets simples d’un facteur diffèrent d’un niveau à l’autre de l’autre facteur. Si les effets simples sont tous identiques, il n’y a pas d’interaction. L’interaction est donc une <b>différence de différences</b>.</dd>
+</dl>
+<p>Une interaction peut impliquer des facteurs quantitatifs (comme le nombre de semaines), qualitatifs (comme le type d’intervention) ou les deux.</p>
+
+<h3 id="exemple2x2">Un exemple 2 × 2</h3>
+<p>Imaginons qu’on compare le plaisir ressenti à regarder un film ou à lire un livre (facteur <i>Type d’activité</i> : film, livre), et qu’on se demande si le moment de la journée influence ce plaisir (facteur <i>Moment</i> : matin, soir). Le plan compte quatre cellules : film le matin (FM), film le soir (FS), livre le matin (LM) et livre le soir (LS). Le plan permet d’identifier trois effets.</p>
+<p>L’<b>effet principal du type d’activité</b> est la différence entre film et livre, en moyenne sur les deux moments de la journée :</p>
+<div class="math-block">$$\text{Effet}_{\text{activité}} = \frac{(FM - LM) + (FS - LS)}{2}$$</div>
+<p>L’<b>effet principal du moment</b> est la différence entre matin et soir, en moyenne sur les deux types d’activité :</p>
+<div class="math-block">$$\text{Effet}_{\text{moment}} = \frac{(FM - FS) + (LM - LS)}{2}$$</div>
+<p>L’<b>interaction</b> est la différence entre l’effet simple du type d’activité le matin et son effet simple le soir. On obtient exactement la même valeur en comparant plutôt les effets simples du moment pour chaque activité :</p>
+<div class="math-block">$$\text{Interaction} = (FM - LM) - (FS - LS) = (FM - FS) - (LM - LS)$$</div>
+<p>Si une de ces quantités est nulle, l’effet correspondant est absent. Les trois effets sont indépendants les uns des autres : on peut observer n’importe quelle combinaison d’effets principaux et d’interaction.</p>
+</div>
+
+<div class="wide" id="d-2x2" data-num="2" data-title="Effets principaux et interaction dans un plan 2 × 2"></div>
+
+<div class="prose">
+<div class="exo">
+  <span class="tag">Exercice</span>
+  <ol>
+    <li>Ajustez les moyennes pour maximiser l’effet principal du type d’activité, sans effet du moment ni interaction.
+      <details class="sol"><summary>solution</summary><div><p>Par exemple, FM = 100, FS = 100, LM = 0, LS = 0 (ou l’inverse). Les deux lignes sont horizontales et parallèles : l’effet de l’activité est de 100 points le matin comme le soir.</p></div></details></li>
+    <li>Ajustez les moyennes pour maximiser l’effet principal du moment, sans effet du type d’activité ni interaction.
+      <details class="sol"><summary>solution</summary><div><p>Par exemple, FM = 100, FS = 0, LM = 100, LS = 0 (ou l’inverse). Les deux lignes se superposent.</p></div></details></li>
+    <li>Ajustez les moyennes pour maximiser l’interaction sans obtenir d’effets principaux.
+      <details class="sol"><summary>solution</summary><div><p>Par exemple, FM = 0, FS = 100, LM = 100, LS = 0 (ou l’inverse). Les lignes forment un X parfait : l’effet de l’activité est de −100 le matin et de +100 le soir, et ces effets s’annulent en moyenne. L’interaction vaut alors ±200.</p></div></details></li>
+    <li>Ajustez les moyennes pour illustrer le résultat suivant : « Les personnes préfèrent les films aux livres, mais cette préférence est beaucoup plus prononcée le soir. Le moment de la journée n’influence pas le plaisir à lire un livre. »
+      <details class="sol"><summary>solution</summary><div><p>Par exemple, FM = 50, FS = 100, LM = 25, LS = 25 (d’autres réponses sont possibles). Les deux effets principaux et l’interaction sont présents : l’effet simple du moment est nul pour les livres, mais pas pour les films.</p></div></details></li>
+  </ol>
+</div>
+
+<h2 id="lire" data-toc="5. Lire et classer une interaction"><span class="n">5</span>Lire et classer une interaction</h2>
+<p>Dans un graphique des moyennes des cellules, des lignes <b>parallèles</b> indiquent l’absence d’interaction : l’écart entre les lignes, c’est-à-dire l’effet simple, est le même partout. Des lignes non parallèles indiquent une interaction. Attention : la forme des lignes (droites, courbes, en escalier) renseigne sur l’effet principal du facteur en abscisse, pas sur l’interaction.</p>
+<div class="exo">
+  <span class="tag">Exercice</span>
+  <p>Pour chacune des trois figures, déterminez s’il y a un effet principal du type d’intervention, un effet principal du nombre de semaines et une interaction. Rappel : un effet principal est l’effet moyen d’un facteur, en faisant la moyenne sur tous les niveaux de l’autre facteur.</p>
+</div>
+</div>
+
+<div class="wide demo" id="d-figs"></div>
+
+<div class="prose">
+<div class="exo">
+  <ol>
+    <li>Figure A
+      <details class="sol"><summary>solution</summary><div><p><b>Type d’intervention</b> : effet principal, l’entraînement donne en moyenne 12 points contre 8 pour le contrôle (+4). <b>Semaines</b> : effet principal, les moyennes marginales augmentent de 6 à 10 à 14. <b>Interaction</b> : aucune, l’effet simple de l’entraînement est de +4 à chaque durée (lignes parallèles).</p></div></details></li>
+    <li>Figure B
+      <details class="sol"><summary>solution</summary><div><p><b>Type d’intervention</b> : en moyenne, l’entraînement donne 8 points et le contrôle 10 (−2). <b>Semaines</b> : les moyennes marginales augmentent (7, 9, 11). <b>Interaction</b> : oui, et elle est croisée : l’effet simple de l’entraînement passe de −6 à 4 semaines à −2 à 8 semaines, puis à +2 à 12 semaines. L’effet principal du type d’intervention (−2) décrit donc mal la situation : l’entraînement est moins efficace que le contrôle pour les durées courtes, mais plus efficace après 12 semaines.</p></div></details></li>
+    <li>Figure C
+      <details class="sol"><summary>solution</summary><div><p><b>Type d’intervention</b> : effet principal (+4 en faveur de l’entraînement). <b>Semaines</b> : effet principal non linéaire, les moyennes marginales sont de 6, 6 et 28. <b>Interaction</b> : aucune, malgré la forme brisée des lignes. L’écart entre les deux lignes est de 4 points à chaque durée : les lignes sont parallèles. C’est la forme commune des deux lignes, et non leur parallélisme, qui change ici.</p></div></details></li>
+  </ol>
+</div>
+
+<h3 id="types">Différents types d’interaction</h3>
+<ul>
+  <li><b>Renforcement (synergie)</b> : un facteur amplifie l’effet de l’autre. Par exemple, l’effet du nombre de semaines est plus fort avec l’entraînement qu’avec l’activité contrôle.</li>
+  <li><b>Suppression</b> : un facteur élimine l’effet de l’autre. Par exemple, le nombre de semaines n’a aucun effet dans la condition contrôle.</li>
+  <li><b>Interférence (interaction croisée)</b> : un facteur inverse la direction de l’effet de l’autre.</li>
+  <li><b>Non définie</b> : les effets ne suivent pas un patron typique. Ce type est souvent observé lorsque plusieurs facteurs ont plusieurs niveaux.</li>
+</ul>
+
+<h3 id="ordinale">Interaction simple ou complexe : peut-on interpréter les effets principaux?</h3>
+<ul>
+  <li>Interaction <b>simple</b> (ordinale) : la direction de l’effet d’un facteur est la même à tous les niveaux de l’autre facteur; seule son ampleur change. Il est possible d’interpréter les effets principaux, en nuançant leur interprétation à la lumière de l’interaction.</li>
+  <li>Interaction <b>complexe</b> (croisée, non ordinale) : la direction de l’effet d’un facteur change selon le niveau de l’autre facteur. Il est difficile, voire impossible, d’interpréter les effets principaux indépendamment de l’interaction : un effet principal nul, par exemple, peut masquer deux effets simples importants de sens opposés.</li>
+</ul>
+<p class="small">Une même interaction peut être ordinale lorsqu’on la lit selon un facteur et croisée lorsqu’on la lit selon l’autre. Dans la figure B ci-dessus, les effets simples du type d’intervention changent de signe (interaction croisée), alors que l’effet du nombre de semaines va dans la même direction (ou est nul) dans les deux conditions.</p>
+</div>
+
+<div class="wide" id="d-types" data-num="3" data-title="Types d’interaction dans un plan 2 × 3"></div>
+
+<div class="prose">
+<div class="exo">
+  <span class="tag">À explorer</span>
+  <ol>
+    <li>Parcourez les cinq préréglages. Dans le panneau B, qu’est-ce qui distingue le cas sans interaction de tous les autres?
+      <details class="sol"><summary>solution</summary><div><p>Sans interaction, les trois effets simples sont identiques : les barres ont toutes la même hauteur et se confondent avec leur moyenne, qui est l’effet principal du type d’intervention. Dans tous les autres cas, les effets simples diffèrent : c’est la définition même de l’interaction.</p></div></details></li>
+    <li>Avec le préréglage « Croisée », quel est l’effet principal du type d’intervention? Peut-on conclure que l’entraînement est sans effet?
+      <details class="sol"><summary>solution</summary><div><p>L’effet principal est nul (les effets simples −8, 0 et +8 s’annulent). Pourtant, l’entraînement a un effet négatif à 4 semaines et un effet positif à 12 semaines. Conclure à l’absence d’effet serait une erreur : en présence d’une interaction croisée, l’effet principal ne résume pas les données.</p></div></details></li>
+    <li>À partir du préréglage « Sans interaction », augmentez seulement la moyenne « Entraînement, 12 sem. ». Quel type d’interaction obtenez-vous?
+      <details class="sol"><summary>solution</summary><div><p>Une interaction ordinale de type renforcement : l’entraînement est toujours supérieur au contrôle, mais son avantage est plus grand à 12 semaines. Les effets principaux restent interprétables, avec la nuance que l’effet de l’entraînement augmente avec la durée.</p></div></details></li>
+  </ol>
+</div>
+
+<h2 id="modele" data-toc="6. Modèle des effets et hypothèses"><span class="n">6</span>Modèle des effets et hypothèses</h2>
+<p>Pour un PFC-<i>pq</i> avec les facteurs α et τ, chaque observation est décrite par le modèle suivant :</p>
+<div class="math-block">$$Y_{ijk} = \mu_{\cdot\cdot} + \alpha_j + \tau_k + (\alpha\tau)_{jk} + \epsilon_{ijk}$$</div>
+<p>L’observation \(Y_{ijk}\) est prédite par :</p>
+<ul>
+  <li>la <b>grande moyenne</b> de la population, \(\mu_{\cdot\cdot}\);</li>
+  <li>les <b>effets principaux</b> des facteurs, soit l’écart de chaque moyenne marginale à la grande moyenne : \(\alpha_j = \mu_{j\cdot} - \mu_{\cdot\cdot}\) et \(\tau_k = \mu_{\cdot k} - \mu_{\cdot\cdot}\);</li>
+  <li>l’<b>effet d’interaction</b>, soit la partie de la moyenne de la cellule qui n’est pas expliquée par les effets principaux : \((\alpha\tau)_{jk} = \mu_{jk} - \mu_{j\cdot} - \mu_{\cdot k} + \mu_{\cdot\cdot}\);</li>
+  <li>l’<b>erreur</b> \(\epsilon_{ijk}\) : les erreurs sont indépendantes et distribuées normalement, avec une moyenne de 0 et la même variance \(\sigma^2\) dans toutes les cellules.</li>
+</ul>
+<p class="small">Par construction, les effets sont des écarts : \(\sum_j \alpha_j = 0\), \(\sum_k \tau_k = 0\), et les effets d’interaction somment à zéro dans chaque ligne et chaque colonne du tableau des moyennes.</p>
+
+<h3 id="hypotheses">Les trois hypothèses nulles</h3>
+<p>L’analyse d’un plan à deux facteurs met à l’épreuve trois paires d’hypothèses.</p>
+<div class="box">
+  <h4>Facteur A (α) · effet omnibus du type d’intervention</h4>
+  <div class="math-block">$$H_0 : \mu_{1\cdot} = \mu_{2\cdot} = \dots = \mu_{p\cdot} \quad\text{ou}\quad H_0 : \alpha_j = 0 \text{ pour } j = 1, \dots, p$$</div>
+  <div class="math-block">$$H_1 : \mu_{j\cdot} \neq \mu_{j'\cdot} \text{ pour au moins une paire } j, j' \quad\text{ou}\quad H_1 : \alpha_j \neq 0 \text{ pour au moins un } j$$</div>
+  <h4>Facteur B (τ) · effet omnibus du nombre de semaines</h4>
+  <div class="math-block">$$H_0 : \mu_{\cdot 1} = \mu_{\cdot 2} = \dots = \mu_{\cdot q} \quad\text{ou}\quad H_0 : \tau_k = 0 \text{ pour } k = 1, \dots, q$$</div>
+  <div class="math-block">$$H_1 : \mu_{\cdot k} \neq \mu_{\cdot k'} \text{ pour au moins une paire } k, k' \quad\text{ou}\quad H_1 : \tau_k \neq 0 \text{ pour au moins un } k$$</div>
+  <h4>Interaction (ατ) · type d’intervention × nombre de semaines</h4>
+  <div class="math-block">$$H_0 : (\mu_{jk} - \mu_{j'k}) - (\mu_{jk'} - \mu_{j'k'}) = 0 \text{ pour tous } j, j', k, k' \quad\text{ou}\quad H_0 : (\alpha\tau)_{jk} = 0 \text{ pour tous } j, k$$</div>
+  <div class="math-block">$$H_1 : (\mu_{jk} - \mu_{j'k}) - (\mu_{jk'} - \mu_{j'k'}) \neq 0 \text{ pour au moins un ensemble } j, j', k, k' \quad\text{ou}\quad H_1 : (\alpha\tau)_{jk} \neq 0 \text{ pour au moins un } jk$$</div>
+</div>
+<p>L’hypothèse nulle globale de l’interaction stipule que tous les <b>effets simples</b> d’un facteur sont égaux : l’effet d’un facteur est le même à tous les niveaux de l’autre facteur. Pour notre PFC-23, les effets simples du type d’intervention sont :</p>
+<div class="scroll-x">
+<table class="t" style="max-width:560px">
+  <tr><th>Nombre de semaines</th><th class="c">Entraînement</th><th class="c">Contrôle</th><th class="c">Effet simple de l’entraînement</th></tr>
+  <tr><th>4</th><td class="c">\(\mu_{11}\)</td><td class="c">\(\mu_{21}\)</td><td class="c">\(\mu_{11} - \mu_{21}\)</td></tr>
+  <tr><th>8</th><td class="c">\(\mu_{12}\)</td><td class="c">\(\mu_{22}\)</td><td class="c">\(\mu_{12} - \mu_{22}\)</td></tr>
+  <tr><th>12</th><td class="c">\(\mu_{13}\)</td><td class="c">\(\mu_{23}\)</td><td class="c">\(\mu_{13} - \mu_{23}\)</td></tr>
+</table>
+</div>
+<p>L’hypothèse nulle de l’interaction affirme que ces trois effets simples sont égaux :</p>
+<div class="math-block">$$\begin{aligned} H_0 &: (\mu_{11} - \mu_{21}) - (\mu_{12} - \mu_{22}) = 0 \\ H_0 &: (\mu_{11} - \mu_{21}) - (\mu_{13} - \mu_{23}) = 0 \\ H_0 &: (\mu_{12} - \mu_{22}) - (\mu_{13} - \mu_{23}) = 0 \end{aligned}$$</div>
+<p class="small">Si les deux premières égalités sont vraies, la troisième l’est forcément : seules deux de ces comparaisons sont indépendantes. C’est pourquoi l’interaction d’un plan 2 × 3 a \((2-1)(3-1) = 2\) degrés de liberté.</p>
+<p>Comme pour les effets principaux, une interaction observée dans un échantillon peut refléter une véritable interaction dans les populations ou découler du caractère aléatoire de l’échantillonnage : même si les lignes sont parfaitement parallèles dans les populations, celles des moyennes d’échantillon ne le seront presque jamais. Il faut donc évaluer la probabilité d’observer une telle interaction si l’hypothèse nulle de l’absence d’interaction est vraie. C’est le rôle de l’analyse de la variance.</p>
+
+<!-- =================================================================== PARTIE 3 -->
+<p class="part">Troisième partie · L’analyse de la variance à deux facteurs</p>
+<h2 id="postulats" data-toc="7. Postulats (rappel)"><span class="n">7</span>Postulats de l’analyse (rappel)</h2>
+<p>Les postulats sont ceux du modèle linéaire général vus aux cours précédents. Ils portent sur les erreurs, estimées par les valeurs résiduelles \(Y_{ijk} - \bar{Y}_{jk}\) (l’écart de chaque observation à la moyenne de sa cellule) :</p>
+<ul>
+  <li><b>Distribution normale des erreurs</b> : on l’évalue avec une figure Q-Q (quantile-quantile) des valeurs résiduelles, dont les points devraient suivre la diagonale, et au besoin avec un test de normalité.</li>
+  <li><b>Homogénéité des variances</b> : la dispersion des valeurs résiduelles devrait être semblable dans les \(p \times q\) cellules. On compare les écarts-types des cellules ou on utilise le test de Levene.</li>
+  <li><b>Indépendance des erreurs</b> : elle se vérifie en examinant le plan d’expérience. Dans un plan complètement aléatoire, chaque unité est assignée aléatoirement à une seule cellule et mesurée une seule fois.</li>
+</ul>
+
+<h2 id="sc" data-toc="8. Sources de variation"><span class="n">8</span>Sources de variation et sommes des carrés</h2>
+<p>Comme dans le plan complètement aléatoire à un facteur, la <span class="k k-blue">variation totale</span> des données se partage en deux : la <span class="k k-teal">variation du modèle</span> (intergroupes), due à la manipulation des facteurs, et la <span class="k k-red">variation résiduelle</span> (intragroupe), soit toute variation qui n’est pas expliquée par les facteurs. Dans le plan factoriel, la variation du modèle se divise à son tour en trois sources : l’effet principal du facteur A, l’effet principal du facteur B et l’interaction A × B.</p>
+
+<figure class="diagram">
+  <svg class="dg" viewBox="0 0 560 210" width="560" role="img" aria-label="La variation totale, SCT, se divise en variation du modèle, SCM, et variation résiduelle, SCR. La variation du modèle se divise en facteur A, facteur B et interaction AB">
+    <g style="stroke:var(--ink-2);stroke-width:2;fill:none"><path d="M280 52L170 92M280 52L410 92M170 128L80 168M170 128L250 168M170 128L420 168"/></g>
+    <rect x="200" y="14" width="160" height="40" rx="8" style="fill:var(--surface-2);stroke:var(--ink-2);stroke-width:2"/>
+    <rect x="90" y="90" width="160" height="40" rx="8" class="n-y" style="stroke-width:2"/>
+    <rect x="330" y="90" width="160" height="40" rx="8" class="n-n" style="stroke-width:2"/>
+    <rect x="10" y="166" width="140" height="40" rx="8" class="n-y" style="stroke-width:2"/>
+    <rect x="180" y="166" width="140" height="40" rx="8" class="n-y" style="stroke-width:2"/>
+    <rect x="350" y="166" width="170" height="40" rx="8" class="n-y" style="stroke-width:2"/>
+    <text x="280" y="39">Totale (SCT)</text><text x="170" y="115">Modèle (SCM)</text><text x="410" y="115">Résiduelle (SCR)</text>
+    <text x="80" y="191">Facteur A (SCM<tspan dy="4" font-size="10">A</tspan><tspan dy="-4">)</tspan></text>
+    <text x="250" y="191">Facteur B (SCM<tspan dy="4" font-size="10">B</tspan><tspan dy="-4">)</tspan></text>
+    <text x="435" y="191">Interaction (SCM<tspan dy="4" font-size="10">AB</tspan><tspan dy="-4">)</tspan></text>
+  </svg>
+</figure>
+
+<p>On quantifie chacune de ces sources par une somme des carrés. Les sommes des carrés totale et résiduelle sont les mêmes que dans le plan à un facteur :</p>
+<ul>
+  <li>la <b>somme des carrés totale</b> (SCT) additionne les écarts au carré entre chaque observation et la grande moyenne de l’échantillon;</li>
+  <li>la <b>somme des carrés résiduelle</b> (SCR) additionne les écarts au carré entre chaque observation et la moyenne de sa cellule.</li>
+</ul>
+<div class="math-block">$$SCT = \sum_{i,j,k} (Y_{ijk} - \bar{Y}_{\cdot\cdot})^2 \qquad\qquad SCR = \sum_{i,j,k} (Y_{ijk} - \bar{Y}_{jk})^2$$</div>
+<p>La <b>somme des carrés d’un facteur</b> additionne les écarts au carré entre la moyenne marginale de chaque niveau de ce facteur et la grande moyenne. On multiplie cette somme par le nombre d’observations que résume chaque moyenne marginale : \(n \times q\) pour le facteur A (chaque niveau de A comprend les <i>q</i> niveaux de B, donc \(3n\) observations ici) et \(n \times p\) pour le facteur B :</p>
+<div class="math-block">$$SCM_A = nq \sum_{j=1}^{p} (\bar{Y}_{j\cdot} - \bar{Y}_{\cdot\cdot})^2 \qquad\qquad SCM_B = np \sum_{k=1}^{q} (\bar{Y}_{\cdot k} - \bar{Y}_{\cdot\cdot})^2$$</div>
+<p>La <b>somme des carrés de l’interaction</b> additionne les écarts au carré entre la moyenne de chaque cellule et ce que prédiraient les seuls effets principaux, c’est-à-dire les effets d’interaction estimés \(\bar{Y}_{jk} - \bar{Y}_{j\cdot} - \bar{Y}_{\cdot k} + \bar{Y}_{\cdot\cdot}\). On multiplie par <i>n</i>, le nombre d’observations par cellule :</p>
+<div class="math-block">$$SCM_{AB} = n \sum_{j=1}^{p} \sum_{k=1}^{q} (\bar{Y}_{jk} - \bar{Y}_{j\cdot} - \bar{Y}_{\cdot k} + \bar{Y}_{\cdot\cdot})^2$$</div>
+<p>Dans un plan <b>équilibré</b>, ces sources de variation sont orthogonales et leurs sommes des carrés s’additionnent exactement :</p>
+<div class="math-block">$$SCT = SCM_A + SCM_B + SCM_{AB} + SCR$$</div>
+<p>On peut donc aussi obtenir la somme des carrés de l’interaction par soustraction : \(SCM_{AB} = SCT - (SCM_A + SCM_B + SCR)\).</p>
+</div>
+
+<div class="wide" id="d-sc" data-num="4" data-title="Les sources de variation du plan 2 × 3"></div>
+
+<div class="prose">
+<div class="exo">
+  <span class="tag">Exercice</span>
+  <p>Les curseurs sont dans l’ordre Contrôle (4, 8, 12 semaines), puis Entraînement (4, 8, 12 semaines). Les solutions donnent les moyennes dans cet ordre.</p>
+  <ol>
+    <li>Ajustez les moyennes pour maximiser l’effet principal du type d’intervention, sans effet du nombre de semaines ni interaction.
+      <details class="sol"><summary>solution</summary><div><p>[0, 0, 0, 100, 100, 100] ou [100, 100, 100, 0, 0, 0]. Avec une erreur faible, presque toute la SCT est attribuée à SCM<sub>A</sub>; SCM<sub>B</sub> et SCM<sub>AB</sub> ne contiennent plus que des fluctuations dues à l’échantillonnage.</p></div></details></li>
+    <li>Ajustez les moyennes pour maximiser l’effet principal du nombre de semaines, sans effet du type d’intervention ni interaction. Quel type de tendance observez-vous?
+      <details class="sol"><summary>solution</summary><div><p>Par exemple [0, 50, 100, 0, 50, 100] : une tendance linéaire. [0, 100, 100, 0, 100, 100] ou [100, 0, 100, 100, 0, 100] donnent aussi un effet principal des semaines, mais non linéaire.</p></div></details></li>
+    <li>Ajustez les moyennes pour maximiser l’interaction sans obtenir d’effets principaux.
+      <details class="sol"><summary>solution</summary><div><p>Par exemple [0, 50, 100, 100, 50, 0] ou [100, 0, 50, 0, 100, 50]. Les moyennes marginales sont alors toutes égales à 50 : les effets principaux sont nuls, et les écarts d’interaction (panneau F) sont maximaux.</p></div></details></li>
+    <li>Ajustez les moyennes pour illustrer le résultat suivant : « L’entraînement cognitif est efficace seulement s’il dure 12 semaines. »
+      <details class="sol"><summary>solution</summary><div><p>Par exemple [0, 0, 0, 0, 0, 100], ou toute autre configuration où l’entraînement et le contrôle sont égaux à 4 et 8 semaines, et où l’entraînement est supérieur à 12 semaines. Notez que ce patron produit aussi des effets principaux des deux facteurs, en plus de l’interaction.</p></div></details></li>
+    <li>Fixez l’erreur à 75 et réglez toutes les moyennes à la même valeur (toutes les hypothèses nulles sont vraies dans la population). Tirez plusieurs nouveaux échantillons. Peut-on observer une interaction dans les données même si elle n’existe pas dans la population?
+      <details class="sol"><summary>solution</summary><div><p>Oui. En raison de l’échantillonnage aléatoire, les moyennes des cellules diffèrent toujours un peu, et les lignes ne sont pas parallèles : SCM<sub>A</sub>, SCM<sub>B</sub> et SCM<sub>AB</sub> ne sont jamais nulles. C’est précisément pourquoi il faut une inférence statistique (section suivante) pour décider si un effet observé dépasse ce que le hasard produit.</p></div></details></li>
+    <li>Ajustez les moyennes pour obtenir une tendance quadratique de l’effet du nombre de semaines, sans effet du type d’intervention ni interaction.
+      <details class="sol"><summary>solution</summary><div><p>Par exemple [0, 100, 0, 0, 100, 0] : la performance est maximale à 8 semaines dans les deux conditions (forme en U inversé).</p></div></details></li>
+  </ol>
+</div>
+
+<h2 id="testf" data-toc="9. Le test F à deux facteurs"><span class="n">9</span>Le test <i>F</i> pour chaque effet</h2>
+<p>Comme dans le plan à un facteur, on utilise la statistique <i>F</i> pour faire une inférence sur chacun des effets. Elle est le rapport entre la variance expliquée par un effet (un facteur ou une interaction) et la variance résiduelle, chacune étant divisée par ses degrés de liberté. Une somme des carrés divisée par ses degrés de liberté est un <b>carré moyen</b> (CM) :</p>
+<div class="math-block">$$F(dl_{effet}, dl_{résidus}) = \frac{SCM_{effet}/dl_{effet}}{SCR/dl_{résidus}} = \frac{CM_{effet}}{CMR}$$</div>
+<p>Si l’hypothèse nulle de cet effet est vraie, ce rapport suit une distribution <i>F</i> à \(dl_{effet}\) et \(dl_{résidus}\) degrés de liberté. Les degrés de liberté sont les suivants :</p>
+<ul>
+  <li>pour un <b>effet principal</b>, le nombre de niveaux du facteur moins 1 : \(dl_A = p - 1 = 1\) et \(dl_B = q - 1 = 2\) dans notre exemple;</li>
+  <li>pour l’<b>interaction</b>, le produit des degrés de liberté des facteurs qu’elle implique : \(dl_{AB} = (p-1)(q-1) = 2\);</li>
+  <li>pour les <b>résidus</b>, le nombre total d’observations moins le nombre de cellules, puisqu’on estime une moyenne par cellule : \(dl_{résidus} = N - pq\).</li>
+</ul>
+<p>Ces degrés de liberté s’additionnent : \(dl_A + dl_B + dl_{AB} + dl_{résidus} = N - 1\). On présente les résultats dans un tableau d’analyse de la variance :</p>
+<div class="scroll-x">
+<table class="t">
+  <tr><th>Source</th><th>SC</th><th>dl</th><th>CM</th><th><i>F</i></th></tr>
+  <tr><td>Facteur A</td><td>\(SCM_A\)</td><td>\(p - 1\)</td><td>\(SCM_A / dl_A\)</td><td>\(CM_A / CMR\)</td></tr>
+  <tr><td>Facteur B</td><td>\(SCM_B\)</td><td>\(q - 1\)</td><td>\(SCM_B / dl_B\)</td><td>\(CM_B / CMR\)</td></tr>
+  <tr><td>Interaction A × B</td><td>\(SCM_{AB}\)</td><td>\((p-1)(q-1)\)</td><td>\(SCM_{AB} / dl_{AB}\)</td><td>\(CM_{AB} / CMR\)</td></tr>
+  <tr><td>Résidus</td><td>\(SCR\)</td><td>\(N - pq\)</td><td>\(CMR = SCR / dl_{résidus}\)</td><td></td></tr>
+  <tr><td>Total</td><td>\(SCT\)</td><td>\(N - 1\)</td><td></td><td></td></tr>
+</table>
+</div>
+
+<div class="box">
+  <span class="tag">Exemple complet</span>
+  <p>Une expérience 2 × 3 avec \(n = 10\) unités par cellule (\(N = 60\)) donne \(SCM_A = 179.34\), \(SCM_B = 212.51\), \(SCM_{AB} = 54.54\) et \(SCR = 8347.5\). On a \(dl_{résidus} = 60 - 2 \times 3 = 54\) et \(CMR = 8347.5 / 54 = 154.58\).</p>
+  <div class="scroll-x">
+  <table class="t" style="margin:12px 0">
+    <tr><th>Source</th><th>SC</th><th>dl</th><th>CM</th><th><i>F</i></th><th><i>p</i></th></tr>
+    <tr><td>Type d’intervention (A)</td><td>179.34</td><td>1</td><td>179.34</td><td>1.16</td><td>0.286</td></tr>
+    <tr><td>Nombre de semaines (B)</td><td>212.51</td><td>2</td><td>106.26</td><td>0.69</td><td>0.507</td></tr>
+    <tr><td>Interaction A × B</td><td>54.54</td><td>2</td><td>27.27</td><td>0.18</td><td>0.839</td></tr>
+    <tr><td>Résidus</td><td>8347.50</td><td>54</td><td>154.58</td><td></td><td></td></tr>
+    <tr><td>Total</td><td>8793.89</td><td>59</td><td></td><td></td><td></td></tr>
+  </table>
+  </div>
+  <p>Aucune des trois hypothèses nulles n’est rejetée au seuil de 0.05 : la variation résiduelle représente 95 % de la variation totale.</p>
+</div>
+</div>
+
+<div class="wide" id="d-anova" data-num="5" data-title="Analyse de la variance d’un plan 2 × 3"></div>
+
+<div class="prose">
+<div class="exo">
+  <span class="tag">Exercice</span>
+  <ol>
+    <li>Refaites les exercices de la section précédente et observez comment chaque configuration des moyennes se répercute sur les valeurs <i>F</i> et <i>p</i> de chaque effet.
+      <details class="sol"><summary>solution</summary><div><p>Un effet présent dans les populations produit une somme des carrés élevée, donc un grand <i>F</i> et une petite valeur <i>p</i> (la ligne pointillée s’éloigne dans la région de rejet). Les effets absents dans les populations donnent des <i>F</i> de l’ordre de 1, et leurs hypothèses nulles ne sont rejetées que dans environ 5 % des échantillons. Avec une grande erreur, même des différences de moyennes importantes peuvent ne pas être détectées.</p></div></details></li>
+    <li>Pour les mêmes différences de moyennes, faites varier la taille de l’échantillon dans chaque cellule. Quel est l’effet de ce changement sur les statistiques <i>F</i>?
+      <details class="sol"><summary>solution</summary><div><p>Les sommes des carrés des effets sont multipliées par <i>n</i> (voir leurs formules), alors que le carré moyen résiduel reste une estimation de \(\sigma^2\), quel que soit <i>n</i>. Les valeurs <i>F</i> des effets réels augmentent donc à peu près proportionnellement à <i>n</i>, et les valeurs <i>p</i> diminuent : la puissance augmente. Les degrés de liberté résiduels augmentent aussi, ce qui abaisse légèrement la valeur critique. Pour un effet absent dans les populations, <i>F</i> reste de l’ordre de 1, peu importe <i>n</i>.</p></div></details></li>
+    <li>Réglez toutes les moyennes à 50 et cliquez plusieurs fois sur « Nouvel échantillon ». À quelle fréquence au moins une des trois hypothèses nulles est-elle rejetée?
+      <details class="sol"><summary>solution</summary><div><p>Chaque hypothèse nulle est rejetée à tort dans environ 5 % des échantillons, mais la probabilité qu’au moins une des trois le soit est d’environ \(1 - 0.95^3 \approx 14\ \%\). Nous y revenons à la section suivante.</p></div></details></li>
+  </ol>
+</div>
+
+<h2 id="strategie" data-toc="10. Stratégie et comparaisons multiples"><span class="n">10</span>Stratégie d’analyse et comparaisons multiples</h2>
+<h3 id="etapes">Stratégie générale d’analyse</h3>
+<ol>
+  <li>Tester la présence d’une ou de plusieurs interactions.</li>
+  <li>Si aucune interaction n’est présente : tester et interpréter les effets principaux comme dans un plan complètement aléatoire, en utilisant des analyses exploratoires ou confirmatoires selon les hypothèses.</li>
+  <li>Si une interaction est présente :
+    <ul>
+      <li>déterminer si l’interaction est simple (ordinale) ou complexe (croisée), en examinant les moyennes des cellules;</li>
+      <li>si l’interaction est simple, il est possible de tester et d’interpréter les effets principaux, en nuançant l’interprétation à la lumière de l’interaction;</li>
+      <li>si l’interaction est complexe, les effets principaux sont peu informatifs (ils décrivent une moyenne qui ne représente aucune des conditions). Il faut plutôt décomposer l’interaction à l’aide de tests d’effets simples dans chacune des conditions et, s’il y a plus de deux facteurs, de tests d’interactions simples. Nous verrons ces analyses au prochain cours.</li>
+    </ul>
+  </li>
+</ol>
+
+<h3 id="multiples">Comparaisons multiples</h3>
+<p>L’analyse de la variance d’un plan factoriel à deux facteurs effectue trois tests. Ce nombre augmente très rapidement avec le nombre de facteurs (\(2^k - 1\) tests pour <i>k</i> facteurs; voir la simulation 1).</p>
+<div class="box warn">
+  <p>Contrairement à une croyance répandue, l’analyse de la variance d’un plan factoriel <b>ne contrôle pas la probabilité d’une erreur de type I</b> pour l’ensemble des tests qu’elle effectue sur les effets principaux et les interactions. Chaque test <i>F</i> est réalisé au seuil α.</p>
+</div>
+<p>Dans un plan <b>équilibré</b>, on peut montrer que chacun de ces tests repose sur une série de <b>contrastes orthogonaux</b> entre les moyennes des cellules. On peut donc considérer chacun d’eux comme une hypothèse distincte et, par tradition, on ne corrige pas ces tests lorsqu’ils sont planifiés. Pour notre PFC-23, avec les moyennes ordonnées \((\mu_{E4}, \mu_{E8}, \mu_{E12}, \mu_{C4}, \mu_{C8}, \mu_{C12})\) :</p>
+<div class="scroll-x">
+<table class="t">
+  <tr><th>Contraste</th><th class="c">E4</th><th class="c">E8</th><th class="c">E12</th><th class="c">C4</th><th class="c">C8</th><th class="c">C12</th><th>Effet testé</th></tr>
+  <tr><td>\(\gamma_A\)</td><td class="c">1</td><td class="c">1</td><td class="c">1</td><td class="c">−1</td><td class="c">−1</td><td class="c">−1</td><td>Effet principal de A (1 dl)</td></tr>
+  <tr><td>\(\gamma_{B1}\)</td><td class="c">−1</td><td class="c">0</td><td class="c">1</td><td class="c">−1</td><td class="c">0</td><td class="c">1</td><td rowspan="2" style="vertical-align:middle">Effet principal de B (2 dl) : tendances linéaire et quadratique</td></tr>
+  <tr><td>\(\gamma_{B2}\)</td><td class="c">−1</td><td class="c">2</td><td class="c">−1</td><td class="c">−1</td><td class="c">2</td><td class="c">−1</td></tr>
+  <tr><td>\(\gamma_{AB1}\)</td><td class="c">−1</td><td class="c">0</td><td class="c">1</td><td class="c">1</td><td class="c">0</td><td class="c">−1</td><td rowspan="2" style="vertical-align:middle">Interaction A × B (2 dl) : produits de \(\gamma_A\) par \(\gamma_{B1}\) et \(\gamma_{B2}\)</td></tr>
+  <tr><td>\(\gamma_{AB2}\)</td><td class="c">−1</td><td class="c">2</td><td class="c">−1</td><td class="c">1</td><td class="c">−2</td><td class="c">1</td></tr>
+</table>
+</div>
+<p>Ces cinq contrastes sont orthogonaux deux à deux (la somme des produits de leurs coefficients est nulle) et leurs sommes des carrés s’additionnent : \(SCM = SCM_A + SCM_B + SCM_{AB}\). Certains auteurs suggèrent toutefois différentes approches pour contrôler l’inflation de la probabilité d’une erreur de type I dans l’analyse exploratoire d’un plan factoriel (Cramer et al., 2016).</p>
+</div>
+
+<div class="wide" id="d-fwer" data-num="6" data-title="Combien de faux positifs dans une ANOVA factorielle?"></div>
+
+<div class="prose">
+<div class="exo">
+  <span class="tag">À explorer</span>
+  <ol>
+    <li>Avec deux facteurs et α = 0.05, quelle proportion des expériences rapporte au moins un effet significatif alors qu’aucun effet n’existe?
+      <details class="sol"><summary>solution</summary><div><p>Environ 14 %, près de l’approximation \(1 - 0.95^3 = 0.143\). Chacun des trois tests a une probabilité de 5 % d’erreur de type I, mais la probabilité d’en commettre au moins une est près de trois fois plus grande.</p></div></details></li>
+    <li>Passez à cinq facteurs. Que devient cette probabilité? La taille de l’échantillon y change-t-elle quelque chose?
+      <details class="sol"><summary>solution</summary><div><p>Avec 31 tests, environ 80 % des expériences rapportent au moins un effet « significatif » (en moyenne 1.55 faux positif par expérience). Augmenter <i>n</i> ne change rien : sous l’hypothèse nulle, la probabilité d’erreur de type I de chaque test est α, quelle que soit la taille de l’échantillon. C’est le problème de multiplicité cachée décrit par Cramer et al. (2016) : dans une analyse exploratoire, il faut interpréter les effets inattendus avec prudence.</p></div></details></li>
+  </ol>
+</div>
+
+<!-- =================================================================== PARTIE 4 -->
+<p class="part">Quatrième partie · La taille d’effet</p>
+<h2 id="taille" data-toc="11. Tailles d’effet partielles"><span class="n">11</span>Tailles d’effet partielles</h2>
+<h3 id="rappel">Rappel : plan à un facteur</h3>
+<p>Même si l’effet d’un facteur est jugé significatif, la taille de cet effet peut être plus ou moins importante : avec de grands échantillons, de petits effets seront significatifs. Il importe donc de quantifier la taille de l’effet d’un facteur ou d’une interaction sur la variable dépendante. Pour un plan à un seul facteur :</p>
+<div class="math-block">$$\eta^2 = \frac{SCM}{SCT} \qquad\qquad \omega^2 = \frac{SCM - dl_{M} \times CMR}{SCT + CMR} \qquad\qquad f = \sqrt{\frac{\eta^2}{1 - \eta^2}}$$</div>
+<p>Un η² de 1 indique que la manipulation explique toute la variance de la variable dépendante; un η² de 0, qu’elle n’en explique aucune. L’oméga carré corrige le biais positif de η² dans l’estimation de la proportion de variance expliquée dans la population.</p>
+
+<h3 id="partiel">Le problème des plans à plusieurs facteurs</h3>
+<p>Dans un plan à un facteur, \(SCT = SCM_A + SCR\) : les deux formes de η² suivantes sont identiques.</p>
+<div class="math-block">$$\eta^2 = \frac{SCM_A}{SCT} = \frac{SCM_A}{SCM_A + SCR}$$</div>
+<p>Dans un plan factoriel à deux facteurs, ce n’est plus le cas : le dénominateur de η² contient aussi la variation due aux autres effets.</p>
+<div class="math-block">$$\eta^2_A = \frac{SCM_A}{SCT} = \frac{SCM_A}{SCM_A + SCM_B + SCM_{AB} + SCR}$$</div>
+<p>Plus on ajoute de facteurs efficaces à une expérience, plus la proportion de la variance <em>totale</em> expliquée par un facteur donné diminue, même si son effet ne change pas. On modifie donc la formule pour retirer l’influence des autres facteurs et interactions du dénominateur. Ces mesures sont dites <b>partielles</b> :</p>
+<div class="math-block">$$\eta^2_{p,A} = \frac{SCM_A}{SCM_A + SCR} \qquad \eta^2_{p,B} = \frac{SCM_B}{SCM_B + SCR} \qquad \eta^2_{p,AB} = \frac{SCM_{AB}}{SCM_{AB} + SCR}$$</div>
+<p>L’oméga carré partiel se calcule de façon analogue, avec <i>N</i> le nombre total d’observations :</p>
+<div class="math-block">$$\omega^2_{p} = \frac{SCM_{effet} - dl_{effet} \times CMR}{SCM_{effet} + (N - dl_{effet}) \times CMR}$$</div>
+<div class="scroll-x">
+<table class="t" style="max-width:460px">
+  <tr><th>Interprétation possible</th><th class="c">Petit</th><th class="c">Moyen</th><th class="c">Grand</th></tr>
+  <tr><td>η², ω², η²<sub>p</sub>, ω²<sub>p</sub></td><td class="c">0.01</td><td class="c">0.06</td><td class="c">0.14</td></tr>
+  <tr><td><i>f</i></td><td class="c">0.10</td><td class="c">0.25</td><td class="c">0.40</td></tr>
+</table>
+</div>
+<div class="box warn">
+  <span class="tag">Limites</span>
+  <p>Les tailles d’effet partielles s’interprètent de façon semblable, mais leur comparaison avec les effets d’autres expériences est plus délicate : elles dépendent des autres caractéristiques du plan, qui peuvent réduire la somme des carrés des erreurs (Cohen, 1973). Un même effet aura un η²<sub>p</sub> plus grand dans une expérience qui contrôle davantage de sources de variation. Les η²<sub>p</sub> d’une même analyse ne s’additionnent pas et leur somme peut dépasser 1. Les repères conventionnels (0.01, 0.06, 0.14) ont été proposés pour la proportion de variance totale; ils ne sont qu’indicatifs pour les mesures partielles. Des mesures généralisées (η²<sub>G</sub>, ω²<sub>G</sub>) ont été proposées pour pallier ces difficultés (Olejnik et Algina, 2003).</p>
+</div>
+</div>
+
+<div class="wide" id="d-eta" data-num="7" data-title="Êta carré ou êta carré partiel?"></div>
+
+<div class="prose">
+<div class="exo">
+  <span class="tag">À explorer</span>
+  <ol>
+    <li>Avec un effet de A de 6 points et aucun autre effet, comparez η² et η²<sub>p</sub> pour le facteur A.
+      <details class="sol"><summary>solution</summary><div><p>Ils sont presque identiques (environ 0.08, à l’échantillonnage près) : comme les autres effets sont nuls, SCM<sub>B</sub> et SCM<sub>AB</sub> sont petites et le dénominateur de η² est presque égal à \(SCM_A + SCR\).</p></div></details></li>
+    <li>Augmentez maintenant l’effet de B jusqu’à 40 points, sans toucher à l’effet de A. Que deviennent η² et η²<sub>p</sub> pour A?
+      <details class="sol"><summary>solution</summary><div><p>L’η² de A chute (autour de 0.02) parce que la variation due à B gonfle la somme des carrés totale. L’η²<sub>p</sub> de A reste semblable (toujours environ 0.08), puisque son dénominateur ne contient que \(SCM_A + SCR\). L’effet de A n’a pas changé : seule la mesure non partielle en donne une image trompeuse.</p></div></details></li>
+    <li>Réglez de grands effets pour A, B et l’interaction. Additionnez les trois η²<sub>p</sub>. Qu’observez-vous?
+      <details class="sol"><summary>solution</summary><div><p>Leur somme peut dépasser 1, contrairement à celle des η², qui partagent le même dénominateur (la SCT). Les η²<sub>p</sub> ne sont pas des parts d’un même tout.</p></div></details></li>
+  </ol>
+</div>
+
+<h2 id="atelier" data-toc="12. Atelier SPSS"><span class="n">12</span>Atelier pratique avec SPSS</h2>
+<p>Les données de l’atelier sont fournies sur le site du cours dans monPortail. Elles reprennent l’exemple du cours :</p>
+<ul>
+  <li><code>effet_traitement</code> : la variable dépendante, soit l’amélioration de la performance à des tâches de mémoire;</li>
+  <li><code>traitement</code> ou <code>traitement_num</code> : le facteur A, <i>Type d’intervention</i> (entraînement cognitif, contrôle), en format texte ou numérique;</li>
+  <li><code>semaines</code> : le facteur B, <i>Nombre de semaines</i> d’entraînement (4, 8, 12).</li>
+</ul>
+
+<h3 id="atelier1">Exercice 1 : analyses non factorielles</h3>
+<p><b>1.0</b> Produisez une figure permettant d’évaluer l’effet de chacun des facteurs et leur interaction, puis deux figures illustrant chacun des effets principaux.</p>
+<ul>
+  <li><b>Graphiques &gt; Générateur de graphiques</b> : choisissez un graphique en lignes multiples, placez <code>semaines</code> en abscisse, <code>effet_traitement</code> en ordonnée (statistique : moyenne) et <code>traitement</code> comme variable de couleur.</li>
+  <li>Pour chaque effet principal, faites un graphique à barres simple de la moyenne de <code>effet_traitement</code> selon <code>traitement</code>, puis selon <code>semaines</code>, en ajoutant les barres d’erreur (IC à 95 %).</li>
+</ul>
+<p>Supposez maintenant que les données de chacun des facteurs ont été recueillies dans des expériences différentes, et analysez chaque facteur séparément.</p>
+<p><b>1.1</b> Mettez à l’épreuve ces hypothèses à l’aide de l’analyse appropriée :</p>
+<ul>
+  <li>l’entraînement cognitif est plus efficace que l’intervention contrôle : <b>Analyse &gt; Comparer les moyennes &gt; Test T pour échantillons indépendants</b>, avec <code>traitement_num</code> comme variable de regroupement (définir les groupes 0 et 1). L’hypothèse étant directionnelle, on peut utiliser la valeur <i>p</i> unilatérale si le test a été planifié ainsi;</li>
+  <li>le nombre de semaines a un effet linéaire, puis un effet quadratique, sur l’amélioration de la performance : <b>Analyse &gt; Comparer les moyennes &gt; ANOVA à 1 facteur</b>, avec <code>semaines</code> comme facteur; sous <b>Contrastes</b>, cochez <b>Polynomial</b> et choisissez le degré <b>Quadratique</b>. La sortie présente un test pour la composante linéaire et un pour la composante quadratique.</li>
+</ul>
+<p><b>1.2</b> Effectuez ces analyses :</p>
+<ul>
+  <li>toutes les comparaisons par paires possibles pour le facteur <i>Nombre de semaines</i>, avec une correction de Bonferroni : <b>ANOVA à 1 facteur &gt; Post hoc &gt; Bonferroni</b>;</li>
+  <li>le contraste planifié selon lequel un traitement de 12 semaines est plus efficace que la combinaison des traitements de 4 et 8 semaines : sous <b>Contrastes</b>, entrez les coefficients −1, −1 et 2 (dans l’ordre des codes 4, 8 et 12). Lisez le tableau « Tests de contraste » (ligne « Postulat d’égalité des variances »).</li>
+</ul>
+
+<h3 id="atelier2">Exercice 2 : plan factoriel</h3>
+<p><b>2.1</b> Utilisez une ANOVA à deux facteurs pour tester les effets principaux de chacun des facteurs et leur interaction : <b>Analyse &gt; Modèle linéaire général &gt; Univarié</b>. Placez <code>effet_traitement</code> dans <b>Variable dépendante</b>, et <code>traitement</code> et <code>semaines</code> dans <b>Facteurs fixes</b>. Par défaut, SPSS estime le modèle complet (effets principaux et interaction) avec des sommes des carrés de type III, identiques aux types I et II dans un plan équilibré.</p>
+<p>Dans le tableau « Tests des effets inter-sujets », lisez les lignes correspondant à chaque effet :</p>
+<div class="scroll-x">
+<table class="t">
+  <tr><th>Ligne de la sortie SPSS</th><th>Ce qu’elle contient</th></tr>
+  <tr><td>Modèle corrigé</td><td>\(SCM = SCM_A + SCM_B + SCM_{AB}\), avec \(pq - 1\) dl : test omnibus de l’ensemble du modèle</td></tr>
+  <tr><td>Constante (ordonnée à l’origine)</td><td>Test de l’hypothèse que la grande moyenne est nulle; habituellement sans intérêt</td></tr>
+  <tr><td><code>traitement</code></td><td>Effet principal du type d’intervention : \(SCM_A\), \(dl_A\), CM, <i>F</i>, signification (<i>p</i>)</td></tr>
+  <tr><td><code>semaines</code></td><td>Effet principal du nombre de semaines : \(SCM_B\), \(dl_B\), CM, <i>F</i>, <i>p</i></td></tr>
+  <tr><td><code>traitement * semaines</code></td><td>Interaction : \(SCM_{AB}\), \(dl_{AB}\), CM, <i>F</i>, <i>p</i></td></tr>
+  <tr><td>Erreur</td><td>\(SCR\), \(dl_{résidus} = N - pq\), CMR</td></tr>
+  <tr><td>Total corrigé</td><td>\(SCT\), \(N - 1\) dl (la ligne « Total » inclut en plus la constante)</td></tr>
+</table>
+</div>
+<div class="exo">
+  <span class="tag">Question</span>
+  <p>Les résultats de l’ANOVA à deux facteurs sont-ils identiques à ceux obtenus à la question 1.1? Pourquoi?</p>
+  <details class="sol"><summary>solution</summary><div><p>Les sommes des carrés de chaque facteur sont identiques, puisque le plan est équilibré : les moyennes marginales sont les mêmes que les moyennes des groupes de l’analyse à un facteur. Les valeurs <i>F</i> et <i>p</i> diffèrent toutefois, parce que le terme d’erreur n’est pas le même. Dans l’analyse à un facteur, la variation due à l’autre facteur et à l’interaction reste dans la somme des carrés résiduelle. Dans l’analyse factorielle, elle en est retirée, ce qui réduit le CMR lorsque ces effets existent, et les degrés de liberté résiduels passent à \(N - pq\). Le plan factoriel offre ainsi généralement des tests plus puissants.</p></div></details>
+</div>
+<p><b>2.2</b> Visualisez les moyennes et interprétez les résultats de l’ANOVA : <b>Univarié &gt; Tracés</b>, placez <code>semaines</code> dans <b>Axe horizontal</b> et <code>traitement</code> dans <b>Courbes distinctes</b>, puis cliquez sur <b>Ajouter</b>. Vous pouvez demander des barres d’erreur (IC à 95 %). Examinez si les lignes sont parallèles et si l’interaction, le cas échéant, est ordinale ou croisée.</p>
+<p><b>2.3</b> Utilisez les valeurs résiduelles et les statistiques descriptives pour évaluer les postulats de l’analyse de la variance :</p>
+<ul>
+  <li><b>Univarié &gt; Enregistrer</b> : cochez <b>Résidus non standardisés</b>. Une nouvelle variable (<code>RES_1</code>) est ajoutée au fichier de données;</li>
+  <li>normalité : <b>Analyse &gt; Statistiques descriptives &gt; Explorer</b>, avec <code>RES_1</code> comme variable dépendante; sous <b>Diagrammes</b>, cochez <b>Graphiques de répartition gaussiens avec tests</b> pour obtenir la figure Q-Q et les tests de normalité;</li>
+  <li>homogénéité des variances : <b>Univarié &gt; Options</b>, cochez <b>Tests d’homogénéité</b> (test de Levene) et <b>Statistiques descriptives</b> pour comparer les écarts-types des six cellules.</li>
+</ul>
+<p><b>2.4</b> Quel effet (facteur ou interaction) a le plus grand effet sur la variable dépendante? <b>Univarié &gt; Options</b> : cochez <b>Estimations de la taille de l’effet</b>. SPSS ajoute une colonne « Êta carré partiel » au tableau des effets inter-sujets, calculée selon la formule de la section 11.</p>
+
+<hr>
+<h2 id="suite" data-toc="Pour le prochain cours" style="margin-top:0">Pour le prochain cours</h2>
+<p>Nous poursuivrons l’étude des plans factoriels avec :</p>
+<ul>
+  <li>les plans factoriels à trois facteurs ou plus;</li>
+  <li>les contrastes dans les plans factoriels et la décomposition des interactions (effets simples et interactions simples).</li>
+</ul>
+
+<h2 id="references" data-toc="Références">Références</h2>
+<p class="small">Aksayli, N. D., Sala, G. et Gobet, F. (2019). The cognitive and academic benefits of Cogmed: A meta-analysis. <i>Educational Research Review, 27</i>, 229-243.</p>
+<p class="small">Cohen, J. (1973). Eta-squared and partial eta-squared in fixed factor ANOVA designs. <i>Educational and Psychological Measurement, 33</i>(1), 107-112.</p>
+<p class="small">Cramer, A. O. J., van Ravenzwaaij, D., Matzke, D., Steingroever, H., Wetzels, R., Grasman, R. P. P. P., Waldorp, L. J. et Wagenmakers, E.-J. (2016). Hidden multiplicity in exploratory multiway ANOVA: Prevalence and remedies. <i>Psychonomic Bulletin &amp; Review, 23</i>(2), 640-647.</p>
+<p class="small">Montgomery, D. C. (2012). <i>Design and analysis of experiments</i> (8<sup>e</sup> éd.). John Wiley &amp; Sons.</p>
+<p class="small">Navarro, D. (2015). <i>Learning statistics with R: A tutorial for psychology students and other beginners</i> (version 0.6). University of New South Wales. Section 16.10, <a href="https://stats.libretexts.org/Bookshelves/Applied_Statistics/Learning_Statistics_with_R_-_A_tutorial_for_Psychology_Students_and_other_Beginners_(Navarro)/16%3A_Factorial_ANOVA/16.10%3A_Factorial_ANOVA_3-_Unbalanced_Designs">Factorial ANOVA 3: unbalanced designs</a>.</p>
+<p class="small">Olejnik, S. et Algina, J. (2003). Generalized eta and omega squared statistics: Measures of effect size for some common research designs. <i>Psychological Methods, 8</i>(4), 434-447.</p>
+<p class="small">Owen, A. M., Hampshire, A., Grahn, J. A., Stenton, R., Dajani, S., Burns, A. S., Howard, R. J. et Ballard, C. G. (2010). Putting brain training to the test. <i>Nature, 465</i>(7299), 775-778.</p>
+
+<nav class="pager" aria-label="Navigation entre les cours"></nav>
+<footer class="site">Michel-Pierre Coll, École de psychologie, Université Laval. Projet soutenu par le Programme d’appui à l’innovation pédagogique de l’Université Laval.</footer>
+</div>
+</main>
+<aside class="toc" aria-label="Sur cette page"></aside>
+</div>
+
+<script src="../assets/vendor/katex/katex.min.js"></script>
+<script src="../assets/vendor/katex/auto-render.min.js"></script>
+<script src="../assets/js/site.js"></script>
+<script src="../assets/js/stats.js"></script>
+<script src="../assets/js/plot.js"></script>
+<script src="../assets/js/cours06.js"></script>
+</body>
+</html>

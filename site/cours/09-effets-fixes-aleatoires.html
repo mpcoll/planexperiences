@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="fr" data-root="..">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cours 9 · Effets fixes et aléatoires et plans à mesures répétées à un facteur · PSY-7000</title>
+<meta name="description" content="Cours 9 de PSY-7000 : effets fixes et aléatoires, modèles mixtes, pseudorépétition, plans à mesures répétées, postulats d’additivité et de sphéricité, correction de Greenhouse-Geisser et analyse de la variance à mesures répétées, avec simulations interactives.">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/site.css">
+<script>try{var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<style>
+  .dg rect.node { stroke-width: 2.5; }
+  .dg .lnk { stroke: var(--ink-2); stroke-width: 1.6; fill: none; }
+  .dg .cell { fill: var(--surface-2); stroke: var(--axis); stroke-width: 1; }
+  .dg .cell.h1 { fill: color-mix(in srgb, var(--s2) 45%, var(--surface)); stroke: var(--s2); stroke-width: 2; }
+  .dg .cell.h2 { fill: color-mix(in srgb, var(--s1) 45%, var(--surface)); stroke: var(--s1); stroke-width: 2; }
+  .dg .tiny { font-size: 10.5px; font-weight: 400; }
+  .dg .dot { fill: var(--ink-2); }
+  .dg .dot.m { fill: var(--bad); }
+  .dg .lft { text-anchor: start; }
+  .aov9 { padding: 4px 20px 0; }
+  .cols9 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 4px 24px; }
+  .aov9 h5 { margin: 6px 0 0; font-size: 14px; }
+  table.t9 { font-size: 13.5px; margin: 8px 0 10px; font-variant-numeric: tabular-nums; }
+  table.t9 th, table.t9 td { padding: 5px 9px; }
+  table.t.c td, table.t.c th { text-align: center; }
+  table.t.sm { font-size: 14.5px; }
+  table.t.sm th, table.t.sm td { padding: 7px 10px; }
+  @media (max-width: 860px) { .aov9 { padding: 4px 12px 0; } }
+</style>
+</head>
+<body data-lesson="9">
+<div class="layout">
+<nav class="sidebar" aria-label="Cours"></nav>
+<main>
+<div class="prose">
+
+<p class="eyebrow">Cours 9</p>
+<h1>Effets fixes et aléatoires et plans à mesures répétées à un facteur</h1>
+<p class="lede">Quand les niveaux d’un facteur sont-ils eux-mêmes un échantillon, pourquoi des mesures répétées sur la même personne ne sont-elles pas des répétitions indépendantes, et comment analyse-t-on un plan où chaque personne passe toutes les conditions?</p>
+
+<div class="box key">
+  <span class="tag">Objectifs</span>
+  <ul>
+    <li>Comprendre le concept d’effet aléatoire et ses implications dans les plans à mesures répétées, les plans en blocs complètement aléatoires et le problème de la pseudorépétition.</li>
+    <li>Connaître et comprendre les sources d’erreur qui doivent être considérées dans un plan à mesures répétées et la façon de contrôler leur influence.</li>
+    <li>Comprendre les postulats d’additivité et de sphéricité, les façons de les vérifier et quoi faire lorsqu’ils ne sont pas respectés.</li>
+    <li>Pouvoir effectuer une analyse de la variance d’un plan à mesures répétées à un facteur.</li>
+  </ul>
+</div>
+
+<details class="box">
+  <summary><b>Concepts clés de ce cours</b></summary>
+  <ul class="chips" style="margin-top:12px">
+    <li>Effet fixe</li><li>Effet aléatoire</li><li>Analyse de la variance à effet aléatoire</li><li>Modèle à effets mixtes</li><li>Pseudorépétition</li><li>Plan croisé</li><li>Plan longitudinal</li><li>Plan simultané</li><li>Effet de séquence</li><li>Effet d’ordre (contamination)</li><li>Contrebalancement</li><li>Plan à mesures répétées : avantages et limites</li><li>Plan à mesures répétées : postulats</li><li>Plan à mesures répétées : taille d’effet</li><li>Additivité</li><li>Sphéricité</li><li>Test de Mauchly</li><li>Statistique epsilon</li><li>Correction de Greenhouse-Geisser</li><li>Contrastes pour un facteur à mesures répétées</li>
+  </ul>
+  <p class="small" style="margin:12px 0 0">Formules à connaître : analyse de la variance des plans à mesures répétées (voir le livret de formules) et correction de Greenhouse-Geisser.</p>
+</details>
+
+<!-- =================================================================== PARTIE 1 -->
+<p class="part">Première partie · Les effets aléatoires</p>
+<h2 id="fixe-alea" data-toc="1. Effet fixe ou aléatoire?"><span class="n">1</span>Effet fixe ou effet aléatoire?</h2>
+
+<div class="exo">
+  <span class="tag">Exercice · discussion</span>
+  <p><b>Exemple 1.</b> Dans le cadre d’une étude, nous cherchons à évaluer l’influence de quatre types de chaussures de course sur la performance au sprint de 100 mètres chez des étudiantes et étudiants en kinésiologie. Les personnes sont réparties aléatoirement en quatre groupes, chacun utilisant un type de chaussure distinct (coussinée, minimaliste, polyvalente ou de sentier). On mesure ensuite le temps nécessaire à chaque personne pour parcourir 100 mètres.</p>
+  <div class="scroll-x">
+  <table class="t sm c" style="max-width:420px">
+    <tr><th>Personne</th><th>Type de chaussure</th><th>Temps (s)</th></tr>
+    <tr><td>1</td><td>Coussinée</td><td>30</td></tr>
+    <tr><td>2</td><td>Minimaliste</td><td>45</td></tr>
+    <tr><td>3</td><td>Polyvalente</td><td>29</td></tr>
+    <tr><td>4</td><td>Sentier</td><td>18</td></tr>
+    <tr><td>5</td><td>Coussinée</td><td>28</td></tr>
+    <tr><td>6</td><td>Polyvalente</td><td>50</td></tr>
+    <tr><td>…</td><td>…</td><td>…</td></tr>
+  </table>
+  </div>
+  <p><b>Exemple 2.</b> On vise maintenant à déterminer l’influence du <em>modèle</em> de chaussure de course sur la performance au sprint de 100 mètres dans la même population. Il existe plus de 100 modèles de chaussures de course sur le marché.</p>
+  <p>Pour chacun des exemples :</p>
+  <ul>
+    <li>Quelles sont les variables dépendante et indépendante, et quels sont les niveaux de la variable indépendante?</li>
+    <li>Quelles sont les hypothèses?</li>
+    <li>Quel plan d’expérience et quelle analyse permettraient de répondre à la question de recherche?</li>
+  </ul>
+</div>
+
+<h3 id="def-fixe">Effet fixe</h3>
+<div class="box def">
+  <span class="tag">Définition</span>
+  <p>Un facteur a un <b>effet fixe</b> lorsque tous les niveaux possibles ou pertinents de la variable sont inclus dans l’expérience.</p>
+  <ul>
+    <li>La question de recherche porte sur une comparaison directe de ces niveaux; on ne cherche pas à généraliser à d’autres niveaux semblables.</li>
+    <li>Si l’expérience était répliquée, les <b>mêmes niveaux</b> seraient inclus.</li>
+    <li>L’effet de chaque niveau est considéré comme une constante : seule l’erreur aléatoire explique que les observations s’en écartent. On veut généraliser l’effet à d’autres unités expérimentales.</li>
+  </ul>
+</div>
+<p>Dans l’exemple 1, les quatre types de chaussures sont ceux qui intéressent la chercheuse ou le chercheur, et une réplication utiliserait les mêmes quatre types. L’hypothèse nulle porte sur les moyennes de ces niveaux précis :</p>
+<div class="math-block">$$H_0 : \mu_{\text{coussinée}} = \mu_{\text{minimaliste}} = \mu_{\text{polyvalente}} = \mu_{\text{sentier}}$$</div>
+
+<h3 id="def-alea">Effet aléatoire</h3>
+<div class="box def">
+  <span class="tag">Définition</span>
+  <p>Un facteur a un <b>effet aléatoire</b> lorsqu’il comporte beaucoup plus de niveaux que ceux inclus dans le plan d’expérience et qu’on veut généraliser les résultats à <em>tous</em> les niveaux possibles.</p>
+  <ul>
+    <li>Les niveaux du facteur sont choisis par un <b>échantillonnage aléatoire</b> parmi tous les niveaux possibles.</li>
+    <li>Si l’expérience était répliquée, des niveaux <b>différents</b> seraient probablement inclus.</li>
+    <li>L’effet observé dépend des niveaux qui ont été tirés. On veut généraliser l’effet à d’autres unités expérimentales <b>et à d’autres niveaux possibles</b>.</li>
+    <li>La comparaison directe entre les niveaux tirés est sans intérêt : on modélise plutôt la <b>variance entre les niveaux</b>.</li>
+  </ul>
+</div>
+<p>Dans l’exemple 2, on ne peut pas tester les 100 modèles. On en tire quelques-uns au hasard; une autre étude en tirerait d’autres. La question n’est plus « le modèle 12 est-il plus rapide que le modèle 35? », mais « les modèles de chaussures diffèrent-ils entre eux? », c’est-à-dire : la variance des effets des modèles est-elle supérieure à zéro?</p>
+<div class="math-block">$$H_0 : \sigma^2_{\text{modèle}} = 0 \qquad\qquad H_1 : \sigma^2_{\text{modèle}} > 0$$</div>
+
+<figure class="diagram">
+  <svg class="dg" viewBox="0 0 640 250" width="640" role="img" aria-label="Effet fixe : chaque expérience inclut les mêmes quatre types de chaussures. Effet aléatoire : chaque étude tire au hasard quelques modèles parmi 100.">
+    <text x="130" y="20">Effet fixe</text>
+    <g>
+      <text class="sm" x="60" y="44">Expérience 1</text><text class="sm" x="200" y="44">Expérience 2</text>
+      <rect class="cell" x="10" y="54" width="100" height="36"/><text class="sm" x="60" y="77">Coussinée</text>
+      <rect class="cell" x="10" y="90" width="100" height="36"/><text class="sm" x="60" y="113">Minimaliste</text>
+      <rect class="cell" x="10" y="126" width="100" height="36"/><text class="sm" x="60" y="149">Polyvalente</text>
+      <rect class="cell" x="10" y="162" width="100" height="36"/><text class="sm" x="60" y="185">Sentier</text>
+      <rect class="cell" x="150" y="54" width="100" height="36"/><text class="sm" x="200" y="77">Coussinée</text>
+      <rect class="cell" x="150" y="90" width="100" height="36"/><text class="sm" x="200" y="113">Minimaliste</text>
+      <rect class="cell" x="150" y="126" width="100" height="36"/><text class="sm" x="200" y="149">Polyvalente</text>
+      <rect class="cell" x="150" y="162" width="100" height="36"/><text class="sm" x="200" y="185">Sentier</text>
+      <text class="sm" x="130" y="226">Les mêmes niveaux à chaque réplication</text>
+    </g>
+    <line x1="300" y1="10" x2="300" y2="240" stroke="var(--rule)" stroke-width="2"/>
+    <text x="470" y="20">Effet aléatoire</text>
+    <g id="grids"></g>
+    <text class="sm" x="470" y="226">Des modèles tirés au hasard parmi 100 à chaque étude</text>
+  </svg>
+  <figcaption>À droite, chaque carré est un des 100 modèles de chaussures; les modèles tirés pour l’étude 1 sont en orange, ceux de l’étude 2, en bleu.</figcaption>
+</figure>
+
+<div class="exo">
+  <span class="tag">Exercice · discussion</span>
+  <p>Dans chacune des situations suivantes, le facteur a-t-il un effet fixe ou un effet aléatoire?</p>
+  <ol>
+    <li>On veut évaluer si un nouveau traitement psychothérapeutique pour la dépression est plus efficace que le traitement standard.</li>
+    <li>On veut évaluer si la concentration en sucre varie selon le type de jus de fruits.</li>
+    <li>On veut évaluer si l’efficacité de la thérapie cognitive comportementale varie selon la ou le thérapeute qui administre le traitement.</li>
+    <li>On veut évaluer si l’intensité des effets secondaires d’un médicament varie selon la dose.</li>
+  </ol>
+  <p class="small" style="margin:0"><b>Conclusion</b> : une même variable peut parfois être considérée comme ayant un effet fixe ou un effet aléatoire, selon la façon dont la question est posée et selon les objectifs de la recherche.</p>
+</div>
+
+<h2 id="modele" data-toc="2. Le modèle des effets"><span class="n">2</span>Le modèle des effets</h2>
+<p>Pour un plan à un seul facteur, les modèles des effets fixe et aléatoire s’écrivent de façon presque identique; seule la nature du terme associé au facteur change.</p>
+<div class="cols">
+  <div class="box">
+    <h4>Effet fixe</h4>
+    <div class="math-block">$$Y_{ij} = \mu + \alpha_j + \varepsilon_{ij}$$</div>
+    <ul>
+      <li>\(\mu\) : la grande moyenne (de la population);</li>
+      <li>\(\alpha_j\) : l’effet <b>fixe</b> du niveau \(j\), une constante;</li>
+      <li>\(\varepsilon_{ij}\) : l’erreur, indépendante et normalement distribuée, de même variance \(\sigma^2_\varepsilon\) dans toutes les conditions.</li>
+    </ul>
+  </div>
+  <div class="box">
+    <h4>Effet aléatoire</h4>
+    <div class="math-block">$$Y_{ij} = \mu + A_j + \varepsilon_{ij}$$</div>
+    <ul>
+      <li>\(\mu\) : la grande moyenne (de la population);</li>
+      <li>\(A_j\) : l’effet <b>aléatoire</b> du niveau \(j\), une variable aléatoire normalement distribuée de moyenne 0 et de variance \(\sigma^2_A\), indépendante de l’erreur;</li>
+      <li>\(\varepsilon_{ij}\) : l’erreur, comme pour l’effet fixe.</li>
+    </ul>
+  </div>
+</div>
+<p>Avec un effet fixe, une seule source de variation sépare les observations de l’effet : l’erreur aléatoire. Avec un effet aléatoire, il y en a deux : l’<b>échantillonnage des niveaux</b> et l’<b>erreur aléatoire</b>. La simulation suivante représente l’effet estimé dans dix expériences, selon chacun des modèles.</p>
+</div>
+
+<div class="wide" id="d-fixealea" data-num="1" data-title="Effet fixe et effet aléatoire dans dix expériences"></div>
+
+<div class="prose">
+<div class="exo">
+  <span class="tag">À explorer</span>
+  <ol>
+    <li>Réduisez l’erreur aléatoire au minimum. Qu’observez-vous dans le panneau A? Dans le panneau B? Expliquez.
+      <details class="sol"><summary>solution</summary><div><p>En A, toutes les expériences obtiennent pratiquement le même effet : l’erreur est la seule source de variation, et elle est presque nulle. En B et C, les effets observés restent dispersés, car chaque expérience a tiré un niveau différent du facteur. La variabilité due à l’échantillonnage des niveaux ne disparaît pas quand on réduit l’erreur de mesure : l’écart-type attendu des effets observés est \(\sqrt{\sigma^2_A + \sigma^2_\varepsilon}\).</p></div></details></li>
+    <li>Fixez σ<sub>A</sub> à 0. Pourquoi les effets du panneau B sont-ils maintenant tous centrés sur 0 (la grande moyenne)?
+      <details class="sol"><summary>solution</summary><div><p>Si la variance des effets aléatoires est nulle, tous les niveaux possibles ont le même effet : la moyenne de chaque niveau est égale à la grande moyenne. Il ne reste que l’erreur aléatoire, et le panneau B devient identique au panneau A avec un effet fixe de 0. C’est précisément la situation décrite par \(H_0 : \sigma^2_A = 0\).</p></div></details></li>
+    <li>Que représente le panneau C?
+      <details class="sol"><summary>solution</summary><div><p>Un modèle qui comporte à la fois un effet fixe et un effet aléatoire (un <b>modèle mixte</b>, voir la section 4) : les effets observés sont centrés sur l’effet fixe, mais varient d’une expérience à l’autre en raison de l’effet aléatoire et de l’erreur.</p></div></details></li>
+  </ol>
+</div>
+
+<h2 id="anova-alea" data-toc="3. ANOVA à un facteur aléatoire"><span class="n">3</span>L’analyse de la variance avec un facteur aléatoire</h2>
+<p>Pour un plan avec <b>un seul facteur aléatoire</b>, les sommes des carrés et les degrés de liberté se calculent exactement comme pour un effet fixe (cours 4). Ici, \(Y_{ij}\) est l’observation \(i\) du niveau \(j\), \(n_j\) le nombre d’observations du niveau \(j\), \(k\) le nombre de niveaux et \(N\) le nombre total d’observations.</p>
+<div class="scroll-x">
+<table class="t">
+  <tr><th>Source</th><th>dl</th><th>Somme des carrés</th><th>Moyenne des carrés</th><th><i>F</i></th></tr>
+  <tr><th>Facteur aléatoire</th><td>\(k-1\)</td><td>\(SCM = \sum_{j=1}^{k} n_j(\bar{Y}_{j} - \bar{Y}_{..})^2\)</td><td>\(MCM = SCM/(k-1)\)</td><td>\(MCM/MCR\)</td></tr>
+  <tr><th>Erreur</th><td>\(N-k\)</td><td>\(SCR = \sum_{j=1}^{k}\sum_{i=1}^{n_j} (Y_{ij} - \bar{Y}_{j})^2\)</td><td>\(MCR = SCR/(N-k)\)</td><td></td></tr>
+  <tr><th>Total</th><td>\(N-1\)</td><td>\(SCT = \sum_{j}\sum_{i} (Y_{ij} - \bar{Y}_{..})^2\)</td><td></td><td></td></tr>
+</table>
+</div>
+<p>L’<b>interprétation</b> change toutefois. Un <i>F</i> significatif ne dit pas quels niveaux diffèrent (cette question est sans intérêt), mais que la variance des effets dans la population des niveaux est supérieure à zéro. En effet, avec des groupes de même taille <i>n</i>, l’espérance des moyennes des carrés est :</p>
+<div class="math-block">$$E(MCR) = \sigma^2_\varepsilon \qquad\qquad E(MCM) = \sigma^2_\varepsilon + n\,\sigma^2_A$$</div>
+<p>Si \(\sigma^2_A = 0\), les deux moyennes des carrés estiment la même quantité et <i>F</i> suit une loi \(F(k-1, N-k)\). On peut aussi estimer la variance entre les niveaux par \(\hat{\sigma}^2_A = (MCM - MCR)/n\), et la part de la variance totale qui est due au facteur par \(\hat{\sigma}^2_A / (\hat{\sigma}^2_A + MCR)\) (la corrélation intraclasse).</p>
+</div>
+
+<div class="wide" id="d-alea" data-num="2" data-title="Analyse de la variance avec un facteur aléatoire : les modèles de chaussures"></div>
+
+<div class="prose">
+<div class="exo">
+  <span class="tag">À explorer</span>
+  <ol>
+    <li>Cliquez plusieurs fois sur « Nouvelle étude ». Les modèles comparés sont-ils les mêmes d’une étude à l’autre? Le <i>F</i> obtenu change-t-il?
+      <details class="sol"><summary>solution</summary><div><p>Non : chaque étude tire de nouveaux modèles parmi les 100. Le <i>F</i>, la moyenne des carrés du facteur et l’estimation de σ²<sub>A</sub> varient donc d’une étude à l’autre, en raison à la fois de l’échantillonnage des modèles et de l’échantillonnage des personnes.</p></div></details></li>
+    <li>Fixez σ<sub>A</sub> à 0. Quelle proportion des études rejette \(H_0\)? À quoi ressemble la distribution des <i>F</i> (panneau B)?
+      <details class="sol"><summary>solution</summary><div><p>Environ 5 % : ce sont des erreurs de type I. L’histogramme suit alors la loi \(F(k-1, N-k)\) tracée en noir, comme pour un facteur fixe sans effet.</p></div></details></li>
+    <li>Avec σ<sub>A</sub> = 0.4, qu’est-ce qui augmente le plus la puissance : tester plus de modèles (<i>k</i>) ou plus de personnes par modèle (<i>n</i>)?
+      <details class="sol"><summary>solution</summary><div><p>Les deux augmentent la puissance, mais de façon différente. Augmenter <i>n</i> rend chaque moyenne de modèle plus précise; au-delà d’un certain point, la variabilité restante vient surtout de l’échantillonnage des modèles. Augmenter <i>k</i> améliore l’estimation de la variance entre les modèles elle-même, ce qui est souvent la façon la plus efficace d’améliorer la précision de \(\hat{\sigma}^2_A\) et la généralisation à l’ensemble des modèles. Avec un facteur aléatoire, le nombre de niveaux échantillonnés joue un rôle semblable à celui de la taille de l’échantillon.</p></div></details></li>
+  </ol>
+</div>
+
+<div class="box warn">
+  <p>Lorsque plusieurs effets aléatoires sont présents et qu’on veut modéliser leur interaction, le calcul des termes d’erreur change (non couvert dans ce cours). De plus, puisque les observations d’un même niveau d’un effet aléatoire sont corrélées, la partition de la variance peut devenir complexe, et l’analyse de plans à plusieurs facteurs aléatoires peut nécessiter des techniques d’estimation plus avancées (par exemple, le maximum de vraisemblance restreint).</p>
+</div>
+
+<h2 id="mixte" data-toc="4. Combiner effets fixes et aléatoires"><span class="n">4</span>Combiner effets fixes et aléatoires : les modèles mixtes</h2>
+<ul>
+  <li>Dans un plan d’expérience, il y a pratiquement toujours un effet fixe : le facteur manipulé.</li>
+  <li>Les effets aléatoires se trouvent plutôt dans la <b>structure des données</b> (observations non indépendantes) et sont généralement sans intérêt en soi (par exemple, les blocs).</li>
+</ul>
+<div class="box def">
+  <span class="tag">Définition</span>
+  <p>Un <b>modèle à effets mixtes</b> (ou <b>modèle linéaire mixte</b>) est un modèle linéaire général qui combine au moins un effet fixe et au moins un effet aléatoire. À ne pas confondre avec le <em>plan</em> mixte (section 7).</p>
+</div>
+<p>Dans le contexte expérimental, les modèles mixtes servent à analyser plusieurs types de plans :</p>
+<ul>
+  <li>les plans <b>nichés</b> (ou hiérarchiques);</li>
+  <li>les plans en <b>blocs complètement aléatoires</b>, dont les <b>plans à mesures répétées</b>.</li>
+</ul>
+
+<h3 id="niche">Plans nichés</h3>
+<p>Dans un plan niché, chaque niveau d’un facteur aléatoire n’apparaît que dans un seul niveau du facteur fixe. Par exemple, on compare deux traitements; chaque thérapeute n’administre qu’un des deux traitements, et chaque patiente ou patient n’est suivi que par une ou un thérapeute. Les thérapeutes sont un échantillon de tous les thérapeutes possibles : leur effet est aléatoire.</p>
+<figure class="diagram">
+  <svg class="dg" viewBox="0 0 600 230" width="600" role="img" aria-label="Plan niché : les thérapeutes 1 et 2 sont nichés dans le traitement A, les thérapeutes 3 et 4 dans le traitement B; chaque thérapeute suit deux patients.">
+    <g class="lnk">
+      <path d="M150 52L80 100M150 52L220 100M450 52L380 100M450 52L520 100"/>
+      <path d="M80 134L45 180M80 134L115 180M220 134L185 180M220 134L255 180M380 134L345 180M380 134L415 180M520 134L485 180M520 134L555 180"/>
+    </g>
+    <rect class="node n-n" x="95" y="14" width="110" height="38" rx="19"/><text x="150" y="38">Traitement A</text>
+    <rect class="node n-n" x="395" y="14" width="110" height="38" rx="19"/><text x="450" y="38">Traitement B</text>
+    <rect class="node n-y" x="30" y="100" width="100" height="34" rx="17"/><text class="sm" x="80" y="121">Thérapeute 1</text>
+    <rect class="node n-y" x="170" y="100" width="100" height="34" rx="17"/><text class="sm" x="220" y="121">Thérapeute 2</text>
+    <rect class="node n-y" x="330" y="100" width="100" height="34" rx="17"/><text class="sm" x="380" y="121">Thérapeute 3</text>
+    <rect class="node n-y" x="470" y="100" width="100" height="34" rx="17"/><text class="sm" x="520" y="121">Thérapeute 4</text>
+    <g class="sm">
+      <circle class="cell" cx="45" cy="196" r="17"/><text class="sm" x="45" y="200">P1</text><circle class="cell" cx="115" cy="196" r="17"/><text class="sm" x="115" y="200">P2</text>
+      <circle class="cell" cx="185" cy="196" r="17"/><text class="sm" x="185" y="200">P3</text><circle class="cell" cx="255" cy="196" r="17"/><text class="sm" x="255" y="200">P4</text>
+      <circle class="cell" cx="345" cy="196" r="17"/><text class="sm" x="345" y="200">P5</text><circle class="cell" cx="415" cy="196" r="17"/><text class="sm" x="415" y="200">P6</text>
+      <circle class="cell" cx="485" cy="196" r="17"/><text class="sm" x="485" y="200">P7</text><circle class="cell" cx="555" cy="196" r="17"/><text class="sm" x="555" y="200">P8</text>
+    </g>
+  </svg>
+  <figcaption>Plan niché : le traitement est un effet fixe; la ou le thérapeute, niché dans le traitement, est un effet aléatoire.</figcaption>
+</figure>
+
+<h3 id="blocage">Modèles mixtes et blocage</h3>
+<p>Au cours 8, nous avons traité toutes les variables de blocage comme des effets fixes. Or, les variables de blocage ont souvent des effets aléatoires : on choisit au hasard un certain nombre de blocs parmi une population de blocs possibles, et les différences entre des blocs particuliers ne nous intéressent pas. Dans l’exemple ci-dessous, quatre médicaments (effet fixe) sont comparés chez des rats de six portées (blocs). Les portées sont un échantillon de toutes les portées possibles : leur effet est aléatoire.</p>
+<div class="scroll-x">
+<table class="t sm c">
+  <tr><th></th><th>Portée 1</th><th>Portée 2</th><th>Portée 3</th><th>Portée 4</th><th>Portée 5</th><th>Portée 6</th></tr>
+  <tr><th>Rat 1</th><td>Méd. A</td><td>Méd. C</td><td>Méd. D</td><td>Méd. D</td><td>Méd. A</td><td>Méd. C</td></tr>
+  <tr><th>Rat 2</th><td>Méd. C</td><td>Méd. D</td><td>Méd. B</td><td>Méd. C</td><td>Méd. D</td><td>Méd. D</td></tr>
+  <tr><th>Rat 3</th><td>Méd. B</td><td>Méd. B</td><td>Méd. A</td><td>Méd. A</td><td>Méd. C</td><td>Méd. B</td></tr>
+  <tr><th>Rat 4</th><td>Méd. D</td><td>Méd. A</td><td>Méd. C</td><td>Méd. B</td><td>Méd. B</td><td>Méd. A</td></tr>
+</table>
+</div>
+<p class="small">Plan en blocs complètement aléatoires : chaque médicament (effet fixe, en rangées) est assigné aléatoirement à un rat de chaque portée (effet aléatoire, en colonnes).</p>
+<p>Lorsque la variable de blocage est l’unité expérimentale elle-même (par exemple, la personne participante), l’effet est <b>toujours aléatoire</b> : les personnes sont un échantillon de la population à laquelle on veut généraliser.</p>
+
+<h3 id="importance">Pourquoi la distinction est importante</h3>
+<p>La distinction entre effet fixe et effet aléatoire est parfois subtile, mais elle revêt une importance capitale dans l’analyse d’un plan d’expérience :</p>
+<ol type="a">
+  <li>le modèle mathématique utilisé pour analyser chaque type d’effet est, dans certains cas, différent;</li>
+  <li>si des effets aléatoires sont présents dans la structure des données et ne sont pas considérés, cette négligence peut entraîner des problèmes importants dans l’analyse et l’interprétation des résultats, comme la <b>pseudorépétition</b>.</li>
+</ol>
+<p>Il importe donc de toujours considérer la présence potentielle d’effets aléatoires dans le plan d’expérience et d’utiliser une analyse qui en tient compte.</p>
+
+<h2 id="pseudo" data-toc="5. La pseudorépétition"><span class="n">5</span>Le problème de la pseudorépétition</h2>
+<p>Si un même niveau d’un effet aléatoire est mesuré plusieurs fois (par exemple, la même personne mesurée à plusieurs reprises), les observations ne sont pas indépendantes : elles ne sont donc pas de véritables répétitions.</p>
+<div class="box def">
+  <span class="tag">Définition</span>
+  <p>La <b>pseudorépétition</b> (<i lang="en">pseudoreplication</i>) survient lorsque des observations non indépendantes sont traitées comme si elles étaient indépendantes. Elle mène à des analyses et à des interprétations erronées et peut compromettre un plan d’expérience (Lazic, 2010).</p>
+</div>
+
+<figure class="diagram">
+  <svg class="dg" viewBox="0 0 620 210" width="620" role="img" aria-label="Six personnes reçoivent le médicament A et six le médicament B; chaque personne est mesurée cinq fois.">
+    <g id="pseudo-grid"></g>
+  </svg>
+  <figcaption>Six personnes par groupe, mesurées chacune cinq fois : 60 observations, mais seulement 12 unités expérimentales.</figcaption>
+</figure>
+
+<div class="exo">
+  <span class="tag">Exercice · discussion</span>
+  <p><b>Exemple 1.</b> On compare la pression artérielle de personnes ayant reçu un nouveau médicament (A) à celle de personnes ayant reçu un médicament standard (B). On recrute 6 personnes par groupe et on mesure la pression à 5 reprises chez chaque personne. On compare les groupes avec un test <i>t</i> pour échantillons indépendants à 58 degrés de liberté. Y a-t-il un problème?</p>
+</div>
+
+<p><b>Exemple 2.</b> Lazic (2010) décrit une étude fictive dans laquelle on mesure dix cellules chez chacun de deux rats. Si on traite les 20 cellules comme indépendantes, l’intervalle de confiance à 90 % de la moyenne repose sur 19 degrés de liberté et paraît très étroit. Or, l’unité d’échantillonnage est le rat : avec deux rats, il n’y a qu’un seul degré de liberté, et l’intervalle correct est beaucoup plus large. Dans son exemple, l’intervalle incorrect n’inclut même pas la vraie moyenne de la population (μ = 50).</p>
+<div class="video"><iframe src="https://www.youtube-nocookie.com/embed/FCcVPsq8VcA" title="Vidéo : le problème de la pseudorépétition" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>
+<p>La simulation suivante reprend l’exemple 1. Toutes les mesures d’une même personne partagent l’effet de cette personne; la <b>corrélation intraclasse</b> (CCI) indique la part de la variance totale qui est due aux différences entre les personnes.</p>
+</div>
+
+<div class="wide" id="d-pseudo" data-num="3" data-title="La pseudorépétition gonfle le taux d’erreurs de type I"></div>
+
+<div class="prose">
+<div class="exo">
+  <span class="tag">À explorer</span>
+  <ol>
+    <li>Avec les valeurs par défaut (effet réel nul, 6 personnes par groupe, 5 mesures par personne, CCI = 0.6), quelle proportion des expériences rejette \(H_0\) avec chacune des analyses? Quel est le problème de l’exemple 1?
+      <details class="sol"><summary>solution</summary><div><p>L’analyse qui traite les 60 mesures comme indépendantes rejette \(H_0\) dans environ 30 % des expériences, alors que \(H_0\) est vraie : c’est six fois le taux nominal de 5 %. Les 5 mesures d’une même personne ne sont pas indépendantes; les 58 degrés de liberté surestiment la quantité d’information disponible et l’erreur standard est sous-estimée. L’analyse des moyennes par personne (10 dl) respecte le taux de 5 %.</p></div></details></li>
+    <li>Augmentez le nombre de mesures par personne. Le problème s’atténue-t-il?
+      <details class="sol"><summary>solution</summary><div><p>Non, il s’aggrave. Plus on prend de mesures sur les mêmes personnes, plus l’analyse naïve croit disposer d’information, alors que le nombre de personnes, qui détermine la précision de la comparaison entre les groupes, ne change pas. L’« effet de plan », \(1 + (m-1)\,CCI\), indique de combien la variance de la moyenne est sous-estimée.</p></div></details></li>
+    <li>Fixez la CCI à 0. Que se passe-t-il, et pourquoi?
+      <details class="sol"><summary>solution</summary><div><p>Les deux analyses respectent alors le taux de 5 %. Si les personnes ne diffèrent pas entre elles, les mesures répétées sont réellement indépendantes. Cette situation est cependant très rare en psychologie, où les différences individuelles sont généralement importantes.</p></div></details></li>
+    <li>Ajoutez un effet réel de 10 mm Hg. Quelle analyse est la plus puissante? Peut-on se fier à cette puissance?
+      <details class="sol"><summary>solution</summary><div><p>L’analyse naïve rejette plus souvent \(H_0\), mais cette « puissance » est illusoire : elle s’accompagne d’un taux d’erreurs de type I bien supérieur à α. Pour augmenter la puissance de façon légitime, il faut augmenter le nombre de personnes, ou réduire la variabilité intra-personne lorsque la CCI est faible.</p></div></details></li>
+  </ol>
+</div>
+
+<h3 id="pseudo-solutions">Solutions</h3>
+<ul>
+  <li>Utiliser un modèle mathématique qui prend en compte tous les effets aléatoires (<b>modèle mixte</b>).</li>
+  <li>Prendre la <b>moyenne des mesures</b> d’un même niveau de l’effet aléatoire (par exemple, une moyenne par personne), ce qui élimine cet effet aléatoire. Cette approche peut toutefois diminuer la puissance du devis et, dans certains cas, limiter la généralisation (voir Judd et al., 2012; Westfall et al., 2016).</li>
+  <li>Modifier le plan d’expérience pour éviter de créer des pseudorépétitions.</li>
+</ul>
+
+<!-- =================================================================== PARTIE 2 -->
+<p class="part">Deuxième partie · Les plans à mesures répétées</p>
+<h2 id="mr" data-toc="6. Le plan à mesures répétées"><span class="n">6</span>Le plan à mesures répétées</h2>
+<div class="box def">
+  <span class="tag">Définition</span>
+  <p>Un <b>plan à mesures répétées</b> est un cas particulier du plan en blocs complètement aléatoires dans lequel la variable de blocage est l’<b>unité expérimentale</b> : chaque personne passe toutes les conditions.</p>
+</div>
+<ul>
+  <li>Les plans à mesures répétées sont toujours analysés avec des <b>modèles mixtes</b> : effet fixe de la manipulation et effet aléatoire des personnes participantes.</li>
+  <li>On distingue plusieurs types de plans à mesures répétées : les plans <b>croisés</b>, <b>longitudinaux</b> et <b>simultanés</b>, entre autres.</li>
+  <li>Les analyses sont semblables pour tous ces plans, mais chacun exige certaines précautions pour éliminer les variables confondantes.</li>
+</ul>
+<div class="scroll-x">
+<table class="t sm c">
+  <tr><th></th><th>Participant·e 1</th><th>Participant·e 2</th><th>Participant·e 3</th><th>Participant·e 4</th></tr>
+  <tr><th>Temps 1</th><td>Cond. 2</td><td>Cond. 2</td><td>Cond. 1</td><td>Cond. 2</td></tr>
+  <tr><th>Temps 2</th><td>Cond. 3</td><td>Cond. 3</td><td>Cond. 2</td><td>Cond. 1</td></tr>
+  <tr><th>Temps 3</th><td>Cond. 1</td><td>Cond. 1</td><td>Cond. 3</td><td>Cond. 3</td></tr>
+</table>
+</div>
+<p class="small">Chaque personne (un bloc) passe les trois conditions, dans un ordre qui peut varier d’une personne à l’autre.</p>
+
+<h3 id="confondantes">Variables confondantes propres aux mesures répétées</h3>
+<p>Le fait que les mêmes unités expérimentales passent toutes les conditions peut faire apparaître des variables confondantes ou nuisibles. Le plan doit être organisé de façon à éliminer ces sources d’erreur ou à en tenir compte. Il s’agit principalement :</p>
+<dl class="terms">
+  <dt>des effets de séquence</dt>
+  <dd>Si les conditions se succèdent, le simple passage du temps ou la répétition de la tâche peut produire des effets nuisibles : pratique, fatigue, habituation, sensibilisation, récupération spontanée, etc.</dd>
+  <dt>des effets d’ordre ou de contamination (<i lang="en">carry-over</i>)</dt>
+  <dd>Une condition a un effet particulier, sans intérêt, sur les conditions qui la suivent. Par exemple, une personne développe une stratégie d’apprentissage dans une condition et continue de l’utiliser ensuite, ou juge les stimuli d’une condition par comparaison avec ceux de la condition précédente.</dd>
+</dl>
+<p>Solutions possibles : <b>contrebalancement</b>, <b>randomisation de l’ordre</b>, sessions séparées par une période d’attente (<i lang="en">washout</i>), ajout d’un groupe contrôle, blocage, etc.</p>
+
+<div class="exo">
+  <span class="tag">Exercice · discussion</span>
+  <p>Quels sont les effets nuisibles possibles dans chacune des situations suivantes, et quelle serait une solution?</p>
+  <ol>
+    <li>On veut tester l’effet d’un médicament analgésique sur la perception de la douleur. On donne le médicament et on mesure la perception d’une douleur expérimentale. On donne ensuite un placebo aux mêmes personnes et on mesure à nouveau la perception d’une douleur expérimentale.</li>
+    <li>On veut tester l’effet de huit types de souliers de course sur la vitesse de sprint d’athlètes. Pour chacun des huit types de souliers, on mesure le temps de sprint au 100 m des athlètes.</li>
+    <li>On veut savoir si les personnes effectuent plus rapidement une activité manuelle avec leur main dominante qu’avec leur main non dominante.</li>
+  </ol>
+</div>
+
+<h2 id="types" data-toc="7. Types de plans à mesures répétées"><span class="n">7</span>Les types de plans à mesures répétées</h2>
+<h3 id="croise">Le plan croisé</h3>
+<p>On veut comparer l’effet de deux crèmes analgésiques (A et B) et d’un placebo sur l’intensité d’une douleur lombaire chronique. Chaque personne reçoit les trois traitements, l’un après l’autre, dans un ordre différent :</p>
+<div class="scroll-x">
+<table class="t sm c">
+  <tr><th></th><th>Premier traitement</th><th>Deuxième traitement</th><th>Troisième traitement</th></tr>
+  <tr><th>Participant·e 1</th><td>Crème A</td><td>Crème B</td><td>Placebo</td></tr>
+  <tr><th>Participant·e 2</th><td>Crème B</td><td>Placebo</td><td>Crème A</td></tr>
+  <tr><th>Participant·e 3</th><td>Placebo</td><td>Crème A</td><td>Crème B</td></tr>
+  <tr><th>…</th><td>…</td><td>…</td><td>…</td></tr>
+  <tr><th>Participant·e <i>N</i></th><td>Crème B</td><td>Crème A</td><td>Placebo</td></tr>
+</table>
+</div>
+<ul>
+  <li>Les niveaux du facteur sont administrés de façon séquentielle, mais l’ordre d’administration n’est pas fixe et il est sans intérêt.</li>
+  <li>On utilise le <b>contrebalancement</b> : chaque personne est assignée à un des ordres possibles, de façon à contrôler les effets de <b>séquence</b> et de <b>contamination</b> potentiels.</li>
+  <li>Lorsque le nombre d’ordres possibles est trop grand pour un <b>contrebalancement complet</b> (\(k!\) ordres pour \(k\) conditions : 6 pour 3 conditions, 24 pour 4, 120 pour 5), on peut utiliser un contrebalancement partiel, comme le <b>carré latin équilibré</b>, ou randomiser l’ordre pour chaque personne.</li>
+  <li>L’ordre d’administration peut être considéré comme un facteur complètement aléatoire et être ajouté à l’analyse de la variance (plan mixte, voir plus bas).</li>
+</ul>
+<div class="cols">
+  <div>
+    <p class="small" style="margin-bottom:4px"><b>Contrebalancement complet, 3 conditions</b> (6 ordres)</p>
+    <table class="t sm c" style="margin-top:4px">
+      <tr><th>Ordre</th><th>1<sup>er</sup></th><th>2<sup>e</sup></th><th>3<sup>e</sup></th></tr>
+      <tr><th>1</th><td>A</td><td>B</td><td>C</td></tr><tr><th>2</th><td>A</td><td>C</td><td>B</td></tr>
+      <tr><th>3</th><td>B</td><td>A</td><td>C</td></tr><tr><th>4</th><td>B</td><td>C</td><td>A</td></tr>
+      <tr><th>5</th><td>C</td><td>A</td><td>B</td></tr><tr><th>6</th><td>C</td><td>B</td><td>A</td></tr>
+    </table>
+  </div>
+  <div>
+    <p class="small" style="margin-bottom:4px"><b>Carré latin équilibré, 4 conditions</b> (4 ordres au lieu de 24)</p>
+    <table class="t sm c" style="margin-top:4px">
+      <tr><th>Ordre</th><th>1<sup>er</sup></th><th>2<sup>e</sup></th><th>3<sup>e</sup></th><th>4<sup>e</sup></th></tr>
+      <tr><th>1</th><td>A</td><td>B</td><td>D</td><td>C</td></tr><tr><th>2</th><td>B</td><td>C</td><td>A</td><td>D</td></tr>
+      <tr><th>3</th><td>C</td><td>D</td><td>B</td><td>A</td></tr><tr><th>4</th><td>D</td><td>A</td><td>C</td><td>B</td></tr>
+    </table>
+    <p class="small">Chaque condition occupe chaque position une fois, et chaque condition est précédée une fois de chacune des autres.</p>
+  </div>
+</div>
+
+<h3 id="plan-mixte">Le plan mixte</h3>
+<p>Lorsqu’un plan factoriel combine un facteur à mesures répétées et un facteur qui compare des groupes formés aléatoirement, il s’agit d’un <b>plan mixte</b> (à ne pas confondre avec le <em>modèle</em> mixte). Par exemple, dans un plan croisé à deux traitements, l’ordre d’administration peut devenir un facteur inter-sujets :</p>
+<div class="scroll-x">
+<table class="t sm c">
+  <tr><th>Facteur ordre<br><small>(complètement aléatoire)</small></th><th>Participant·es</th><th colspan="2">Facteur traitement<br><small>(mesures répétées)</small></th></tr>
+  <tr><th>Groupe 1</th><td>1, 3, 4, 7, 8</td><td>Traitement A</td><td>→ Traitement B</td></tr>
+  <tr><th>Groupe 2</th><td>2, 5, 6, 9, 10</td><td>Traitement B</td><td>→ Traitement A</td></tr>
+</table>
+</div>
+<p>Les plans mixtes seront étudiés au cours 10.</p>
+
+<h3 id="longitudinal">Le plan longitudinal</h3>
+<p>Nous désirons évaluer si un traitement psychothérapeutique améliore la santé mentale à court et à long terme. Chaque personne est évaluée avant le traitement, puis 1 mois et 12 mois après le traitement.</p>
+<div class="scroll-x">
+<table class="t sm c">
+  <tr><th></th><th colspan="3">Facteur temps (mesures répétées)</th></tr>
+  <tr><th>Facteur traitement<br><small>(complètement aléatoire)</small></th><th>Prétraitement</th><th>Post-traitement, 1 mois</th><th>Post-traitement, 12 mois</th></tr>
+  <tr><th>Traitement A</th><td>Participant·es 1 à <i>n</i></td><td>Participant·es 1 à <i>n</i></td><td>Participant·es 1 à <i>n</i></td></tr>
+  <tr><th>Traitement B (contrôle)</th><td>Autres participant·es</td><td>Autres participant·es</td><td>Autres participant·es</td></tr>
+</table>
+</div>
+<ul>
+  <li>Au moins un des facteurs à mesures répétées est une variable temporelle.</li>
+  <li>Si la seule variable du plan est temporelle, il ne s’agit <b>pas</b> d’une expérience : le temps ne peut pas être manipulé.</li>
+  <li>L’effet d’un traitement dans le temps est confondu avec l’effet du temps seul (rémission spontanée, régression vers la moyenne, pratique avec le questionnaire, etc.). Il faut ajouter un <b>groupe contrôle</b>.</li>
+  <li>En contexte expérimental, le plan longitudinal comprend donc habituellement un autre facteur, souvent un facteur complètement aléatoire (plan mixte).</li>
+</ul>
+
+<h3 id="simultane">Le plan simultané</h3>
+<p>Nous désirons évaluer si les personnes répondent plus rapidement à des images au contenu émotionnel qu’à des images neutres. Nous présentons 50 images émotionnelles et 50 images neutres, dans un ordre complètement aléatoire; les personnes doivent répondre le plus rapidement possible à chaque image.</p>
+<figure class="diagram">
+  <svg class="dg" viewBox="0 0 520 210" width="520" role="img" aria-label="Plan simultané : chaque participant passe la condition émotion et la condition neutre, chacune répétée avec plusieurs stimuli.">
+    <g class="lnk"><path d="M260 58L140 102M260 58L380 102M140 138L80 170M140 138L200 170M380 138L320 170M380 138L440 170"/></g>
+    <rect class="node n-x" x="195" y="18" width="130" height="40" rx="20"/><text x="260" y="43">Participant·e <tspan font-style="italic">i</tspan></text>
+    <rect class="node n-u" x="75" y="102" width="130" height="36" rx="18"/><text class="sm" x="140" y="124">Condition émotion</text>
+    <rect class="node n-y" x="315" y="102" width="130" height="36" rx="18"/><text class="sm" x="380" y="124">Condition neutre</text>
+    <rect class="cell" x="40" y="170" width="80" height="30" rx="15"/><text class="sm" x="80" y="189">Stimulus 1</text>
+    <rect class="cell" x="160" y="170" width="80" height="30" rx="15"/><text class="sm" x="200" y="189">Stimulus 2</text>
+    <rect class="cell" x="280" y="170" width="80" height="30" rx="15"/><text class="sm" x="320" y="189">Stimulus 3</text>
+    <rect class="cell" x="400" y="170" width="80" height="30" rx="15"/><text class="sm" x="440" y="189">Stimulus 4</text>
+  </svg>
+</figure>
+<ul>
+  <li>Le plan simultané est analogue au plan croisé, mais chaque niveau du facteur est <b>répété</b> plusieurs fois, avec des stimuli différents. Ces stimuli sont un échantillon de tous les stimuli possibles : leur effet est aléatoire.</li>
+  <li>Étant donné la répétition des conditions et la randomisation de l’ordre, on peut supposer que les effets temporels et de séquence sont éliminés.</li>
+  <li>Si elle n’est pas prise en compte, la répétition des niveaux d’un facteur mène à de la <b>pseudorépétition</b>. On prend souvent la moyenne des répétitions de chaque condition pour éviter ce problème, mais cette approche limite la généralisation à d’autres stimuli (Judd et al., 2012).</li>
+</ul>
+
+<h2 id="avantages" data-toc="8. Avantages et limites"><span class="n">8</span>Avantages et limites des plans à mesures répétées</h2>
+<div class="cols">
+  <div class="box">
+    <h4>Avantages</h4>
+    <ul>
+      <li><b>Comparabilité</b> : les mêmes personnes participent à toutes les conditions, qui sont donc plus facilement comparables. Il n’y a aucun risque qu’une assignation aléatoire malchanceuse ait déséquilibré les groupes.</li>
+      <li><b>Puissance</b> : comme pour un plan en blocs complètement aléatoires, si la variance due aux différences entre les unités expérimentales est relativement grande (c’est généralement le cas en psychologie), le plan à mesures répétées est plus puissant.</li>
+      <li><b>Efficience</b> : il faut moins d’unités expérimentales pour atteindre une puissance semblable à celle d’un plan complètement aléatoire.</li>
+    </ul>
+  </div>
+  <div class="box">
+    <h4>Inconvénients et limites</h4>
+    <ul>
+      <li>Lorsque la manipulation a des effets permanents ou prolongés, le plan à mesures répétées peut être difficile, voire impossible, à utiliser.</li>
+      <li>Certaines manipulations ne peuvent pas être répétées (surprise, duperie, traitement, etc.).</li>
+      <li>Il peut introduire des variables confondantes difficiles à identifier et à contrôler, qui nuisent à l’interprétation des résultats (séquence, contamination, pratique, fatigue, attentes, etc.).</li>
+    </ul>
+  </div>
+</div>
+
+<h2 id="exemple" data-toc="9. Exemple et modèle des effets"><span class="n">9</span>Exemple et modèle des effets</h2>
+<p>Nous désirons évaluer l’effet d’une stimulation magnétique transcrânienne répétée du cortex somatosensoriel sur la perception d’une douleur expérimentale. Les personnes participantes (\(N = 100\)) reçoivent, lors de trois sessions différentes, une stimulation répétée du cortex somatosensoriel, une stimulation du cortex occipital ou une stimulation factice, avant d’évaluer l’intensité de stimulations douloureuses au laser. L’ordre des sessions est contrebalancé entre les personnes, et les sessions sont séparées d’au moins une semaine pour éviter toute contamination entre les conditions.</p>
+<ul>
+  <li>Facteur A : le site de stimulation, à \(k = 3\) niveaux (\(j = 1, 2, 3\)) : somatosensoriel, occipital (stimulation active d’une région contrôle) et factice.</li>
+  <li>Unités expérimentales : \(s = 100\) personnes (\(i = 1, 2, \ldots, s\)).</li>
+</ul>
+<p>Le modèle des effets du plan à mesures répétées est :</p>
+<div class="math-block">$$Y_{ij} = \mu_{..} + S_i + \alpha_j + \varepsilon_{ij}$$</div>
+<p>L’observation \(Y_{ij}\) de la personne \(i\) dans la condition \(j\) est prédite par la grande moyenne \(\mu_{..}\), plus l’<b>effet aléatoire</b> de l’unité expérimentale (la personne participante, \(S_i\)), plus l’<b>effet fixe</b> du facteur (la stimulation, \(\alpha_j\)), plus l’erreur \(\varepsilon_{ij}\), normalement distribuée. Cette erreur inclut l’erreur aléatoire et l’interaction entre l’unité expérimentale et le facteur.</p>
+
+<h3 id="sources">Les sources de variation aléatoire</h3>
+<p>Le modèle complet comporte trois sources de variation aléatoire :</p>
+<div class="math-block">$$Y_{ij} = \mu_{..} + S_i + \alpha_j + (\alpha S)_{ij} + \varepsilon_{ij}$$</div>
+<dl class="terms">
+  <dt>La variabilité inter-sujets, \(S_i\)</dt>
+  <dd>Certaines personnes ont, en moyenne, une réponse plus élevée ou plus faible. Par exemple, avant toute intervention, certaines personnes sont plus sensibles à la douleur que d’autres.</dd>
+  <dt>La réponse idiosyncrasique de chaque personne à chaque condition, \((\alpha S)_{ij}\)</dt>
+  <dd>C’est l’interaction facteur × sujets : en raison de différences individuelles, certaines personnes réagissent plus ou moins à certaines conditions. Par exemple, des différences anatomiques pourraient modifier l’effet de la stimulation somatosensorielle.</dd>
+  <dt>La variabilité des observations, \(\varepsilon_{ij}\)</dt>
+  <dd>Même dans les mêmes conditions, une même personne ne produit pas toujours exactement le même résultat, en raison de l’erreur de mesure ou d’autres variables nuisibles.</dd>
+</dl>
+<p>Avec une seule observation par personne et par condition, on ne peut pas distinguer la réponse idiosyncrasique de la variabilité des observations. Ces deux sources sont donc regroupées dans le terme d’erreur, et on pose le postulat que la réponse idiosyncrasique y contribue peu : c’est le <b>postulat d’additivité</b>. On revient alors au modèle \(Y_{ij} = \mu_{..} + S_i + \alpha_j + \varepsilon_{ij}\).</p>
+
+<h2 id="postulats" data-toc="10. Additivité et sphéricité"><span class="n">10</span>Les postulats : additivité et sphéricité</h2>
+<p>L’analyse de la variance d’un plan à mesures répétées repose sur les postulats suivants :</p>
+<ul>
+  <li>l’<b>indépendance des unités expérimentales</b> (et non des observations, qui sont forcément liées à l’intérieur d’une même personne);</li>
+  <li>des erreurs <b>normalement distribuées</b>;</li>
+  <li>l’<b>additivité des effets</b> : l’absence d’interaction bloc × facteur;</li>
+  <li>la <b>sphéricité</b> : l’homogénéité des variances des différences entre les conditions.</li>
+</ul>
+<p>Si l’additivité est respectée (et que les erreurs sont indépendantes et de même variance), la sphéricité l’est aussi. L’inverse n’est pas vrai : la sphéricité peut être respectée même en présence d’une certaine interaction. En pratique, la sphéricité est le postulat qui a le plus d’impact sur la validité du test <i>F</i>; c’est donc généralement le seul qu’on vérifie et qu’on rapporte (Tabachnick et Fidell, 2007). L’examen de l’interaction unités × facteur peut toutefois permettre de déceler des problèmes avec le plan d’expérience.</p>
+
+<h3 id="additivite">L’additivité des effets</h3>
+<ul>
+  <li>Comme pour le plan en blocs complètement aléatoires, le terme d’erreur inclut l’interaction entre les unités expérimentales et le facteur. Pour que le modèle soit valide, il faut qu’il n’y ait pas d’interaction <em>systématique</em> unités × facteur.</li>
+  <li>On vérifie l’additivité en se demandant si les effets du facteur sont semblables chez toutes les personnes. On peut le faire visuellement, en traçant une ligne par personne : les lignes devraient être à peu près parallèles, et les écarts au parallélisme devraient sembler dus à l’erreur aléatoire.</li>
+  <li>L’additivité est rarement parfaitement respectée. Un non-respect <b>important</b> du postulat d’additivité, qui indique une interaction systématique unités × facteur, devrait mener à une remise en question du plan d’expérience. Il se pourrait que la manipulation n’ait pas été faite de la même façon chez toutes les personnes, ou que certaines caractéristiques des unités expérimentales modifient l’effet du facteur. Il pourrait alors être utile d’en tenir compte dans le plan, par exemple en bloquant cette caractéristique.</li>
+</ul>
+
+<h3 id="sphericite">La sphéricité</h3>
+<p>La sphéricité est l’équivalent, pour un facteur à mesures répétées, de l’homogénéité des variances. Puisque les mêmes personnes se trouvent dans tous les niveaux du facteur, l’analyse suppose à la fois que les <b>variances</b> de chaque condition et les <b>covariances</b> entre les conditions sont homogènes. On vérifie ce postulat en examinant si les <b>différences entre les niveaux du facteur</b> ont toutes la même variance, puisque :</p>
+<div class="math-block">$$\sigma^2_{i-j} = \sigma^2_i + \sigma^2_j - 2\sigma_{ij}$$</div>
+<p>où \(\sigma^2_{i-j}\) est la variance des différences entre les conditions \(i\) et \(j\), \(\sigma^2_i\) et \(\sigma^2_j\) les variances de ces conditions, et \(\sigma_{ij}\) leur covariance.</p>
+<ul>
+  <li>Si ce postulat n’est pas respecté, le test <i>F</i> a une probabilité plus grande que α de mener à une erreur de type I.</li>
+  <li><b>Lorsque le facteur n’a que deux niveaux, ce postulat est toujours respecté</b> : il n’y a qu’une seule différence, donc une seule variance.</li>
+  <li>Il est souvent non respecté dans les devis à mesures répétées, particulièrement lorsque l’ordre des niveaux du facteur n’est pas assigné aléatoirement (par exemple, un facteur temporel : les mesures rapprochées dans le temps sont généralement plus corrélées que les mesures éloignées).</li>
+</ul>
+</div>
+
+<div class="wide" id="d-postulats" data-num="4" data-title="Additivité et sphéricité"></div>
+
+<div class="prose">
+<div class="exo">
+  <span class="tag">À explorer</span>
+  <ol>
+    <li>Choisissez une additivité « quasi parfaite », sans non-respect de la sphéricité. Les données sont-elles réalistes? Que deviennent la valeur <i>F</i> et les variances des différences?
+      <details class="sol"><summary>solution</summary><div><p>Non : les lignes sont presque parfaitement parallèles, ce qui signifie que l’effet du facteur est identique chez toutes les personnes, ce qui est très improbable. Les différences entre les conditions ont alors presque la même valeur pour tout le monde (variances proches de 0, comme dans le panneau A de l’exercice suivant). Le terme d’erreur devient minuscule, et le test <i>F</i> donne des valeurs extrêmes.</p></div></details></li>
+    <li>Choisissez une additivité « sous-groupe ». Que voyez-vous dans les deux panneaux? Que devrait faire la chercheuse ou le chercheur?
+      <details class="sol"><summary>solution</summary><div><p>Les lignes se séparent en deux faisceaux : pour la moitié des personnes, la stimulation occipitale réduit la douleur autant que la stimulation somatosensorielle. Les différences qui impliquent la condition occipitale sont très dispersées, voire bimodales, et le test de Mauchly devient souvent significatif. Une telle interaction systématique doit faire remettre en question le plan : la manipulation a-t-elle été faite de la même façon chez tout le monde? Une caractéristique des personnes modifie-t-elle l’effet? Si oui, on pourrait la mesurer ou la bloquer.</p></div></details></li>
+    <li>Avec une additivité habituelle, augmentez le non-respect de la sphéricité. Comment cela se traduit-il dans le panneau B et dans les statistiques?
+      <details class="sol"><summary>solution</summary><div><p>Les deux différences qui impliquent la condition factice deviennent beaucoup plus variables que la différence somatosensoriel − occipital : le rapport des variances augmente, l’epsilon de Greenhouse-Geisser diminue vers sa borne inférieure (0.5 pour 3 conditions), et le test de Mauchly devient significatif, surtout si <i>n</i> est grand.</p></div></details></li>
+    <li>Avec un non-respect modéré de la sphéricité (par exemple 1), comparez le test de Mauchly avec <i>n</i> = 10 et avec <i>n</i> = 100. Que conclure?
+      <details class="sol"><summary>solution</summary><div><p>Avec <i>n</i> = 10, le test de Mauchly est souvent non significatif malgré le non-respect : il manque de puissance. Avec <i>n</i> = 100, il le détecte presque toujours. Comme les autres tests de postulats, sa conclusion dépend fortement de la taille de l’échantillon; l’epsilon, lui, décrit le <em>degré</em> de non-respect.</p></div></details></li>
+  </ol>
+</div>
+
+<div class="exo">
+  <span class="tag">Exercice</span>
+  <p>Deux jeux de données ont été générés avec la simulation 4. Dans le jeu A, toutes les personnes ont exactement 10 points de douleur de moins avec la stimulation somatosensorielle qu’avec les deux autres stimulations, et exactement la même douleur avec les stimulations occipitale et factice (les trois variances des différences sont nulles). Dans le jeu B, les différences entre les conditions varient d’une personne à l’autre, et les différences qui impliquent la condition factice sont nettement plus dispersées que la différence somatosensoriel − occipital. Quels postulats sont respectés dans chaque cas?</p>
+  <details class="sol"><summary>solution</summary><div><p><b>A</b> : additivité parfaite (aucune interaction personnes × condition) et, donc, sphéricité parfaite (toutes les variances des différences sont égales, ici à 0). Ces données ne sont toutefois pas réalistes : sans aucune erreur, le test <i>F</i> ne peut même pas être calculé (division par 0). <b>B</b> : l’additivité n’est pas parfaitement respectée, ce qui est habituel; la sphéricité n’est probablement pas respectée, puisque les variances des différences sont inégales. Il faudrait vérifier le degré de non-respect avec l’epsilon et appliquer une correction au besoin.</p></div></details>
+</div>
+
+<h2 id="verif" data-toc="11. Vérifier et corriger"><span class="n">11</span>Vérifier la sphéricité et corriger son non-respect</h2>
+<h3 id="epsilon">La statistique epsilon</h3>
+<p>Le degré de sphéricité peut être quantifié par la <b>statistique epsilon</b> (ε). Il existe plusieurs façons de la calculer (voir Kirk, 2012).</p>
+<ul>
+  <li>ε est égal à 1 lorsque la sphéricité est parfaite.</li>
+  <li>La plus petite valeur qu’il peut prendre est la <b>borne inférieure</b>, qui dépend du nombre \(k\) de niveaux du facteur : \(1/(k-1)\). Pour 3 conditions, elle est de 0.5.</li>
+  <li>Une valeur de ε inférieure à environ 0.7 est généralement considérée comme une violation importante de la sphéricité.</li>
+</ul>
+<p>L’estimation de Greenhouse-Geisser se calcule à partir de la matrice de covariance \(\boldsymbol{\Sigma}_c\), de dimension \((k-1)\times(k-1)\), de \(k-1\) contrastes orthonormés entre les conditions :</p>
+<div class="math-block">$$\hat{\varepsilon}_{GG} = \frac{\left(\operatorname{tr}\boldsymbol{\Sigma}_c\right)^2}{(k-1)\,\operatorname{tr}\!\left(\boldsymbol{\Sigma}_c^2\right)}$$</div>
+<p class="small">où tr désigne la trace, la somme des éléments de la diagonale. Ce calcul est fait par les logiciels; il est présenté ici pour montrer que ε mesure à quel point les variances des contrastes sont inégales.</p>
+
+<h3 id="mauchly">Le test de Mauchly</h3>
+<p>Le principal test de l’hypothèse nulle selon laquelle la sphéricité est respectée est le <b>test de Mauchly</b>. S’il est significatif (par exemple, \(p < 0.05\)), on rejette l’hypothèse nulle et on conclut que le postulat de sphéricité n’est pas respecté. Voici un exemple de sortie SPSS pour le facteur « stimulation » (3 niveaux) :</p>
+<div class="scroll-x">
+<table class="t sm c">
+  <tr><th rowspan="2">Effet intra-sujets</th><th rowspan="2"><i>W</i> de Mauchly</th><th rowspan="2">Khi-carré approx.</th><th rowspan="2">ddl</th><th rowspan="2">Sig.</th><th colspan="3">Epsilon</th></tr>
+  <tr><th>Greenhouse-Geisser</th><th>Huynh-Feldt</th><th>Borne inférieure</th></tr>
+  <tr><td>stim</td><td>0.949</td><td>5.144</td><td>2</td><td>0.076</td><td>0.951</td><td>0.969</td><td>0.500</td></tr>
+</table>
+</div>
+<p>Ici, le test n’est pas significatif (\(p = 0.076\)) et les epsilons sont proches de 1 : la sphéricité peut être considérée comme respectée.</p>
+<p>Comme les tests d’homogénéité des variances ou de normalité, le test de Mauchly est souvent critiqué : il manque de puissance dans les petits échantillons, il est significatif pour un non-respect trivial dans les grands échantillons, et il est sensible à la non-normalité. Ces faiblesses sont moins problématiques ici, puisque la correction généralement appliquée dépend du <em>degré</em> de non-respect (epsilon) plutôt que de la décision du test.</p>
+
+<h3 id="quoi-faire">Que faire si la sphéricité n’est pas respectée?</h3>
+<ol type="a">
+  <li>Effectuer directement les comparaisons planifiées, sans faire le test <i>F</i> omnibus.</li>
+  <li>Utiliser une approche multivariée (MANOVA), dans laquelle les différences entre les niveaux sont traitées comme des variables dépendantes distinctes.</li>
+  <li>Estimer le modèle linéaire mixte avec une technique plus flexible (par exemple, par maximum de vraisemblance), qui permet de modéliser directement la structure des covariances.</li>
+  <li>Utiliser une approche non paramétrique.</li>
+  <li><b>Ajuster les degrés de liberté du test selon le degré de non-respect de la sphéricité, pour diminuer la probabilité de faire une erreur de type I.</b> C’est l’approche la plus courante.</li>
+</ol>
+
+<h3 id="correction">L’ajustement des degrés de liberté</h3>
+<p>Puisque le non-respect de la sphéricité augmente la probabilité d’une erreur de type I, on compense en réduisant le nombre de degrés de liberté du test selon le degré de non-respect. Certains auteurs suggèrent d’appliquer cette correction systématiquement. L’ajustement consiste à multiplier les degrés de liberté du numérateur <em>et</em> du dénominateur par epsilon. La valeur <i>F</i> ne change donc pas; seule la distribution <i>F</i> de référence, et donc la valeur <i>p</i>, change :</p>
+<div class="math-block">$$F = \frac{SCM/dl_{\text{facteur}}}{SCR/dl_{\text{erreur}}} \quad\longrightarrow\quad F = \frac{SCM/(\varepsilon \times dl_{\text{facteur}})}{SCR/(\varepsilon \times dl_{\text{erreur}})}, \qquad \text{comparé à } F(\varepsilon\,dl_{\text{facteur}},\ \varepsilon\,dl_{\text{erreur}})$$</div>
+<p>Plusieurs estimations d’epsilon peuvent servir à cette correction :</p>
+<ol type="a">
+  <li><b>Huynh-Feldt</b> : plus libérale; elle réduit moins la puissance du test, mais elle protège aussi moins contre l’erreur de type I.</li>
+  <li><b>Greenhouse-Geisser</b> : plus conservatrice; elle réduit davantage la puissance, mais protège mieux contre l’erreur de type I. C’est la correction la plus souvent rapportée.</li>
+  <li>La <b>borne inférieure</b> : souvent trop conservatrice, elle réduit trop la puissance du test.</li>
+</ol>
+</div>
+
+<div class="wide" id="d-gg" data-num="5" data-title="Non-respect de la sphéricité et correction des degrés de liberté"></div>
+
+<div class="prose">
+<div class="exo">
+  <span class="tag">À explorer</span>
+  <ol>
+    <li>Avec un non-respect élevé de la sphéricité (2 ou plus), quelle est la proportion d’erreurs de type I sans correction? La correction de Greenhouse-Geisser règle-t-elle le problème?
+      <details class="sol"><summary>solution</summary><div><p>Sans correction, la proportion d’erreurs de type I dépasse 5 % (environ 7 à 9 % avec 3 conditions). Avec la correction de Greenhouse-Geisser, elle revient à environ 5 % ou un peu moins. La correction de Huynh-Feldt donne un résultat intermédiaire, et la borne inférieure, un taux nettement inférieur à 5 % (trop conservatrice). L’inflation non corrigée est modeste ici parce que le facteur n’a que 3 niveaux; elle augmente avec le nombre de niveaux.</p></div></details></li>
+    <li>Fixez le non-respect de la sphéricité à 0. Que deviennent epsilon et les taux d’erreurs?
+      <details class="sol"><summary>solution</summary><div><p>Le taux sans correction est d’environ 5 %. L’epsilon estimé reste toutefois un peu inférieur à 1 (environ 0.9 avec <i>n</i> = 20), parce qu’il est estimé à partir d’un échantillon; la correction de Greenhouse-Geisser devient alors légèrement conservatrice. C’est une des raisons pour lesquelles certains préfèrent Huynh-Feldt lorsque ε est près de 1.</p></div></details></li>
+    <li>Dans le panneau A, comment la correction modifie-t-elle la valeur critique? Que se passe-t-il pour un <i>F</i> observé situé entre les deux valeurs critiques?
+      <details class="sol"><summary>solution</summary><div><p>La distribution corrigée a moins de degrés de liberté, donc une queue plus lourde : la valeur critique corrigée est plus élevée. Un <i>F</i> situé entre les deux valeurs critiques est significatif sans correction, mais non significatif avec la correction. C’est le cas de l’exemple suivant.</p></div></details></li>
+  </ol>
+</div>
+
+<div class="box">
+  <span class="tag">Exemple</span>
+  <p>Pour 20 personnes et 3 conditions, on obtient \(F(2, 38) = 3.54\), \(p = 0.04\), \(\eta^2_p = 0.09\). Le test de Mauchly est significatif (\(W = 0.59\), \(p < 0.01\)) et \(\hat{\varepsilon}_{GG} = 0.71\). Les degrés de liberté corrigés sont \(2 \times 0.71 = 1.42\) et \(38 \times 0.71 = 27.0\) : avec \(F(1.42, 27.0) = 3.54\), \(p = 0.06\). L’effet n’est plus significatif au seuil de 0.05 une fois la correction appliquée.</p>
+</div>
+
+<h2 id="anova-mr" data-toc="12. ANOVA à mesures répétées"><span class="n">12</span>L’analyse de la variance à mesures répétées à un facteur</h2>
+<p>L’analyse de la variance d’un plan à mesures répétées est mathématiquement identique à celle d’un plan en blocs complètement aléatoires (cours 8), la personne participante étant la variable de blocage. La différence avec un plan complètement aléatoire tient à la partition de la somme des carrés résiduelle : la variation due aux personnes en est retirée.</p>
+<figure class="diagram">
+  <svg class="dg" viewBox="0 0 660 270" width="660" role="img" aria-label="Partition des sommes des carrés : la SCT se divise en SCM et SCR; dans le plan à mesures répétées, la SCR du plan complètement aléatoire se divise en somme des carrés des sujets et SCR.">
+    <g class="lnk"><path d="M400 58L250 104M400 58L520 104M250 150V198M520 150L420 198M520 150L600 198"/></g>
+    <rect class="node n-n" x="290" y="14" width="220" height="44" rx="6"/><text x="400" y="33">SCT</text><text class="tiny" x="400" y="50">dl = ks − 1 = 3 × 100 − 1 = 299</text>
+    <rect class="node n-x" x="170" y="104" width="160" height="46" rx="6"/><text x="250" y="124">SCM<tspan font-size="10" dy="3">A</tspan></text><text class="tiny" x="250" y="141">dl = k − 1 = 2</text>
+    <rect class="node n-u" x="430" y="104" width="180" height="46" rx="6"/><text x="520" y="124">SCR</text><text class="tiny" x="520" y="141">dl = N − k = 300 − 3 = 297</text>
+    <rect class="node n-x" x="170" y="198" width="160" height="46" rx="6"/><text x="250" y="218">SCM<tspan font-size="10" dy="3">A</tspan></text><text class="tiny" x="250" y="235">dl = k − 1 = 2</text>
+    <rect class="node n-y" x="340" y="198" width="160" height="46" rx="6"/><text x="420" y="218">SCS (sujets)</text><text class="tiny" x="420" y="235">dl = s − 1 = 99</text>
+    <rect class="node n-u" x="510" y="198" width="146" height="46" rx="6"/><text x="583" y="218">SCR</text><text class="tiny" x="583" y="235">dl = (k − 1)(s − 1) = 198</text>
+    <text class="sm lft" x="4" y="122">Plan complètement</text><text class="sm lft" x="4" y="137">aléatoire</text>
+    <text class="sm lft" x="4" y="216">Plan à mesures</text><text class="sm lft" x="4" y="231">répétées</text>
+  </svg>
+  <figcaption>Exemple avec \(k = 3\) conditions. Plan complètement aléatoire : 100 personnes différentes dans chaque condition, soit \(N = 300\). Plan à mesures répétées : les mêmes \(s = 100\) personnes dans chaque condition.</figcaption>
+</figure>
+<p>Les sources de variation modélisées sont donc l’effet du facteur (SCM), l’effet des personnes (SCS) et l’erreur (SCR). L’erreur comprend à la fois l’erreur aléatoire et la réponse idiosyncrasique de chaque personne (l’interaction facteur × sujets). En retirant l’effet des personnes du terme d’erreur, on réduit habituellement beaucoup l’erreur par rapport à un plan complètement aléatoire, puisqu’en psychologie, les différences individuelles ont généralement un effet important sur la variable dépendante.</p>
+
+<h3 id="tableau">Le tableau d’analyse de la variance</h3>
+<p>Avec \(Y_{ij}\) l’observation de la personne \(i\) dans la condition \(j\), \(\bar{Y}_{i.}\) la moyenne de la personne \(i\), \(\bar{Y}_{.j}\) la moyenne de la condition \(j\) et \(\bar{Y}_{..}\) la grande moyenne :</p>
+<div class="scroll-x">
+<table class="t">
+  <tr><th>Source</th><th>dl</th><th>SC</th><th>Formule SC <span class="badge">Hors examen</span></th><th>Moyenne des carrés</th><th><i>F</i></th></tr>
+  <tr><th>Facteur</th><td>\(k-1\)</td><td>SCM</td><td>\(s\sum_j(\bar{Y}_{.j} - \bar{Y}_{..})^2\)</td><td>\(MCM = SCM/(k-1)\)</td><td>\(MCM/MCR\)</td></tr>
+  <tr><th>Sujets</th><td>\(s-1\)</td><td>SCS</td><td>\(k\sum_i(\bar{Y}_{i.} - \bar{Y}_{..})^2\)</td><td>\(MCS = SCS/(s-1)\)</td><td><span class="small">(\(MCS/MCR\), rarement d’intérêt)</span></td></tr>
+  <tr><th>Erreur</th><td>\((k-1)(s-1)\)</td><td>SCR</td><td>\(\sum_i\sum_j(Y_{ij} - \bar{Y}_{i.} - \bar{Y}_{.j} + \bar{Y}_{..})^2\)</td><td>\(MCR = SCR/[(k-1)(s-1)]\)</td><td></td></tr>
+  <tr><th>Total</th><td>\(ks-1\) ou \(N-1\)</td><td>SCT</td><td>\(\sum_i\sum_j(Y_{ij} - \bar{Y}_{..})^2\)</td><td></td><td></td></tr>
+</table>
+</div>
+<p>La simulation suivante décompose la variation de données simulées selon ces sources, et compare les valeurs résiduelles (l’erreur) à celles qu’on obtiendrait si les mêmes observations provenaient d’un plan complètement aléatoire, avec des personnes différentes dans chaque condition.</p>
+</div>
+
+<div class="wide" id="d-decomp" data-num="6" data-title="Partition de la variance : mesures répétées et plan complètement aléatoire"></div>
+
+<div class="prose">
+<div class="exo">
+  <span class="tag">À explorer</span>
+  <ol>
+    <li>Avec un grand effet de la manipulation (−30), de grandes différences individuelles (σ<sub>S</sub> = 10) et beaucoup d’erreur aléatoire (σ<sub>ε</sub> = 10), le terme d’erreur du plan à mesures répétées est-il plus petit, égal ou plus grand que celui du plan complètement aléatoire?
+      <details class="sol"><summary>solution</summary><div><p>Plus petit : la variance due aux différences individuelles est retirée du terme d’erreur (les points orange du panneau D sont moins dispersés que les points gris). La MCR du plan à mesures répétées estime \(\sigma^2_\varepsilon\), alors que celle du plan complètement aléatoire estime \(\sigma^2_S + \sigma^2_\varepsilon\).</p></div></details></li>
+    <li>Dans quel contexte les deux plans auraient-ils une puissance semblable?
+      <details class="sol"><summary>solution</summary><div><p>Lorsque les différences individuelles sont faibles (σ<sub>S</sub> près de 0). La SCS est alors petite, et le plan à mesures répétées perd un peu de degrés de liberté au dénominateur sans réduire beaucoup l’erreur. Il faut toutefois garder en tête que, pour le même nombre d’observations, le plan à mesures répétées n’a besoin que du tiers des personnes.</p></div></details></li>
+    <li>Vérifiez que la SCT est identique dans les deux tableaux et que la SCR du plan complètement aléatoire est égale à SCS + SCR du plan à mesures répétées.
+      <details class="sol"><summary>solution</summary><div><p>Les deux analyses portent sur les mêmes observations : la SCT et la SCM sont identiques. Le plan à mesures répétées ne fait que diviser la somme des carrés résiduelle du plan complètement aléatoire en deux parties, la SCS (avec \(s-1\) dl) et la nouvelle SCR (avec \((k-1)(s-1)\) dl).</p></div></details></li>
+  </ol>
+</div>
+
+<h3 id="taille-effet">La taille d’effet</h3>
+<p>Puisque la variation inter-personnes (ou inter-blocs) a été mesurée et modélisée volontairement, elle n’est généralement pas considérée comme faisant partie de la variance totale dans le calcul de la taille d’effet, <b>si la sphéricité est respectée</b>. On utilise alors l’<b>eta carré partiel</b>, rapporté par SPSS :</p>
+<div class="math-block">$$\eta^2_p = \frac{SCM_A}{SCM_A + SCR}$$</div>
+<p>Si la sphéricité n’est <b>pas respectée</b>, on considère que la variance inter-unités expérimentales devrait faire partie de la variance totale. On calcule alors l’<b>eta carré borne inférieure</b>, qui correspond à l’eta carré qu’on aurait obtenu avec un plan complètement aléatoire :</p>
+<div class="math-block">$$\eta^2_L = \frac{SCM_A}{SCM_A + SCS + SCR}$$</div>
+<p>On peut aussi utiliser ces deux tailles d’effet comme les limites d’un intervalle de tailles d’effet plausibles. Les deux sont affichées dans la simulation 6 : augmentez les différences individuelles pour voir l’écart entre elles se creuser.</p>
+
+<h3 id="contrastes">Les contrastes</h3>
+<p>Le terme d’erreur du modèle global (SCR) inclut toute interaction entre les unités expérimentales et le facteur, et cette interaction peut différer selon les niveaux comparés (c’est justement ce qu’un non-respect de la sphéricité indique). Il est donc généralement recommandé de calculer un <b>terme d’erreur propre à chaque contraste</b>, à partir des seules conditions impliquées.</p>
+<ul>
+  <li>Pour une comparaison par paires entre deux niveaux, cela équivaut à un <b>test <i>t</i> pour échantillons appariés</b> (dépendants), avec \(s-1\) degrés de liberté. Le <i>F</i> du contraste est égal au carré de ce <i>t</i>.</li>
+  <li>SPSS calcule automatiquement le terme d’erreur propre à chaque comparaison dans le module « Mesures répétées ».</li>
+</ul>
+<p>Par exemple, avec les 100 personnes de l’exemple, la comparaison entre les stimulations somatosensorielle et occipitale donne \(MCR_{\text{contraste}} = 28.92\), \(F(1, 99) = 1028.62\), \(p < 0.001\), ce qui équivaut à \(t(99) = 32.07\) (\(32.07^2 \approx 1028.6\)). Le terme d’erreur global de l’analyse omnibus était \(MCR = 23.59\). Dans la simulation 6, la dernière ligne compare le <i>t</i> du contraste somatosensoriel − occipital calculé avec son erreur propre (\(s-1\) dl) et avec la MCR globale.</p>
+
+<!-- =================================================================== ATELIER -->
+<p class="part">Atelier pratique · SPSS</p>
+<h2 id="atelier" data-toc="13. Atelier SPSS"><span class="n">13</span>Atelier : un plan à mesures répétées dans SPSS</h2>
+<h3 id="etude">Présentation de l’étude</h3>
+<p>L’atelier utilise les données de Mosayebi-Samani et al. (2019), qui ont étudié les effets neuroplastiques de la stimulation transcrânienne à courant direct (tDCS) cathodale du cortex moteur primaire. Chaque personne a participé à plusieurs sessions, dans un ordre randomisé et à au moins 7 jours d’intervalle : une stimulation factice (<i lang="en">sham</i>) et des stimulations cathodales de 1, 2 ou 3 mA d’une durée de 15, 20 ou 30 minutes. L’excitabilité corticale était mesurée par stimulation magnétique transcrânienne avant et jusqu’à plusieurs heures après la stimulation, et les effets secondaires (dont la douleur) étaient évalués.</p>
+<ul>
+  <li>Question de l’article : une stimulation plus longue ou plus intense mène-t-elle à une plus grande excitabilité corticale?</li>
+  <li><b>Question de l’atelier</b> : une stimulation transcrânienne plus longue ou plus intense est-elle plus douloureuse?</li>
+</ul>
+<p class="small">Les données et l’article sont disponibles sur le site du cours dans monPortail.</p>
+
+<h3 id="structure">Structure des données : format long et format large</h3>
+<div class="cols">
+  <div class="box">
+    <h4>Format long</h4>
+    <ul>
+      <li>Chaque rangée est une observation (une mesure, une condition).</li>
+      <li>Les données ont \(N \times\) (nombre d’observations par unité) rangées.</li>
+      <li>Une variable qui a moins de valeurs que le nombre d’observations (l’âge, par exemple) est répétée.</li>
+      <li>La plupart des bibliothèques d’analyse des langages de programmation utilisent cette structure (R : <code>lme4</code>; Python : <code>statsmodels</code>).</li>
+    </ul>
+  </div>
+  <div class="box">
+    <h4>Format large</h4>
+    <ul>
+      <li>Chaque rangée est une unité expérimentale.</li>
+      <li>Les données ont \(N\) rangées.</li>
+      <li>Les différentes conditions se trouvent dans des colonnes différentes.</li>
+      <li>La plupart des logiciels avec une interface graphique utilisent cette structure pour les mesures répétées (SPSS, jamovi, etc.).</li>
+    </ul>
+  </div>
+</div>
+<div class="cols">
+  <div>
+    <p class="small" style="margin-bottom:0"><b>Extrait du fichier long</b></p>
+    <table class="t sm c t9">
+      <tr><th>participant</th><th>age</th><th>ismale</th><th>condition</th><th>rating</th></tr>
+      <tr><td>1</td><td>18</td><td>1</td><td>Sham_Pain</td><td>0</td></tr>
+      <tr><td>2</td><td>22</td><td>0</td><td>Sham_Pain</td><td>0</td></tr>
+      <tr><td>3</td><td>24</td><td>0</td><td>Sham_Pain</td><td>0</td></tr>
+      <tr><td>4</td><td>22</td><td>0</td><td>Sham_Pain</td><td>1</td></tr>
+      <tr><td>…</td><td>…</td><td>…</td><td>…</td><td>…</td></tr>
+      <tr><td>12</td><td>26</td><td>1</td><td>3mA_30min_Pain</td><td>3</td></tr>
+      <tr><td>13</td><td>25</td><td>1</td><td>3mA_30min_Pain</td><td>0</td></tr>
+    </table>
+  </div>
+  <div>
+    <p class="small" style="margin-bottom:0"><b>Structure du fichier large</b></p>
+    <table class="t sm c t9">
+      <tr><th>participant</th><th>age</th><th>ismale</th><th>Sham_Pain</th><th>1mA_15min_Pain</th><th>…</th><th>3mA_30min_Pain</th></tr>
+      <tr><td>1</td><td>18</td><td>1</td><td>0</td><td>…</td><td>…</td><td>…</td></tr>
+      <tr><td>2</td><td>22</td><td>0</td><td>0</td><td>…</td><td>…</td><td>…</td></tr>
+      <tr><td>…</td><td>…</td><td>…</td><td>…</td><td>…</td><td>…</td><td>…</td></tr>
+    </table>
+    <p class="small">Une colonne par condition : 10 colonnes <code>XXX_Pain</code>.</p>
+  </div>
+</div>
+
+<h3 id="exercice1">Exercice 1 : plan à mesures répétées (format large)</h3>
+<p>Fichier : <code>Mosayebi-Saman_etal_2019_Cortex_sideeffects_wide.sav</code>. Variables : <code>XXX_Pain</code>, où <code>XXX</code> est la condition (<code>Sham</code>, <code>1mA_15min</code>, etc.).</p>
+<p><b>Procédure</b></p>
+<ol>
+  <li><b>Analyse → Modèle linéaire général → Mesures répétées</b>.</li>
+  <li>Dans « Nom du facteur intra-sujets », inscrire par exemple <code>condition</code>; dans « Nombre de niveaux », inscrire <code>10</code>; cliquer sur « Ajouter », puis sur « Définir ».</li>
+  <li>Glisser les 10 variables <code>XXX_Pain</code> dans la liste « Variables intra-sujets », dans l’ordre des niveaux.</li>
+  <li>Bouton « Moyennes EM » : placer <code>condition</code> dans « Afficher les moyennes pour », cocher « Comparer les effets principaux » et choisir l’ajustement de l’intervalle de confiance (par exemple, Bonferroni) pour obtenir les comparaisons par paires.</li>
+  <li>Bouton « Options » : cocher « Estimations de la taille de l’effet » pour obtenir l’eta carré partiel.</li>
+</ol>
+<p><b>Ce qu’il faut lire dans la sortie</b></p>
+<ul>
+  <li>Le tableau <b>Test de sphéricité de Mauchly</b> : le <i>W</i>, le khi-carré, sa signification et les trois epsilons (Greenhouse-Geisser, Huynh-Feldt, borne inférieure).</li>
+  <li>Le tableau <b>Tests des effets intra-sujets</b> : quatre lignes pour le facteur et pour l’erreur (« Sphéricité supposée », « Greenhouse-Geisser », « Huynh-Feldt », « Borne inférieure »). La SC, la moyenne des carrés de l’effet et le <i>F</i> sont les mêmes sur les quatre lignes; seuls les degrés de liberté (multipliés par l’epsilon correspondant) et la signification changent.</li>
+  <li>Le tableau <b>Comparaisons par paires</b>, dans la section des moyennes marginales estimées.</li>
+</ul>
+<div class="exo">
+  <span class="tag">Exercice · SPSS</span>
+  <ol>
+    <li>Reproduisez les résultats rapportés dans le tableau 5 de l’article pour l’effet de l’intensité et de la durée de la stimulation sur la douleur (<i>pain</i>), en utilisant un facteur à mesures répétées de 10 niveaux.
+      <ol type="a">
+        <li>Le postulat de sphéricité est-il respecté?</li>
+        <li>Sinon, comment les chercheurs ont-ils tenu compte de ce non-respect?</li>
+        <li>Quel aurait été l’impact d’utiliser la borne inférieure de l’epsilon pour la correction?</li>
+      </ol></li>
+    <li>Effectuez toutes les comparaisons par paires entre les conditions (bouton « Moyennes EM »). Obtenez-vous les mêmes différences significatives que celles qui sont rapportées dans le dernier paragraphe de la page 355 de l’article?</li>
+    <li>Effectuez la comparaison entre la condition <code>Sham</code> et la condition <code>3mA_30min</code> avec un test <i>t</i> pour échantillons appariés (<b>Analyse → Comparer les moyennes → Test <i>t</i> pour échantillons appariés</b>). Obtenez-vous le même résultat qu’à l’exercice précédent?</li>
+  </ol>
+</div>
+
+<h3 id="exercice2">Exercice 2 : le même plan analysé en blocs complètement aléatoires (format long)</h3>
+<p>Fichier : <code>Mosayebi-Saman_etal_2019_Cortex_sideeffects_long.sav</code>. Variables : <code>condition</code>, <code>rating</code>, <code>participant</code>.</p>
+<p><b>Procédure</b></p>
+<ol>
+  <li><b>Analyse → Modèle linéaire général → Univarié</b>.</li>
+  <li>Variable dépendante : <code>rating</code> (évaluation de la douleur). Facteurs fixes : <code>condition</code> et <code>participant</code>.</li>
+  <li>Bouton « Modèle » : choisir « Construire des termes » (modèle personnalisé) et n’inclure que les effets principaux de <code>condition</code> et de <code>participant</code>, sans leur interaction : avec une seule observation par personne et par condition, l’interaction est confondue avec l’erreur, comme au cours 8.</li>
+</ol>
+<div class="exo">
+  <span class="tag">Exercice · SPSS</span>
+  <ol>
+    <li>Le plan à mesures répétées est un cas particulier du plan en blocs complètement aléatoires. Reproduisez le résultat de l’analyse de la variance de l’exercice 1 (ligne « Sphéricité supposée ») en utilisant les données longues et l’analyse utilisée au cours 8 pour les plans en blocs complètement aléatoires.</li>
+    <li>L’unité expérimentale est-elle une bonne variable de blocage pour ce plan d’expérience?</li>
+    <li>Placez maintenant <code>participant</code> dans la boîte « Facteurs aléatoires ». Pourquoi les résultats pour le facteur <code>condition</code> sont-ils identiques?</li>
+  </ol>
+</div>
+
+<h2 id="references" data-toc="Références">Références</h2>
+<p class="small">Judd, C. M., Westfall, J. et Kenny, D. A. (2012). Treating stimuli as a random factor in social psychology: A new and comprehensive solution to a pervasive but largely ignored problem. <i>Journal of Personality and Social Psychology, 103</i>(1), 54-69.</p>
+<p class="small">Kirk, R. E. (2012). <i>Experimental design: Procedures for the behavioral sciences</i> (4<sup>e</sup> éd.). Sage.</p>
+<p class="small">Lawson, J. (2014). <i>Design and analysis of experiments with R</i>. CRC Press.</p>
+<p class="small">Lazic, S. E. (2010). The problem of pseudoreplication in neuroscientific studies: Is it affecting your analysis? <i>BMC Neuroscience, 11</i>, 5.</p>
+<p class="small">Montgomery, D. C. (2017). <i>Design and analysis of experiments</i>. John Wiley &amp; Sons.</p>
+<p class="small">Mosayebi-Samani, M., Agboada, D., Jamil, A., Kuo, M.-F. et Nitsche, M. A. (2019). Titrating the neuroplastic effects of cathodal transcranial direct current stimulation (tDCS) over the primary motor cortex. <i>Cortex, 119</i>, 350-361.</p>
+<p class="small">Tabachnick, B. G. et Fidell, L. S. (2007). <i>Experimental designs using ANOVA</i>. Thomson/Brooks/Cole.</p>
+<p class="small">Westfall, J., Nichols, T. E. et Yarkoni, T. (2016). Fixing the stimulus-as-fixed-effect fallacy in task fMRI. <i>Wellcome Open Research, 1</i>, 23.</p>
+
+<nav class="pager" aria-label="Navigation entre les cours"></nav>
+<footer class="site">Michel-Pierre Coll, École de psychologie, Université Laval. Projet soutenu par le Programme d’appui à l’innovation pédagogique de l’Université Laval.</footer>
+</div>
+</main>
+<aside class="toc" aria-label="Sur cette page"></aside>
+</div>
+
+<script>
+/* Schémas générés : grilles de 100 modèles et mesures répétées (pseudorépétition) */
+(function () {
+  var g = document.getElementById('grids');
+  if (g) {
+    var s1 = [12, 31, 35, 37, 48, 79, 88, 98], s2 = [1, 10, 16, 27, 43, 72, 78, 86], h = '';
+    [[330, 's1', 'Étude 1', s1, 'h1'], [480, 's2', 'Étude 2', s2, 'h2']].forEach(function (d) {
+      h += '<text class="sm" x="' + (d[0] + 65) + '" y="44">' + d[2] + '</text>';
+      for (var i = 0; i < 100; i++) { var r = Math.floor(i / 10), c = i % 10; h += '<rect class="cell' + (d[3].indexOf(i + 1) >= 0 ? ' ' + d[4] : '') + '" x="' + (d[0] + c * 13) + '" y="' + (56 + r * 14) + '" width="12" height="13"/>'; }
+    });
+    g.innerHTML = h;
+  }
+  var p = document.getElementById('pseudo-grid');
+  if (p) {
+    var o = '';
+    [[20, 'Médicament A', 'Personnes 1 à 6'], [330, 'Médicament B', 'Personnes 7 à 12']].forEach(function (d) {
+      o += '<text x="' + (d[0] + 135) + '" y="18">' + d[1] + '</text><text class="sm" x="' + (d[0] + 135) + '" y="36">' + d[2] + '</text>';
+      for (var c = 0; c < 6; c++) {
+        var x = d[0] + 70 + c * 32;
+        o += '<circle class="node ' + (c % 2 ? 'n-y' : 'n-u') + '" cx="' + x + '" cy="54" r="9" style="stroke-width:2"/>';
+        for (var r = 0; r < 5; r++) o += '<circle class="dot" cx="' + x + '" cy="' + (80 + r * 20) + '" r="4"/>';
+        o += '<circle class="dot m" cx="' + x + '" cy="190" r="5"/>';
+      }
+      for (var r2 = 0; r2 < 5; r2++) o += '<text class="tiny" x="' + (d[0] + 34) + '" y="' + (84 + r2 * 20) + '">Mesure ' + (r2 + 1) + '</text>';
+      o += '<text class="tiny" x="' + (d[0] + 34) + '" y="194">Moyenne</text>';
+    });
+    p.innerHTML = o;
+  }
+})();
+</script>
+<script src="../assets/vendor/katex/katex.min.js"></script>
+<script src="../assets/vendor/katex/auto-render.min.js"></script>
+<script src="../assets/js/site.js"></script>
+<script src="../assets/js/stats.js"></script>
+<script src="../assets/js/plot.js"></script>
+<script src="../assets/js/cours09.js"></script>
+</body>
+</html>

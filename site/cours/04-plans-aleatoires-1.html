@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="fr" data-root="..">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cours 4 · Plans complètement aléatoires I · PSY-7000</title>
+<meta name="description" content="Cours 4 de PSY-7000 : plan complètement aléatoire, problème des comparaisons multiples, analyse de la variance à un facteur, statistique F, postulats, tailles d’effet et modèle linéaire général, avec simulations interactives.">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/site.css">
+<script>try{var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<style>
+  .dg .box-n { stroke-width: 2.5; }
+  .dg .lab { font-size: 12.5px; font-weight: 400; fill: var(--ink-2); }
+  table.t td.num, table.t th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  table.t.code td { text-align: center; font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body data-lesson="4">
+<div class="layout">
+<nav class="sidebar" aria-label="Cours"></nav>
+<main>
+<div class="prose">
+
+<p class="eyebrow">Cours 4</p>
+<h1>Plans complètement aléatoires I</h1>
+<p class="lede">Comment comparer trois conditions ou plus sans multiplier les risques de conclure à tort à un effet? L’analyse de la variance répond à cette question en décomposant la variation des données en une part expliquée par la manipulation et une part due à l’erreur.</p>
+
+<div class="box key">
+  <span class="tag">Objectifs</span>
+  <ul>
+    <li>Comprendre le problème des comparaisons multiples et l’utilité de l’analyse de la variance pour diminuer son impact.</li>
+    <li>Pouvoir identifier et calculer les différentes sources de variation dans un plan complètement aléatoire.</li>
+    <li>Comprendre l’utilisation de la statistique <i>F</i> pour faire une inférence statistique sur les moyennes de populations.</li>
+    <li>Pouvoir effectuer une analyse de la variance complète pour un plan complètement aléatoire, incluant la vérification des postulats.</li>
+    <li>Comprendre l’analyse de la variance comme un cas particulier du modèle linéaire général.</li>
+  </ul>
+</div>
+
+<details class="box">
+  <summary><b>Concepts clés de ce cours</b></summary>
+  <ul class="chips" style="margin-top:12px">
+    <li>Plan complètement aléatoire</li><li>Problème des comparaisons multiples</li><li>Correction de Bonferroni</li><li>Analyse de la variance (ANOVA)</li><li>Sommes des carrés totale, du modèle et des résidus</li><li><i>R</i><sup>2</sup> et η<sup>2</sup></li><li>Hypothèses nulle et alternative de l’ANOVA</li><li>Moyennes des carrés totale, du modèle et des résidus</li><li>Degrés de liberté total, du modèle et des résidus</li><li>Statistique <i>F</i> : distribution, calcul et interprétation</li><li>Relation entre les statistiques <i>F</i> et <i>t</i></li><li>Postulats de l’ANOVA et vérification visuelle</li><li>Valeurs résiduelles</li><li>Tests de rechange au test <i>F</i></li><li>Oméga carré</li><li>Modèle linéaire général pour un plan complètement aléatoire</li>
+  </ul>
+</details>
+
+<blockquote class="quote">
+  L’analyse de la variance n’est pas un théorème mathématique, mais simplement une façon utile d’organiser l’arithmétique.
+  <footer>Ronald A. Fisher</footer>
+</blockquote>
+
+<!-- =================================================================== 1 -->
+<h2 id="plan" data-toc="1. Le plan complètement aléatoire"><span class="n">1</span>Le plan complètement aléatoire</h2>
+
+<h3 id="definition">Définition</h3>
+<div class="box def">
+  <span class="tag">Définition</span>
+  <p>Le <b>plan complètement aléatoire</b> est un plan d’expérience permettant de comparer deux conditions ou plus auxquelles les unités expérimentales ont été <b>assignées aléatoirement</b>. Il comporte un seul facteur (variable indépendante) ayant deux niveaux ou plus; toutes les autres variables indépendantes connues sont maintenues constantes d’un niveau à l’autre.</p>
+</div>
+<p>On dispose de <i>N</i> unités expérimentales, assignées aléatoirement à <i>k</i> conditions (les niveaux du facteur), chacune comptant \(n_j\) unités. Ce plan convient lorsque :</p>
+<ul>
+  <li>la question de recherche vise à contraster deux conditions ou plus d’un seul facteur;</li>
+  <li>l’assignation aléatoire suffit pour neutraliser la plupart des variables nuisibles non contrôlées.</li>
+</ul>
+
+<figure class="diagram">
+  <svg class="dg" viewBox="0 0 600 270" width="600" role="img" aria-label="Schéma : un échantillon aléatoire de N unités est réparti aléatoirement entre k conditions">
+    <defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--ink-2)"/></marker></defs>
+    <rect class="node n-y box-n" x="180" y="10" width="240" height="56" rx="10"/><text x="300" y="34">Échantillon aléatoire</text><text class="lab" x="300" y="53">N unités expérimentales</text>
+    <text class="lab" x="300" y="104" style="font-weight:600">assignation aléatoire</text>
+    <path class="arrow" d="M260 68L95 168" marker-end="url(#ah)"/>
+    <path class="arrow" d="M285 68L235 168" marker-end="url(#ah)"/>
+    <path class="arrow" d="M315 68L365 168" marker-end="url(#ah)"/>
+    <path class="arrow" d="M340 68L505 168" marker-end="url(#ah)"/>
+    <rect class="node n-x box-n" x="30" y="176" width="130" height="64" rx="10"/><text x="95" y="203">Condition 1</text><text class="lab" x="95" y="223">n₁ unités</text>
+    <rect class="node n-x box-n" x="170" y="176" width="130" height="64" rx="10"/><text x="235" y="203">Condition 2</text><text class="lab" x="235" y="223">n₂ unités</text>
+    <rect class="node n-x box-n" x="300" y="176" width="130" height="64" rx="10" style="opacity:0"/><text x="365" y="212" class="big">…</text>
+    <rect class="node n-x box-n" x="440" y="176" width="130" height="64" rx="10"/><text x="505" y="203">Condition k</text><text class="lab" x="505" y="223">n<tspan baseline-shift="sub" style="font-size:9px">k</tspan> unités</text>
+  </svg>
+</figure>
+
+<p>L’expérience comparative simple à groupes indépendants (cours 2) est un cas particulier du plan complètement aléatoire, à deux niveaux. Lorsque le facteur a trois niveaux ou plus, on analyse le plan avec l’<b>analyse de la variance à un facteur</b> (ANOVA), un cas particulier du modèle linéaire général, ou avec un test non paramétrique.</p>
+
+<h3 id="avantages">Avantages et inconvénients</h3>
+<div class="cols">
+  <div class="box">
+    <h4>Avantages</h4>
+    <ul>
+      <li>Plan simple à mettre en œuvre.</li>
+      <li>Analyse et interprétation des résultats relativement faciles.</li>
+      <li>Les groupes n’ont pas besoin d’être de même taille.</li>
+      <li>Chaque unité ne participe qu’à un seul niveau; il n’est pas nécessaire d’apparier les unités sur une variable.</li>
+    </ul>
+  </div>
+  <div class="box">
+    <h4>Inconvénients</h4>
+    <ul>
+      <li>Les différences individuelles sont réparties entre les groupes par l’assignation aléatoire seulement. Pour que cette procédure soit efficace, les unités doivent être relativement homogènes et nombreuses.</li>
+      <li>Lorsque le facteur a plusieurs niveaux, le nombre d’unités requis pour atteindre la puissance statistique voulue peut être difficile à réunir.</li>
+    </ul>
+  </div>
+</div>
+<p class="small">Source : Kirk (2012).</p>
+
+<!-- =================================================================== 2 -->
+<h2 id="multiples" data-toc="2. Les comparaisons multiples"><span class="n">2</span>Le problème des comparaisons multiples</h2>
+<p>Pour analyser un plan complètement aléatoire à trois niveaux ou plus, une stratégie possible serait de comparer toutes les paires de niveaux avec un test <i>t</i>. Pour un facteur à quatre niveaux, on testerait six hypothèses nulles bilatérales :</p>
+<div class="math-block">$$\mu_1 = \mu_2 \qquad \mu_1 = \mu_3 \qquad \mu_1 = \mu_4 \qquad \mu_2 = \mu_3 \qquad \mu_2 = \mu_4 \qquad \mu_3 = \mu_4$$</div>
+<p>De façon générale, le nombre de comparaisons par paires pour un facteur à <i>k</i> niveaux est :</p>
+<div class="math-block">$$m = \frac{k(k-1)}{2}$$</div>
+
+<div class="exo">
+  <span class="tag">Exercice · discussion</span>
+  <p>Voyez-vous un problème avec cette approche?</p>
+</div>
+
+<p>Chaque test comporte une probabilité α de commettre une erreur de type I lorsque l’hypothèse nulle est vraie. Plus on fait de tests, plus la probabilité de commettre <em>au moins une</em> erreur de type I dans l’ensemble des tests augmente. On appelle cette probabilité le <b>taux d’erreur par famille de tests</b> (<i lang="en">familywise error rate</i>). Si les <i>m</i> tests étaient indépendants, elle vaudrait :</p>
+<div class="math-block">$$P(\text{au moins une erreur de type I}) = 1 - (1-\alpha)^{m}$$</div>
+<p>Avec seulement trois niveaux (trois comparaisons) et α = 0.05, cette probabilité est d’environ 0.14; avec six niveaux (15 comparaisons), elle dépasse 0.5. Les comparaisons par paires d’un même plan ne sont pas tout à fait indépendantes, puisque chaque groupe intervient dans plusieurs comparaisons : la formule est alors une approximation qui surestime l’inflation (avec des groupes de 20 unités, le taux réel est d’environ 0.12 plutôt que 0.14 pour trois niveaux, et d’environ 0.36 plutôt que 0.54 pour six niveaux). L’inflation reste néanmoins importante, comme le montre la simulation ci-dessous.</p>
+
+<h3 id="bonferroni">La correction de Bonferroni</h3>
+<p>Une façon de prévenir cette inflation est de diviser le seuil α par le nombre de tests effectués. C’est la <b>correction de Bonferroni</b> :</p>
+<div class="math-block">$$\alpha_{\text{Bonferroni}} = \frac{\alpha}{m}$$</div>
+<p>Elle garantit que le taux d’erreur par famille ne dépasse pas α, peu importe la dépendance entre les tests.</p>
+</div>
+
+<div class="wide" id="d-multcomp" data-num="1" data-title="Comparaisons multiples et erreur de type I"></div>
+
+<div class="prose">
+<div class="exo">
+  <span class="tag">Exercice</span>
+  <ol>
+    <li>Avec α = 0.05, augmentez progressivement <i>k</i>. Combien de niveaux faut-il pour que la probabilité de commettre au moins une erreur de type I dépasse 50 %?
+      <details class="sol"><summary>solution</summary><div><p>Selon la formule, à partir de six niveaux (15 comparaisons, 0.54). Dans la simulation, le taux réel est un peu plus faible que la formule, parce que les comparaisons partagent des groupes et ne sont donc pas indépendantes; il franchit 50 % vers huit niveaux (28 comparaisons). Dans les deux cas, la probabilité de conclure à tort à au moins un effet devient rapidement inacceptable.</p></div></details></li>
+    <li>Que devient le taux d’erreur par famille lorsqu’on applique la correction de Bonferroni?
+      <details class="sol"><summary>solution</summary><div><p>Il reste inférieur ou égal à α, quel que soit <i>k</i>. Il est même un peu inférieur à α lorsque <i>k</i> augmente : la correction est <em>conservatrice</em>, puisqu’elle suppose le pire cas de dépendance entre les tests.</p></div></details></li>
+    <li>Si vous utilisez une correction de Bonferroni, quel impact cela aura-t-il sur la puissance statistique de votre plan lorsqu’il comporte plus de deux niveaux?
+      <details class="sol"><summary>solution</summary><div><p>Le seuil α de chaque comparaison étant plus bas (panneau B), il sera plus difficile de rejeter l’hypothèse nulle lorsqu’elle est fausse. La probabilité de commettre une erreur de type II augmente donc, et la puissance statistique diminue, d’autant plus que le nombre de niveaux est grand.</p></div></details></li>
+  </ol>
+</div>
+
+<div class="exo">
+  <span class="tag">Exercice · discussion</span>
+  <p>Quels sont les problèmes potentiels de la correction de Bonferroni?</p>
+</div>
+
+<!-- =================================================================== 3 -->
+<h2 id="sources" data-toc="3. Les sources de variation"><span class="n">3</span>L’analyse de la variance : les sources de variation</h2>
+<p>Pour éviter l’inflation de la probabilité d’erreur de type I, on peut effectuer un <b>seul test</b> pour évaluer si la variable indépendante a un effet sur la variable dépendante. Au cours précédent, nous avons vu le test <i>t</i> comme un rapport entre la variation expliquée par la manipulation et la variation qu’elle n’explique pas (l’erreur). L’<b>analyse de la variance</b> (ANOVA) généralise cette approche à un nombre quelconque de niveaux.</p>
+<p>L’idée centrale est de décomposer la variation totale des observations en deux parts :</p>
+<ul>
+  <li>la <span class="k k-blue">variation du modèle</span>, due à la manipulation : les écarts entre la moyenne de chaque groupe et la grande moyenne;</li>
+  <li>la <span class="k k-orange">variation résiduelle</span>, non expliquée par la manipulation (l’erreur expérimentale) : les écarts entre chaque observation et la moyenne de son groupe.</li>
+</ul>
+
+<figure class="diagram">
+  <svg class="dg" viewBox="0 0 520 170" width="520" role="img" aria-label="Schéma : la variation totale se décompose en variation du modèle et variation résiduelle">
+    <rect class="node n-y box-n" x="160" y="10" width="200" height="50" rx="10"/><text x="260" y="41">Variation totale</text>
+    <path class="arrow" d="M225 62L140 106" marker-end="url(#ah)"/>
+    <path class="arrow" d="M295 62L380 106" marker-end="url(#ah)"/>
+    <rect class="node n-x box-n" x="20" y="110" width="220" height="50" rx="10"/><text x="130" y="141">Variation du modèle</text>
+    <rect class="node n-u box-n" x="280" y="110" width="220" height="50" rx="10"/><text x="390" y="141">Variation résiduelle</text>
+  </svg>
+</figure>
+
+<h3 id="sc">Les sommes des carrés</h3>
+<p>On quantifie chaque source de variation par une <b>somme des carrés</b> : on calcule des écarts, on les élève au carré (la direction de l’écart ne nous intéresse pas) et on les additionne. Notation :</p>
+<div class="scroll-x">
+<table class="t">
+  <tr><th>Symbole</th><th>Signification</th></tr>
+  <tr><td>\(Y_{ij}\)</td><td>Observation de l’unité <i>i</i> du groupe <i>j</i></td></tr>
+  <tr><td>\(\bar{Y}_{j}\)</td><td>Moyenne du groupe <i>j</i></td></tr>
+  <tr><td>\(\bar{Y}_{\cdot\cdot}\)</td><td>Grande moyenne : moyenne de toutes les observations</td></tr>
+  <tr><td>\(k\)</td><td>Nombre de groupes (niveaux du facteur)</td></tr>
+  <tr><td>\(n_j\)</td><td>Nombre d’unités expérimentales dans le groupe <i>j</i></td></tr>
+  <tr><td>\(N\)</td><td>Nombre total d’unités expérimentales, \(N = \sum n_j\)</td></tr>
+</table>
+</div>
+<dl class="terms">
+  <dt>Somme des carrés totale (SCT)</dt>
+  <dd>Écarts de chaque observation à la grande moyenne.
+    <div class="math-block">$$SCT = \sum_{j=1}^{k}\sum_{i=1}^{n_j} \left(Y_{ij} - \bar{Y}_{\cdot\cdot}\right)^2$$</div></dd>
+  <dt>Somme des carrés du modèle (SCM; aussi appelée intergroupes ou du facteur)</dt>
+  <dd>Écarts de la moyenne de chaque groupe à la grande moyenne. Chaque écart est compté une fois par unité du groupe, d’où la multiplication par \(n_j\) : le modèle prédit la même valeur, la moyenne du groupe, pour toutes les unités d’un groupe.
+    <div class="math-block">$$SCM = \sum_{j=1}^{k} n_j \left(\bar{Y}_{j} - \bar{Y}_{\cdot\cdot}\right)^2$$</div></dd>
+  <dt>Somme des carrés des résidus (SCR; aussi appelée intragroupes ou de l’erreur)</dt>
+  <dd>Écarts de chaque observation à la moyenne de son groupe.
+    <div class="math-block">$$SCR = \sum_{j=1}^{k}\sum_{i=1}^{n_j} \left(Y_{ij} - \bar{Y}_{j}\right)^2$$</div></dd>
+</dl>
+<p>Ces trois quantités sont liées par une identité exacte :</p>
+<div class="math-block">$$SCT = SCM + SCR$$</div>
+</div>
+
+<div class="wide" id="d-sources" data-num="2" data-title="Décomposer la variation totale"></div>
+
+<div class="prose">
+<div class="exo">
+  <span class="tag">Exercice</span>
+  <ol>
+    <li>Mettez les trois effets à 0 (traitement sans effet). Quelle est approximativement la correspondance entre la variation totale et la variation résiduelle? Entre la moyenne de chaque groupe et la grande moyenne?
+      <details class="sol"><summary>solution</summary><div><p>Si le facteur n’explique aucune variation, presque toute la variation des données est due à l’erreur expérimentale : SCR est très proche de SCT, et SCM est petite. Les moyennes des groupes sont toutes proches les unes des autres et proches de la grande moyenne. SCM n’est toutefois jamais exactement nulle : les moyennes d’échantillons diffèrent toujours un peu, par hasard.</p></div></details></li>
+    <li>Avec de grands effets (par exemple, 3 ou plus), modifiez l’erreur. Cela change-t-il la différence entre les moyennes des groupes?
+      <details class="sol"><summary>solution</summary><div><p>Pas systématiquement : les différences entre les moyennes des <em>populations</em> sont fixées par les effets. Augmenter l’erreur disperse davantage les observations autour de leur moyenne (SCR augmente) et rend les moyennes d’échantillon un peu plus variables d’un échantillon à l’autre, mais ne déplace pas les moyennes en moyenne.</p></div></details></li>
+    <li>Comment pouvez-vous obtenir la somme des carrés totale à partir des deux autres?
+      <details class="sol"><summary>solution</summary><div><p>SCT = SCM + SCR. La simulation affiche cette somme : elle est identique à SCT, à l’arrondi près.</p></div></details></li>
+  </ol>
+</div>
+
+<h3 id="r2">La proportion de variance expliquée</h3>
+<p>Avec ces sommes des carrés, on peut calculer la proportion de la variation totale expliquée par le modèle, \(R^2\). Dans le contexte de l’ANOVA à un facteur, cette taille d’effet est identique à <b>η<sup>2</sup></b> (êta carré), rapporté par SPSS :</p>
+<div class="math-block">$$R^2 = \eta^2 = \frac{SCM}{SCT}$$</div>
+<p>Un η<sup>2</sup> de 1 indiquerait que la manipulation explique toute la variation de la variable dépendante; un η<sup>2</sup> de 0, qu’elle n’en explique aucune. En pratique, η<sup>2</sup> = 1 ne se produit pas avec de vraies données : il faudrait qu’il n’y ait aucune erreur (SCR = 0), et le rapport <i>F</i> présenté plus bas serait alors impossible à calculer.</p>
+
+<div class="exo">
+  <span class="tag">Exercice</span>
+  <ol>
+    <li>Est-il possible d’obtenir un grand \(R^2\) si la manipulation a un effet sur un seul groupe (par exemple, effets de 0, 0 et 4)? Quelle est l’implication de cette observation pour l’inférence permise par l’analyse de la variance?
+      <details class="sol"><summary>solution</summary><div><p>Oui. SCM tient compte des moyennes de tous les groupes : n’importe quel écart entre la moyenne d’<em>un seul</em> groupe et la grande moyenne augmente SCM et donc la proportion de variance expliquée. L’analyse de la variance permet donc seulement de tester l’hypothèse nulle que <b>toutes</b> les moyennes sont égales; un résultat significatif n’indique pas lesquelles diffèrent.</p></div></details></li>
+    <li>Quel est l’effet d’une augmentation de l’erreur sur \(R^2\)?
+      <details class="sol"><summary>solution</summary><div><p>Augmenter l’erreur augmente SCR, donc SCT, sans changer systématiquement SCM : \(R^2\) diminue.</p></div></details></li>
+  </ol>
+</div>
+
+<!-- =================================================================== 4 -->
+<h2 id="hypotheses" data-toc="4. Hypothèses et modèle des effets"><span class="n">4</span>Les hypothèses de l’ANOVA et le modèle des effets</h2>
+<p>L’analyse de la variance permet de tester l’hypothèse nulle que <b>toutes</b> les moyennes des populations dont proviennent les groupes sont égales. Pour un facteur à quatre niveaux :</p>
+<div class="math-block">$$H_0 : \mu_1 = \mu_2 = \mu_3 = \mu_4 \qquad\qquad H_1 : \text{au moins une des moyennes diffère des autres}$$</div>
+<p>Il s’agit d’une hypothèse nulle <b>globale</b>, et le test est dit <b>omnibus</b>. L’ANOVA évite donc l’inflation de l’erreur de type I associée aux comparaisons multiples; en revanche, elle ne permet pas d’établir quelles moyennes diffèrent entre elles. Nous verrons au cours 5 comment tester des différences précises.</p>
+
+<h3 id="effets">Le modèle des effets</h3>
+<p>Le plan complètement aléatoire peut s’écrire sous la forme d’un modèle qui décrit chaque observation :</p>
+<div class="math-block">$$Y_{ij} = \mu + \alpha_j + \varepsilon_{ij}$$</div>
+<ul>
+  <li>\(\mu\) est la <b>grande moyenne de la population</b> (la moyenne des moyennes des <i>k</i> populations), qu’on estime par la grande moyenne des données \(\bar{Y}_{\cdot\cdot}\);</li>
+  <li>\(\alpha_j = \mu_j - \mu\) est l’<span class="k k-blue">effet du niveau <i>j</i></span> du facteur (le modèle), estimé par \(\bar{Y}_j - \bar{Y}_{\cdot\cdot}\);</li>
+  <li>\(\varepsilon_{ij}\) est l’<span class="k k-orange">erreur</span> : des erreurs indépendantes, distribuées normalement, de moyenne 0 et de même variance \(\sigma^2\) dans toutes les populations.</li>
+</ul>
+<p>Les hypothèses s’écrivent de façon équivalente avec les moyennes ou avec les effets :</p>
+<div class="math-block">$$H_0 : \mu_1 = \mu_2 = \cdots = \mu_k \quad\text{ou}\quad H_0 : \alpha_j = 0 \text{ pour } j = 1, \ldots, k$$</div>
+<div class="math-block">$$H_1 : \mu_j \neq \mu_{j'} \text{ pour au moins une paire } (j, j') \quad\text{ou}\quad H_1 : \alpha_j \neq 0 \text{ pour au moins un } j$$</div>
+
+<!-- =================================================================== 5 -->
+<h2 id="f" data-toc="5. La statistique F"><span class="n">5</span>De la proportion de variance à la statistique <i>F</i></h2>
+
+<h3 id="r2h0">Le <i>R</i><sup>2</sup> sous l’hypothèse nulle</h3>
+<p>Les sommes des carrés sont calculées à partir d’<b>échantillons aléatoires</b>. Les différences observées entre les groupes pourraient donc être dues aux seules variations aléatoires de l’échantillonnage. Pour rejeter ou non l’hypothèse nulle, il faut connaître la probabilité d’observer de telles différences, ou des différences plus extrêmes, si l’hypothèse nulle est vraie. La simulation suivante répète une expérience complètement aléatoire des milliers de fois alors que la manipulation n’a <em>aucun</em> effet.</p>
+</div>
+
+<div class="wide" id="d-r2null" data-num="3" data-title="Le R² varie même sans effet réel"></div>
+
+<div class="prose">
+<div class="exo">
+  <span class="tag">Exercice</span>
+  <ol>
+    <li>Quel est l’effet d’un changement de la taille des groupes (<i>n</i>) sur la distribution d’échantillonnage de \(R^2\) sous l’hypothèse nulle?
+      <details class="sol"><summary>solution</summary><div><p>Avec de grands échantillons, la distribution est très étroite et concentrée près de 0, la valeur réelle (puisque l’hypothèse nulle est vraie). Avec de petits échantillons, elle est beaucoup plus large et les grandes valeurs de \(R^2\) sont fréquentes.</p></div></details></li>
+    <li>Quel est l’effet d’un changement du nombre de groupes (<i>k</i>)? Attention : la taille totale de l’échantillon augmente avec <i>k</i>.
+      <details class="sol"><summary>solution</summary><div><p>Pour une même taille de groupe, augmenter le nombre de groupes rend plus probable l’observation de grands \(R^2\), même si l’hypothèse nulle est vraie, particulièrement avec de petits échantillons. En moyenne, sous l’hypothèse nulle, \(R^2\) vaut \((k-1)/(N-1)\) : il augmente avec le nombre de groupes et diminue avec le nombre total d’observations.</p></div></details></li>
+  </ol>
+</div>
+<p>La probabilité d’observer un \(R^2\) donné sous l’hypothèse nulle dépend donc du nombre d’unités expérimentales (<i>N</i>) et du nombre de niveaux (<i>k</i>). Il nous faut une statistique qui intègre toutes ces informations.</p>
+
+<h3 id="mc">Degrés de liberté et moyennes des carrés</h3>
+<p>Pour intégrer dans une seule statistique les sources de variation, la taille des échantillons et le nombre de niveaux, on divise chaque somme des carrés par ses <b>degrés de liberté</b>. Une somme des carrés divisée par ses degrés de liberté se nomme <b>moyenne des carrés</b> (on dit aussi carré moyen).</p>
+<div class="scroll-x">
+<table class="t">
+  <tr><th>Source</th><th>Degrés de liberté</th><th>Moyenne des carrés</th><th>Logique</th></tr>
+  <tr><td>Totale</td><td>\(dl_{total} = N - 1\)</td><td>\(MCT = SCT/(N-1)\)</td><td><i>N</i> observations; un degré de liberté est utilisé pour estimer la grande moyenne.</td></tr>
+  <tr><td>Modèle</td><td>\(dl_{modèle} = k - 1\)</td><td>\(MCM = SCM/(k-1)\)</td><td><i>k</i> moyennes de groupe; un degré de liberté est utilisé pour estimer la grande moyenne.</td></tr>
+  <tr><td>Résidus</td><td>\(dl_{résidus} = N - k\)</td><td>\(MCR = SCR/(N-k)\)</td><td><i>N</i> observations; <i>k</i> degrés de liberté sont utilisés pour estimer les moyennes des groupes.</td></tr>
+</table>
+</div>
+<p>Les degrés de liberté s’additionnent comme les sommes des carrés : \((k-1) + (N-k) = N-1\). Ce n’est pas le cas des moyennes des carrés. <i>MCR</i> est la moyenne pondérée des variances des groupes : c’est l’estimation combinée de la variance d’erreur \(\sigma^2\), qui généralise l’écart-type combiné du test <i>t</i>.</p>
+
+<h3 id="stat-f">La statistique <i>F</i></h3>
+<p>Avec les moyennes des carrés, on calcule la statistique <i>F</i> (aussi appelée rapport <i>F</i> ou valeur <i>F</i>) :</p>
+<div class="math-block">$$F = \frac{SCM/(k-1)}{SCR/(N-k)} = \frac{MCM}{MCR}$$</div>
+<p><i>F</i> est donc le rapport entre la variation expliquée par la manipulation et la variation qu’elle n’explique pas, chacune pondérée par ses degrés de liberté.</p>
+<ul>
+  <li>Si l’hypothèse nulle est vraie, <i>MCM</i> et <i>MCR</i> estiment toutes deux la variance d’erreur \(\sigma^2\) : <i>F</i> fluctue alors autour de 1 (sa moyenne théorique est \(dl_{rés}/(dl_{rés}-2)\), légèrement supérieure à 1).</li>
+  <li>Si l’hypothèse nulle est fausse, <i>MCM</i> contient en plus la variation due aux effets du facteur (elle estime \(\sigma^2 + \sum n_j \alpha_j^2/(k-1)\)) : <i>F</i> tend à être supérieur à 1.</li>
+</ul>
+<div class="box warn">
+  <span class="tag">Attention</span>
+  <p>Un <i>F</i> supérieur à 1 ne suffit pas pour conclure à un effet : sous l’hypothèse nulle, environ la moitié des expériences donnent un <i>F</i> supérieur à 1, par pur hasard. Il faut que <i>F</i> dépasse la <b>valeur critique</b> de sa distribution sous l’hypothèse nulle.</p>
+</div>
+<p>Sous l’hypothèse nulle (et si les postulats sont respectés), la distribution d’échantillonnage de <i>F</i> suit la distribution théorique <b><i>F</i> de Fisher-Snedecor</b>, une distribution continue à deux paramètres : les degrés de liberté du numérateur (\(dl_1 = k-1\)) et du dénominateur (\(dl_2 = N-k\)).</p>
+</div>
+
+<div class="wide" id="d-fdist" data-num="4" data-title="La distribution F et sa valeur critique"></div>
+
+<div class="prose">
+<div class="exo">
+  <span class="tag">Exercice</span>
+  <ol>
+    <li>Quel est l’effet d’un changement de la taille des groupes et du nombre de niveaux sur la distribution <i>F</i> sous l’hypothèse nulle?
+      <details class="sol"><summary>solution</summary><div><p>Les deux paramètres modifient les degrés de liberté, donc la forme de la distribution et la valeur <i>F</i> qu’il faut dépasser pour rejeter l’hypothèse nulle. Plus les degrés de liberté du dénominateur sont nombreux, plus la valeur critique diminue (pour un nombre de niveaux donné). L’histogramme des expériences simulées suit la courbe théorique dans tous les cas.</p></div></details></li>
+    <li>Tentez de trouver un plan qui vous permettrait de rejeter l’hypothèse nulle avec <i>F</i> = 1 au seuil de 0.05. Est-ce possible?
+      <details class="sol"><summary>solution</summary><div><p>Non. <i>F</i> = 1 signifie que la variation attribuée au modèle est du même ordre que la variation due à l’erreur, exactement ce qu’on attend lorsque l’hypothèse nulle est vraie. La valeur critique à 95 % est toujours supérieure à 1, même avec de très grands échantillons (elle s’en approche lorsque les deux nombres de degrés de liberté sont très grands).</p></div></details></li>
+    <li>Avec 2 degrés de liberté au numérateur et 27 au dénominateur, quelle est approximativement la valeur critique de <i>F</i> au seuil α = 0.01?
+      <details class="sol"><summary>solution</summary><div><p>Environ 5.49. Le numérateur vaut \(k - 1 = 2\), donc \(k = 3\); le dénominateur vaut \(N - k = 27\), donc \(N = 30\) et \(n = 10\) par groupe. Avec α = 0.01, on colore 99 % de l’aire sous la courbe.</p></div></details></li>
+  </ol>
+</div>
+
+<h3 id="p">La valeur <i>p</i> et le caractère unilatéral du test</h3>
+<p>La distribution <i>F</i> permet de calculer une valeur <i>p</i> : la probabilité d’observer une valeur <i>F</i> égale ou supérieure à celle obtenue si l’hypothèse nulle est vraie. Si cette valeur <i>p</i> est inférieure au seuil α, on rejette l’hypothèse nulle que <b>toutes</b> les moyennes sont égales.</p>
+<p>Contrairement au test <i>t</i>, le test <i>F</i> n’utilise que la queue droite de la distribution : seules les grandes valeurs de <i>F</i> contredisent l’hypothèse nulle. Les sommes des carrés étant des carrés, <i>F</i> ne garde aucune trace de la direction des différences : un résultat significatif indique la présence d’au moins une différence entre les groupes, peu importe lesquels diffèrent et dans quelle direction. En ce sens, le test <i>F</i> est unilatéral par sa construction, mais il répond à une question non directionnelle (l’équivalent d’un test <i>t</i> bilatéral lorsqu’il n’y a que deux groupes).</p>
+
+<h3 id="ft">Les statistiques <i>F</i> et <i>t</i></h3>
+<p>Le test <i>t</i> et l’analyse de la variance étant tous deux des cas particuliers du modèle linéaire général, l’ANOVA d’un plan complètement aléatoire à <b>deux niveaux</b> donne exactement les mêmes résultats qu’un test <i>t</i> pour échantillons indépendants avec l’écart-type combiné (test de Student). La valeur <i>F</i> est alors le carré de la valeur <i>t</i>, et les valeurs <i>p</i> sont identiques :</p>
+<div class="math-block">$$F_{1,\,N-2} = \frac{SCM/(2-1)}{SCR/(N-2)} = \frac{\left(\bar{Y}_{1} - \bar{Y}_{2}\right)^2}{S_{combiné}^2\left(\dfrac{1}{n_1} + \dfrac{1}{n_2}\right)} = t_{N-2}^2$$</div>
+<p class="small">Pour la démonstration complète : <a href="https://stats.stackexchange.com/questions/55236/prove-f-test-is-equal-to-t-test-squared">Prove F test is equal to t test squared</a> (Cross Validated).</p>
+
+<!-- =================================================================== 6 -->
+<h2 id="anova" data-toc="6. L’ANOVA complète"><span class="n">6</span>L’analyse de la variance complète</h2>
+<p>On résume habituellement les calculs dans un <b>tableau d’analyse de la variance</b>, que produisent tous les logiciels :</p>
+<div class="scroll-x">
+<table class="t">
+  <tr><th>Source</th><th>Somme des carrés</th><th>dl</th><th>Moyenne des carrés</th><th><i>F</i></th></tr>
+  <tr><th>Modèle (intergroupes)</th><td>SCM</td><td>\(k-1\)</td><td>\(MCM = SCM/(k-1)\)</td><td>\(MCM/MCR\)</td></tr>
+  <tr><th>Résidus (intragroupes)</th><td>SCR</td><td>\(N-k\)</td><td>\(MCR = SCR/(N-k)\)</td><td></td></tr>
+  <tr><th>Total</th><td>SCT</td><td>\(N-1\)</td><td></td><td></td></tr>
+</table>
+</div>
+
+<h3 id="exemple">Un exemple calculé à la main</h3>
+<p>Trois groupes de quatre unités (données inventées pour l’exemple) :</p>
+<div class="scroll-x">
+<table class="t">
+  <tr><th>Groupe</th><th>Observations</th><th class="num">Moyenne</th><th class="num">\(n_j(\bar{Y}_j - \bar{Y}_{\cdot\cdot})^2\)</th><th class="num">\(\sum_i (Y_{ij} - \bar{Y}_j)^2\)</th></tr>
+  <tr><td>1</td><td>3, 5, 4, 4</td><td class="num">4</td><td class="num">4 × (4 − 6)² = 16</td><td class="num">1 + 1 + 0 + 0 = 2</td></tr>
+  <tr><td>2</td><td>6, 7, 5, 6</td><td class="num">6</td><td class="num">4 × (6 − 6)² = 0</td><td class="num">0 + 1 + 1 + 0 = 2</td></tr>
+  <tr><td>3</td><td>8, 9, 7, 8</td><td class="num">8</td><td class="num">4 × (8 − 6)² = 16</td><td class="num">0 + 1 + 1 + 0 = 2</td></tr>
+  <tr><th>Total</th><td>\(N = 12\)</td><td class="num">\(\bar{Y}_{\cdot\cdot} = 6\)</td><td class="num">SCM = 32</td><td class="num">SCR = 6</td></tr>
+</table>
+</div>
+<p>La somme des carrés totale, calculée directement à partir des écarts à 6, vaut 18 + 2 + 18 = 38 = 32 + 6. On obtient :</p>
+<div class="scroll-x">
+<table class="t">
+  <tr><th>Source</th><th class="num">SC</th><th class="num">dl</th><th class="num">MC</th><th class="num"><i>F</i></th><th class="num"><i>p</i></th></tr>
+  <tr><th>Modèle</th><td class="num">32</td><td class="num">2</td><td class="num">16.00</td><td class="num">24.00</td><td class="num">&lt; 0.001</td></tr>
+  <tr><th>Résidus</th><td class="num">6</td><td class="num">9</td><td class="num">0.67</td><td></td><td></td></tr>
+  <tr><th>Total</th><td class="num">38</td><td class="num">11</td><td></td><td></td><td></td></tr>
+</table>
+</div>
+<p>La valeur critique de <i>F</i>(2, 9) au seuil de 0.05 est 4.26; avec <i>F</i> = 24.00 (\(p = 0.0002\)), on rejette l’hypothèse nulle que les trois moyennes sont égales. La proportion de variance expliquée est \(\eta^2 = 32/38 = 0.84\).</p>
+</div>
+
+<div class="wide" id="d-anova" data-num="5" data-title="Une analyse de la variance complète"></div>
+
+<div class="prose">
+<div class="exo">
+  <span class="tag">À explorer</span>
+  <ol>
+    <li>Explorez l’effet des différents paramètres du plan (tailles des groupes, effets, erreur) sur la conclusion de l’analyse de la variance.</li>
+    <li>Montrez que le test <i>F</i> peut être significatif alors qu’une seule moyenne diffère des autres.
+      <details class="sol"><summary>solution</summary><div><p>Par exemple, un effet de 5 pour le groupe 2, des effets nuls pour les groupes 3 et 4 et une erreur de 1 donnent presque toujours un résultat significatif alors qu’un seul groupe diffère. On rejette l’hypothèse nulle globale, mais le test ne dit pas quel groupe est en cause.</p></div></details></li>
+    <li>Évaluez l’effet d’une réduction de l’erreur expérimentale sur les valeurs <i>F</i> et <i>p</i>.
+      <details class="sol"><summary>solution</summary><div><p>Réduire l’erreur diminue <i>MCR</i> : <i>F</i> augmente et <i>p</i> diminue. C’est pourquoi le contrôle de l’erreur (cours 1) augmente la puissance d’une expérience.</p></div></details></li>
+    <li>Avec des effets nuls, refaites l’expérience plusieurs fois. Que remarquez-vous quant aux valeurs de η<sup>2</sup> et de ω<sup>2</sup>?
+      <details class="sol"><summary>solution</summary><div><p>η<sup>2</sup> est toujours positif, même sans aucun effet réel : il surestime systématiquement l’effet dans la population. ω<sup>2</sup> corrige ce biais : il fluctue autour de 0 et peut même être négatif (on rapporte alors habituellement 0). Voir la section 8.</p></div></details></li>
+  </ol>
+</div>
+
+<!-- =================================================================== 7 -->
+<h2 id="postulats" data-toc="7. Les postulats"><span class="n">7</span>Les postulats de l’analyse de la variance</h2>
+<p>Comme le test <i>t</i>, l’ANOVA est un cas particulier du modèle linéaire général et en partage les postulats :</p>
+<dl class="terms">
+  <dt>Indépendance des observations</dt>
+  <dd>Les observations ne sont pas corrélées entre elles. Ce postulat est habituellement respecté lorsque des unités expérimentales différentes et sans lien entre elles sont assignées aléatoirement aux conditions (voir le cours précédent). Il se vérifie surtout par l’examen du plan d’expérience.</dd>
+  <dt>Distribution normale des erreurs</dt>
+  <dd>Les erreurs devraient être distribuées de façon approximativement normale.</dd>
+  <dt>Homogénéité des variances (homoscédasticité)</dt>
+  <dd>La variance est semblable dans tous les groupes. Autrement dit, les échantillons proviennent de populations ayant des variances semblables.</dd>
+</dl>
+
+<h3 id="residus">La vérification visuelle par les valeurs résiduelles</h3>
+<p>Comme pour le test <i>t</i>, plusieurs auteurs recommandent la vérification <em>visuelle</em> des postulats plutôt que l’utilisation de tests statistiques (Kozak et Piepho, 2018). Lorsque plusieurs groupes sont comparés, vérifier les postulats dans chacun des groupes peut toutefois être difficile ou peu efficace, surtout si les groupes sont petits. On examine plutôt les <b>valeurs résiduelles</b> du modèle, soit la différence entre chaque observation et la valeur prédite :</p>
+<div class="math-block">$$e = Y - \hat{Y}$$</div>
+<p>Avec un prédicteur catégoriel, la valeur prédite est la moyenne du groupe; la valeur résiduelle est donc l’écart de l’observation à la moyenne de son groupe :</p>
+<div class="math-block">$$e_{ij} = Y_{ij} - \bar{Y}_{j}$$</div>
+<p>Les postulats deviennent les mêmes que ceux de la régression linéaire (à l’exception du postulat de linéarité) : distribution normale des valeurs résiduelles, homogénéité de leur variance d’un groupe à l’autre et indépendance des valeurs résiduelles.</p>
+
+<h3 id="normalite">Normalité des valeurs résiduelles</h3>
+<p>La <b>figure quantile-quantile</b> (Q-Q) des valeurs résiduelles permet de vérifier le postulat de normalité : chaque valeur résiduelle, ordonnée de la plus petite à la plus grande, est placée en regard du quantile correspondant d’une distribution normale. Si les valeurs résiduelles sont distribuées normalement, les points s’alignent sur la droite.</p>
+</div>
+
+<div class="wide" id="d-residus" data-num="6" data-title="Observations brutes ou valeurs résiduelles?"></div>
+
+<div class="prose">
+<div class="exo">
+  <span class="tag">Exercice</span>
+  <ol>
+    <li>Avec une petite erreur (σ = 0.1), sans hétérogénéité et en affichant les observations brutes, essayez de vérifier le postulat de normalité avec la figure Q-Q. Que remarquez-vous?
+      <details class="sol"><summary>solution</summary><div><p>La figure Q-Q forme des paliers et s’écarte fortement de la droite, alors que les erreurs sont parfaitement normales. Les différences entre les moyennes des groupes dominent la distribution des observations brutes : la distribution de l’ensemble des observations est un mélange de quatre distributions et n’a pas à être normale.</p></div></details></li>
+    <li>Refaites le même exercice en affichant les valeurs résiduelles. Que remarquez-vous?
+      <details class="sol"><summary>solution</summary><div><p>Les points s’alignent sur la droite. Les valeurs résiduelles retirent les différences entre les groupes (chaque observation moins la moyenne de son groupe) : on peut alors juger de la normalité des erreurs avec une seule figure, quel que soit le nombre de groupes.</p></div></details></li>
+    <li>Ajoutez de l’hétérogénéité. Comment se manifeste-t-elle dans les deux panneaux des valeurs résiduelles?
+      <details class="sol"><summary>solution</summary><div><p>Dans le panneau A, la dispersion des valeurs résiduelles diffère nettement d’un groupe à l’autre (le groupe 3 est beaucoup plus dispersé). Dans la figure Q-Q, le mélange de distributions de variances différentes donne des queues plus lourdes que la normale : les points s’écartent de la droite aux deux extrémités.</p></div></details></li>
+  </ol>
+</div>
+<p>Plusieurs études suggèrent que l’analyse de la variance est robuste aux violations du postulat de normalité. Selon Gelman et Hill (2007), c’est le postulat le moins important : il a peu ou pas d’effet sur la validité de l’analyse, particulièrement lorsque les groupes sont équilibrés. Seule une violation très importante de ce postulat devrait remettre en question l’utilisation de l’analyse de la variance.</p>
+
+<h3 id="homogeneite">Homogénéité des variances</h3>
+<p>La distribution des valeurs résiduelles dans chaque groupe (panneau A de la simulation précédente) permet de vérifier visuellement le postulat d’homogénéité des variances. L’analyse de la variance est relativement robuste à l’hétéroscédasticité (variances non homogènes), particulièrement lorsque les tailles des groupes sont égales (Gelman et Hill, 2007). En revanche, lorsque les variances <em>et</em> les tailles des groupes diffèrent beaucoup, le taux d’erreur de type I du test ne correspond plus au seuil α choisi.</p>
+</div>
+
+<div class="wide" id="d-hetero" data-num="7" data-title="Variances inégales et taux d’erreur de type I"></div>
+
+<div class="prose">
+<div class="exo">
+  <span class="tag">Exercice</span>
+  <ol>
+    <li>Avec des tailles égales, augmentez le rapport des écarts-types jusqu’à 4. Le test <i>F</i> classique respecte-t-il son seuil de 5 %?
+      <details class="sol"><summary>solution</summary><div><p>Approximativement. Le taux d’erreur de type I augmente légèrement (environ 6 % avec un rapport de 2 et 8 % avec un rapport de 4), mais reste près du seuil nominal : avec des groupes de même taille, le test <i>F</i> est assez robuste à l’hétéroscédasticité.</p></div></details></li>
+    <li>Comparez les deux plans déséquilibrés. Dans quel cas le test <i>F</i> classique devient-il trop libéral (trop de faux positifs)? Trop conservateur?
+      <details class="sol"><summary>solution</summary><div><p>Lorsque le <b>petit</b> groupe est le plus variable, le test est <b>libéral</b> : le taux d’erreur de type I dépasse largement 5 % (environ 16 % avec un rapport de 2, et plus de 20 % au-delà). <i>MCR</i> est une moyenne des variances pondérée par les tailles des groupes; elle est alors dominée par les grands groupes peu variables, ce qui sous-estime l’erreur. Lorsque le <b>grand</b> groupe est le plus variable, c’est l’inverse : <i>MCR</i> surestime l’erreur, le test est <b>conservateur</b> (environ 1 % de rejets) et perd de la puissance.</p></div></details></li>
+    <li>Comment se comporte l’ANOVA de Welch dans ces trois situations?
+      <details class="sol"><summary>solution</summary><div><p>Son taux d’erreur de type I reste proche de 5 % dans les trois plans, quel que soit le rapport des écarts-types : elle ne suppose pas l’égalité des variances.</p></div></details></li>
+  </ol>
+</div>
+
+<h3 id="alternatifs">Les tests de rechange au test <i>F</i> <span class="badge">Hors examen</span></h3>
+<p>Plusieurs façons de calculer un rapport <i>F</i> plus robuste à la violation du postulat d’homoscédasticité ont été proposées. Les deux plus connues sont l’ANOVA de Welch (test <i>W</i>) et le test de Brown-Forsythe (test <i>F</i>*).</p>
+<p><b>ANOVA de Welch.</b> Chaque groupe est pondéré par l’inverse de la variance de sa moyenne, \(w_j = n_j / S_j^2\). Avec \(w = \sum w_j\) et la moyenne pondérée \(\bar{Y}' = \sum w_j \bar{Y}_j / w\) :</p>
+<div class="math-block">$$W = \frac{\dfrac{1}{k-1}\displaystyle\sum_{j=1}^{k} w_j\left(\bar{Y}_j - \bar{Y}'\right)^2}{1 + \dfrac{2(k-2)}{k^2-1}\displaystyle\sum_{j=1}^{k} \frac{1}{n_j-1}\left(1 - \frac{w_j}{w}\right)^2}$$</div>
+<p><i>W</i> suit approximativement une distribution <i>F</i> à \(k-1\) et \(dl_2\) degrés de liberté, où \(dl_2 = (k^2-1) \big/ \left[3 \sum \frac{1}{n_j-1}\left(1 - \frac{w_j}{w}\right)^2\right]\), généralement non entier.</p>
+<p><b>Test de Brown-Forsythe.</b> Le numérateur est la somme des carrés du modèle; le dénominateur combine les variances des groupes en tenant compte de leurs tailles :</p>
+<div class="math-block">$$F^* = \frac{\displaystyle\sum_{j=1}^{k} n_j\left(\bar{Y}_j - \bar{Y}_{\cdot\cdot}\right)^2}{\displaystyle\sum_{j=1}^{k} \left(1 - \frac{n_j}{N}\right) S_j^2}$$</div>
+<p>Delacre et ses collègues (2019) recommandent d’utiliser l’ANOVA de Welch comme test par défaut, comme on le fait pour le test <i>t</i>. Ces tests sont toutefois parfois difficiles à appliquer aux analyses de la variance plus complexes qui seront présentées pendant la session (plusieurs facteurs, blocage, etc.).</p>
+
+<!-- =================================================================== 8 -->
+<h2 id="tailles" data-toc="8. Tailles d’effet et puissance"><span class="n">8</span>Tailles d’effet et analyse de puissance</h2>
+<h3 id="taille-effet">Les tailles d’effet</h3>
+<p>Plusieurs tailles d’effet standardisées permettent de quantifier l’effet d’une variable indépendante à plusieurs niveaux sur la variable dépendante.</p>
+<dl class="terms">
+  <dt>Êta carré, η<sup>2</sup> (rapporté par SPSS)</dt>
+  <dd>La taille d’effet la plus utilisée. Elle tend toutefois à <b>surestimer</b> l’effet réel dans la population (Albers et Lakens, 2018), comme l’a montré la simulation 5.
+    <div class="math-block">$$\eta^2 = \frac{SCM}{SCT}$$</div></dd>
+  <dt>Oméga carré, ω<sup>2</sup> (suggéré par Albers et Lakens, 2018)</dt>
+  <dd>Tente de réduire ce biais; elle est donc recommandée par certains auteurs, notamment pour planifier des analyses de puissance à partir d’études antérieures.
+    <div class="math-block">$$\omega^2 = \frac{SCM - dl_{modèle} \times MCR}{SCT + MCR}$$</div></dd>
+  <dt><i>f</i> de Cohen (utilisé par G*Power)</dt>
+  <dd>Se calcule à partir de η<sup>2</sup> et sert dans d’autres logiciels d’analyse de puissance, dont G*Power. Dans la population, c’est le rapport entre l’écart-type des moyennes des groupes et l’écart-type de l’erreur.
+    <div class="math-block">$$f = \sqrt{\frac{\eta^2}{1 - \eta^2}}$$</div></dd>
+</dl>
+<p>Pour l’exemple calculé à la main : \(\eta^2 = 32/38 = 0.84\), \(\omega^2 = (32 - 2 \times 0.67)/(38 + 0.67) = 0.79\) et \(f = \sqrt{0.84/0.16} = 2.31\), un effet énorme, comme on peut s’y attendre avec des données inventées.</p>
+<p>Repères d’interprétation possibles (Cohen) :</p>
+<div class="scroll-x">
+<table class="t">
+  <tr><th></th><th class="num">Petit</th><th class="num">Moyen</th><th class="num">Grand</th></tr>
+  <tr><th>η<sup>2</sup>, ω<sup>2</sup></th><td class="num">0.01</td><td class="num">0.06</td><td class="num">0.14</td></tr>
+  <tr><th><i>f</i></th><td class="num">0.10</td><td class="num">0.25</td><td class="num">0.40</td></tr>
+</table>
+</div>
+
+<h3 id="puissance">L’analyse de puissance pour l’hypothèse nulle globale</h3>
+<p>Comme pour le test <i>t</i>, la distribution <i>F</i> théorique peut servir à une analyse de puissance <i>a priori</i>, pour estimer la puissance de rejeter l’hypothèse nulle globale. Lorsque l’hypothèse nulle est fausse, <i>F</i> suit une distribution <i>F</i> <b>non centrale</b>, d’autant plus décalée vers la droite que l’effet et l’échantillon sont grands.</p>
+</div>
+
+<div class="wide" id="d-puissance" data-num="8" data-title="Puissance du test F omnibus"></div>
+
+<div class="prose">
+<div class="exo">
+  <span class="tag">Exercice</span>
+  <ol>
+    <li>Avec quatre groupes, α = 0.05 et <i>N</i> = 100, quelle est la puissance pour un effet moyen (<i>f</i> = 0.25)? Pour <i>f</i> = 0.30?
+      <details class="sol"><summary>solution</summary><div><p>Environ 0.52 pour <i>f</i> = 0.25 et 0.69 pour <i>f</i> = 0.30. Même avec 100 unités, on a à peine une chance sur deux de détecter un effet moyen.</p></div></details></li>
+    <li>Combien d’unités faut-il au total pour atteindre une puissance de 0.80 avec quatre groupes et un effet moyen? Et avec un petit effet (<i>f</i> = 0.10)?
+      <details class="sol"><summary>solution</summary><div><p>Environ 180 unités pour <i>f</i> = 0.25 (45 par groupe), et environ 1100 pour <i>f</i> = 0.10 (274 par groupe).</p></div></details></li>
+    <li>À <i>N</i> et <i>f</i> constants, augmentez le nombre de groupes. Qu’arrive-t-il à la puissance?
+      <details class="sol"><summary>solution</summary><div><p>Elle diminue : à taille totale égale, chaque groupe compte moins d’unités et le test a plus de degrés de liberté au numérateur. C’est l’un des inconvénients du plan complètement aléatoire lorsque le facteur a plusieurs niveaux.</p></div></details></li>
+  </ol>
+</div>
+<p>Toutefois, les objectifs de recherche visent souvent à tester certaines différences précises entre les groupes; il est alors plus judicieux de faire l’analyse de puissance en fonction des <b>contrastes planifiés</b>, présentés au cours 5.</p>
+
+<!-- =================================================================== 9 -->
+<h2 id="mlg" data-toc="9. ANOVA et modèle linéaire général"><span class="n">9</span>L’analyse de la variance et le modèle linéaire général</h2>
+<h3 id="muettes">Le codage par variables muettes</h3>
+<p>Pour une variable indépendante à <i>k</i> niveaux, \(k-1\) variables muettes (codées 0 ou 1) sont nécessaires pour modéliser le plan dans le modèle linéaire général :</p>
+<div class="math-block">$$Y = \beta_0 + \beta_1 X_1 + \cdots + \beta_{k-1} X_{k-1} + \varepsilon$$</div>
+<p>Par exemple, pour trois groupes de cinq unités, avec le groupe 1 comme référence (la colonne \(X_0\), constante, correspond à l’ordonnée à l’origine) :</p>
+<div class="scroll-x">
+<table class="t code" style="max-width:460px">
+  <tr><th>Observation</th><th>Groupe</th><th>\(X_0\)</th><th>\(X_1\)</th><th>\(X_2\)</th></tr>
+  <tr><td>\(Y_{11}, \ldots, Y_{51}\)</td><td>1</td><td>1</td><td>0</td><td>0</td></tr>
+  <tr><td>\(Y_{12}, \ldots, Y_{52}\)</td><td>2</td><td>1</td><td>1</td><td>0</td></tr>
+  <tr><td>\(Y_{13}, \ldots, Y_{53}\)</td><td>3</td><td>1</td><td>0</td><td>1</td></tr>
+</table>
+</div>
+<p>Avec ce codage, \(\hat{\beta}_0\) est la moyenne du groupe de référence et chaque \(\hat{\beta}_j\) est la différence entre la moyenne d’un groupe et celle du groupe de référence. Dans l’exemple calculé à la main : \(\hat{\beta}_0 = 4\), \(\hat{\beta}_1 = 6 - 4 = 2\) et \(\hat{\beta}_2 = 8 - 4 = 4\).</p>
+
+<h3 id="modeles">Modèle nul et modèle complet</h3>
+<p>Dans le modèle linéaire général, la somme des carrés totale est la somme des carrés des valeurs résiduelles du <b>modèle nul</b>, un modèle sans variable indépendante, autrement dit :</p>
+<ul>
+  <li>un modèle dans lequel la manipulation n’a aucun effet;</li>
+  <li>un modèle dans lequel la grande moyenne est le meilleur prédicteur de chaque observation.</li>
+</ul>
+<div class="math-block">$$\text{Modèle nul :}\quad Y = \mu + \varepsilon \quad\Longleftrightarrow\quad Y = \beta_0 + \varepsilon \qquad SC_{nul} = \sum_{i=1}^{N}\left(Y_i - \bar{Y}\right)^2 = SCT, \quad dl_{nul} = N - 1$$</div>
+<p>On compare ce modèle nul au <b>modèle complet</b>, qui inclut la variable indépendante : le meilleur prédicteur de chaque observation y est la moyenne de son groupe. La somme des carrés de ses valeurs résiduelles correspond donc à la somme des carrés des résidus de l’ANOVA.</p>
+<div class="math-block">$$\text{Modèle complet :}\quad Y = \mu + \alpha_j + \varepsilon \quad\Longleftrightarrow\quad Y = \beta_0 + \beta_1 X_1 + \cdots + \beta_{k-1} X_{k-1} + \varepsilon$$</div>
+<div class="math-block">$$SC_{complet} = \sum_{i=1}^{N}\left(Y_i - \hat{Y}_i\right)^2 = SCR, \qquad dl_{complet} = N - k$$</div>
+<p>Le nombre de degrés de liberté d’un modèle linéaire (pour ses résidus) correspond au nombre d’observations moins le nombre de <b>paramètres estimés</b>, ordonnée à l’origine comprise : 1 paramètre pour le modèle nul, <i>k</i> pour le modèle complet.</p>
+
+<h3 id="test-f-mlg">Le test <i>F</i> comme comparaison de modèles</h3>
+<p>Le modèle linéaire général permet de constater directement que le test <i>F</i> de l’analyse de la variance compare les sommes des carrés des valeurs résiduelles de deux modèles :</p>
+<div class="math-block">$$F = \frac{\left(SC_{nul} - SC_{complet}\right) / \left(dl_{nul} - dl_{complet}\right)}{SC_{complet} / dl_{complet}}$$</div>
+<p>Le numérateur mesure la réduction de l’erreur obtenue en ajoutant la variable indépendante, par degré de liberté utilisé; le dénominateur, l’erreur qui reste dans le modèle complet. Comme \(SC_{nul} - SC_{complet} = SCT - SCR = SCM\) et \(dl_{nul} - dl_{complet} = k - 1\), on retrouve exactement \(F = MCM/MCR\).</p>
+</div>
+
+<div class="wide" id="d-glm" data-num="9" data-title="Le test F compare un modèle nul et un modèle complet"></div>
+
+<div class="prose">
+<div class="exo">
+  <span class="tag">Exercice</span>
+  <ol>
+    <li>Comparez les valeurs résiduelles des deux modèles. Quand la réduction de l’erreur obtenue avec le modèle complet est-elle importante?
+      <details class="sol"><summary>solution</summary><div><p>Lorsque les moyennes des groupes sont éloignées les unes des autres par rapport à l’erreur : les écarts à la moyenne du groupe (modèle complet) sont alors beaucoup plus courts que les écarts à la grande moyenne (modèle nul). Avec des effets nuls, les deux ensembles de valeurs résiduelles sont presque identiques et <i>F</i> est proche de 1.</p></div></details></li>
+    <li>Avec un effet de 2 pour le groupe 2 et des effets nuls pour les autres groupes, comment interprétez-vous les coefficients \(\hat{\beta}\)?
+      <details class="sol"><summary>solution</summary><div><p>\(\hat{\beta}_0\) estime la moyenne du groupe 1 (0 dans la population), \(\hat{\beta}_1\) estime la différence entre les groupes 2 et 1 (2 dans la population), et \(\hat{\beta}_2\) et \(\hat{\beta}_3\) estiment des différences nulles. Les estimations s’écartent un peu de ces valeurs en raison de l’échantillonnage.</p></div></details></li>
+  </ol>
+</div>
+<p>Cette approche se généralise : le test <i>F</i> permet de comparer n’importe quelle paire de <b>modèles imbriqués</b>, c’est-à-dire deux modèles dont l’un comprend un sous-ensemble des paramètres de l’autre. Pour un modèle restreint <i>A</i> et un modèle plus complet <i>B</i> :</p>
+<div class="math-block">$$F = \frac{\left(SC_A - SC_B\right) / \left(dl_A - dl_B\right)}{SC_B / dl_B}$$</div>
+<p>Nous utiliserons cette logique tout au long de la session pour tester les effets des plans plus complexes.</p>
+
+<!-- =================================================================== 10 -->
+<h2 id="atelier" data-toc="10. Atelier SPSS"><span class="n">10</span>Atelier pratique avec SPSS</h2>
+<p>L’atelier porte sur l’étude 3 de Pfattheicher, Nockur, Böhm, Sassenrath et Petersen (2020), <i>The emotional path to action: Empathy promotes physical distancing and wearing of face masks during the COVID-19 pandemic</i>, publiée dans <i>Psychological Science</i> (<a href="https://doi.org/10.1177/0956797620964422">doi:10.1177/0956797620964422</a>). Les questions de recherche :</p>
+<ul>
+  <li>Le respect des mesures sanitaires est-il un acte prosocial, donc associé à l’empathie?</li>
+  <li>Un message suscitant plus d’empathie favorise-t-il davantage la motivation à respecter la distanciation physique qu’un message contenant seulement de l’information?</li>
+</ul>
+<p>Les données et la syntaxe sont offertes par les auteurs avec l’article (archive <code>data&amp;syntax.zip</code>; extraire le fichier <code>Study3.sav</code>). La variable dépendante est <code>sdR</code> et la variable indépendante, <code>bed</code>.</p>
+
+<div class="exo">
+  <span class="tag">Exercice 1 · décrire le plan d’expérience</span>
+  <p>Pour l’étude 3 de l’article :</p>
+  <ol>
+    <li>Identifiez la variable indépendante et ses niveaux.</li>
+    <li>Identifiez la variable dépendante et sa mesure.</li>
+    <li>Identifiez le nombre d’unités expérimentales et la façon dont ce nombre a été choisi.</li>
+    <li>Identifiez comment les unités expérimentales ont été assignées aux différents niveaux de la variable indépendante.</li>
+  </ol>
+</div>
+
+<div class="exo">
+  <span class="tag">Exercice 2 · répliquer l’analyse</span>
+  <ol start="0">
+    <li><b>Analyse de puissance.</b> Reproduisez l’analyse de puissance rapportée dans l’article pour l’étude 3 : <i>Analyse &gt; Analyse de puissance &gt; Moyennes &gt; ANOVA à 1 facteur</i>. Indiquez le nombre de groupes, la taille d’effet, α et la puissance visée. Remarquez-vous certains problèmes dans la façon dont cette analyse est rapportée?</li>
+    <li><b>ANOVA à un facteur.</b> Faites la même analyse que celle présentée dans l’article et comparez les résultats (assurez-vous d’avoir tous les chiffres rapportés dans l’article) :
+      <ul>
+        <li><i>Analyse &gt; Comparer les moyennes &gt; ANOVA à 1 facteur</i>;</li>
+        <li>placez <code>sdR</code> dans la liste des variables dépendantes et <code>bed</code> comme facteur;</li>
+        <li>cochez <i>Estimer la taille d’effet</i>; sous <i>Options</i>, demandez les statistiques descriptives.</li>
+      </ul>
+      Avec seulement cette analyse, pouvez-vous répondre à la question de recherche?</li>
+    <li><b>Lire la sortie.</b> Dans le tableau <i>ANOVA</i> de SPSS, la ligne <i>Intergroupes</i> correspond au modèle (SCM, \(k-1\) dl), la ligne <i>Intragroupes</i> aux résidus (SCR, \(N-k\) dl) et la ligne <i>Total</i> à SCT (\(N-1\) dl). La colonne <i>Carré moyen</i> contient MCM et MCR; la colonne <i>Sig.</i>, la valeur <i>p</i>. Identifiez SCT, SCR, SCM et leurs degrés de liberté, puis calculez manuellement le rapport <i>F</i>, η<sup>2</sup> et ω<sup>2</sup>. Comparez avec le tableau <i>Tailles d’effet ANOVA</i>.</li>
+    <li><b>Figure.</b> Produisez un diagramme à barres qui illustre les résultats et une mesure d’incertitude : <i>Graphiques &gt; Générateur de diagrammes</i>, barres simples, <code>bed</code> en abscisse, <code>sdR</code> en ordonnée; dans les propriétés de l’élément, affichez les barres d’erreur (intervalle de confiance à 95 %). Indiquez dans la légende ce que représentent les barres d’erreur.</li>
+  </ol>
+</div>
+
+<div class="exo">
+  <span class="tag">Exercice 3 · utiliser le modèle linéaire général</span>
+  <p>Avec la variable dépendante <code>sdR</code> et la variable indépendante <code>bed</code> :</p>
+  <ol>
+    <li>Créez des variables muettes à partir de <code>bed</code> : <i>Transformer &gt; Créer des variables dummy</i>.</li>
+    <li>Faites la même analyse que celle présentée dans l’article avec le modèle linéaire général : <i>Analyse &gt; Régression &gt; Linéaire</i>, avec <code>sdR</code> comme variable dépendante et \(k-1\) variables muettes comme variables indépendantes (la variable omise définit le groupe de référence). Comparez vos résultats à ceux de l’ANOVA : le tableau <i>ANOVA</i> de la régression (lignes <i>Régression</i>, <i>Résidu</i> et <i>Total</i>) doit être identique à celui de l’ANOVA à un facteur, le <i>R-deux</i> doit être égal à η<sup>2</sup>, et les coefficients <i>B</i> doivent correspondre à la moyenne du groupe de référence (constante) et aux différences entre les moyennes.</li>
+    <li>Vérifiez les postulats de l’analyse rapportée dans l’article : dans la boîte de dialogue de la régression, sous <i>Enregistrer</i>, cochez les résidus non standardisés. Examinez ensuite la nouvelle variable avec <i>Analyse &gt; Statistiques descriptives</i> (par exemple, <i>Explorer</i>, avec <code>bed</code> comme facteur, pour obtenir une figure Q-Q et la distribution des valeurs résiduelles dans chaque groupe).</li>
+  </ol>
+</div>
+
+<h2 id="references" data-toc="Références">Références</h2>
+<p class="small">Albers, C. et Lakens, D. (2018). When power analyses based on pilot data are biased: Inaccurate effect size estimators and follow-up bias. <i>Journal of Experimental Social Psychology, 74</i>, 187-195.</p>
+<p class="small">Delacre, M., Leys, C., Mora, Y. L. et Lakens, D. (2019). Taking parametric assumptions seriously: Arguments for the use of Welch’s <i>F</i>-test instead of the classical <i>F</i>-test in one-way ANOVA. <i>International Review of Social Psychology, 32</i>(1), 13.</p>
+<p class="small">Gelman, A. et Hill, J. (2007). <i>Data analysis using regression and multilevel/hierarchical models</i>. Cambridge University Press.</p>
+<p class="small">Kirk, R. E. (2012). <i>Experimental design: Procedures for the behavioral sciences</i> (4<sup>e</sup> éd.). Sage.</p>
+<p class="small">Kozak, M. et Piepho, H.-P. (2018). What’s normal anyway? Residual plots are more telling than significance tests when checking ANOVA assumptions. <i>Journal of Agronomy and Crop Science, 204</i>(1), 86-98.</p>
+<p class="small">Pfattheicher, S., Nockur, L., Böhm, R., Sassenrath, C. et Petersen, M. B. (2020). The emotional path to action: Empathy promotes physical distancing and wearing of face masks during the COVID-19 pandemic. <i>Psychological Science, 31</i>(11), 1363-1373.</p>
+
+<nav class="pager" aria-label="Navigation entre les cours"></nav>
+<footer class="site">Michel-Pierre Coll, École de psychologie, Université Laval. Projet soutenu par le Programme d’appui à l’innovation pédagogique de l’Université Laval.</footer>
+</div>
+</main>
+<aside class="toc" aria-label="Sur cette page"></aside>
+</div>
+
+<script src="../assets/vendor/katex/katex.min.js"></script>
+<script src="../assets/vendor/katex/auto-render.min.js"></script>
+<script src="../assets/js/site.js"></script>
+<script src="../assets/js/stats.js"></script>
+<script src="../assets/js/plot.js"></script>
+<script src="../assets/js/cours04.js"></script>
+</body>
+</html>
