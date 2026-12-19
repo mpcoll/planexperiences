@@ -304,3 +304,41 @@ footer.site { max-width: 760px; margin: 56px auto 0; font-size: 13.5px; color: v
   .topbar, .sidebar, .toc, .controls { display: none !important; } .layout { display: block; } main { padding: 0; }
   details.sol > div { display: block; } .demo, .box, .exo { break-inside: avoid; }
 }
+
+/* ---------- Mode présentation ---------- */
+html.presenting, html.presenting body { overflow: hidden; }
+.deck { position: fixed; inset: 0; z-index: 100; background: var(--page); display: flex; flex-direction: column; }
+.deck-stage { flex: 1; position: relative; min-height: 0; }
+.slide { position: absolute; inset: 0; overflow-y: auto; display: none; padding: 4vh 5vw 3vh; }
+.slide.on { display: flex; }
+.slide-inner { margin: auto; width: 100%; max-width: 1180px; font-size: calc(23px * var(--fs, 1)); line-height: 1.5; }
+.slide-inner > :first-child { margin-top: 0 !important; }
+.slide-inner p, .slide-inner li, .slide-inner dd, .slide-inner dt { max-width: 46em; }
+.slide-inner h1 { font-size: 2.3em; }
+.slide-inner h2 { font-size: 1.75em; margin: 0 0 .6em; }
+.slide-inner h3 { font-size: 1.4em; margin: 0 0 .6em; }
+.slide-inner .part { margin: 0 0 .5em; padding-top: .6em; font-size: .62em; }
+.slide-inner .part + h2 { font-size: 2.1em; }
+.slide-inner .lede { font-size: 1.15em; }
+.slide-inner .math-block { font-size: 1.05em; }
+.slide-inner .small, .slide-inner small { font-size: .7em; }
+.slide-inner .box, .slide-inner .exo, .slide-inner table.t { font-size: 1em; }
+.slide-inner details.sol > div { font-size: .9em; }
+.slide-label { font-size: .62em; letter-spacing: .08em; text-transform: uppercase; font-weight: 700; color: var(--ink-2); margin: 0 0 .8em; }
+.slide-section .slide-inner > .part:first-child + h2 { margin-top: .3em; }
+.slide-solo .slide-inner { max-width: 1500px; font-size: calc(18px * var(--fs, 1)); }
+.slide-solo .demo, .slide-solo .exo, .slide-solo .video { margin: 0 auto; }
+.slide-solo .wide { max-width: none; }
+.slide-solo .exo { font-size: 1.25em; max-width: 1180px; }
+.slide-solo .video { aspect-ratio: 16 / 9; width: min(100%, calc((100vh - 170px) * 16 / 9)); }
+.slide-solo .panel figcaption { font-size: 15.5px; }
+.slide-solo .stat .v { font-size: 22px; }
+.slide-title .slide-inner > .box, .slide-title .slide-inner > details { max-width: 46em; }
+.deck-bar { display: flex; align-items: center; gap: 10px; padding: 8px 16px; border-top: 1px solid var(--rule); background: var(--surface); font-size: 14px; }
+.deck-count { font-variant-numeric: tabular-nums; color: var(--ink-2); min-width: 4.5em; text-align: center; }
+.deck-title { flex: 1; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.deck-btn { border: 1px solid var(--rule); background: var(--surface); color: var(--ink); border-radius: 8px; height: 32px; min-width: 36px; padding: 0 10px; font: inherit; cursor: pointer; }
+.deck-btn:hover { background: var(--surface-2); }
+.deck-progress { height: 3px; background: var(--rule); } .deck-progress i { display: block; height: 100%; background: var(--accent); transition: width .2s; }
+.deck:fullscreen .deck-bar { opacity: .25; transition: opacity .2s; } .deck:fullscreen .deck-bar:hover { opacity: 1; }
+@media (max-width: 860px) { #presentBtn { display: none; } }

@@ -6,16 +6,16 @@
   // Liste des cours : ajouter `href` lorsqu'une leçon est publiée.
   const LESSONS = [
     { n: 1, t: 'Introduction et fondements de l’expérience', href: 'cours/01-fondements.html' },
-    { n: 2, t: 'Planification de l’expérience' },
-    { n: 3, t: 'Modèle linéaire général' },
-    { n: 4, t: 'Plans complètement aléatoires I' },
-    { n: 5, t: 'Plans complètement aléatoires II' },
-    { n: 6, t: 'Plans factoriels à deux facteurs' },
-    { n: 7, t: 'Plans factoriels à trois facteurs' },
-    { n: 8, t: 'Plans en blocs aléatoires' },
-    { n: 9, t: 'Effets fixes et aléatoires' },
-    { n: 10, t: 'Plans factoriels à mesures répétées et mixtes' },
-    { n: 11, t: 'Analyse de covariance' }
+    { n: 2, t: 'Planification de l’expérience', href: 'cours/02-planification.html' },
+    { n: 3, t: 'Modèle linéaire général', href: 'cours/03-modele-lineaire-general.html' },
+    { n: 4, t: 'Plans complètement aléatoires I', href: 'cours/04-plans-aleatoires-1.html' },
+    { n: 5, t: 'Plans complètement aléatoires II', href: 'cours/05-plans-aleatoires-2.html' },
+    { n: 6, t: 'Plans factoriels à deux facteurs', href: 'cours/06-factoriel-2-facteurs.html' },
+    { n: 7, t: 'Plans factoriels à trois facteurs', href: 'cours/07-factoriel-3-facteurs.html' },
+    { n: 8, t: 'Plans en blocs aléatoires', href: 'cours/08-blocs-aleatoires.html' },
+    { n: 9, t: 'Effets fixes et aléatoires', href: 'cours/09-effets-fixes-aleatoires.html' },
+    { n: 10, t: 'Plans factoriels à mesures répétées et mixtes', href: 'cours/10-mesures-repetees-mixtes.html' },
+    { n: 11, t: 'Analyse de covariance', href: 'cours/11-ancova.html' }
   ];
   window.LESSONS = LESSONS;
 
@@ -35,9 +35,13 @@
     const top = document.createElement('header'); top.className = 'topbar';
     top.innerHTML = `<button class="iconbtn" id="menuBtn" aria-label="Ouvrir le menu">☰</button>
       <a class="brand" href="${root}/index.html"><b>PSY-7000</b><span>Analyse de plans d’expériences</span></a>
-      <span class="grow"></span><button class="iconbtn" id="themeBtn" aria-label="Changer le thème clair ou sombre" title="Thème clair / sombre">Thème</button>`;
+      <span class="grow"></span>${here ? '<button class="iconbtn" id="presentBtn" title="Mode présentation (diaporama)">Présenter</button>' : ''}<button class="iconbtn" id="themeBtn" aria-label="Changer le thème clair ou sombre" title="Thème clair / sombre">Thème</button>`;
     document.body.prepend(top);
     top.querySelector('#themeBtn').addEventListener('click', toggleTheme);
+    if (here) {
+      const sc = document.createElement('script'); sc.src = root + '/assets/js/present.js'; document.body.appendChild(sc);
+      top.querySelector('#presentBtn').addEventListener('click', () => window.Present && Present.enter());
+    }
     top.querySelector('#menuBtn').addEventListener('click', () => document.body.classList.toggle('menu-open'));
 
     // Menu des cours
